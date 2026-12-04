@@ -36,8 +36,8 @@ https://eigenvector.com/wp-content/uploads/2022/10/Onion_SampleSelection.pdf
 [`XYOnionSplit`](@ref) — joint X–y variant of this algorithm.
 """
 struct OnionSplit <: AbstractSplitStrategy
-  n_layers::Int
-  metric_X::Union{Nothing,Distances.SemiMetric}
+    n_layers::Int
+    metric_X::Union{Nothing, Distances.SemiMetric}
 end
 
 OnionSplit(; n_layers::Int = 3, metric_X = Euclidean()) = OnionSplit(n_layers, metric_X)
@@ -46,26 +46,26 @@ consumes(::OnionSplit) = (:data,)
 fallback_from_data(::OnionSplit) = ()
 
 function _partition(
-  X,
-  s::OnionSplit;
-  n_train,
-  n_test,
-  rng = Random.default_rng(),
-  kwargs...,
-)
-  Xf = float.(X)
-  Xw = s.metric_X === nothing ? mahalanobis_transform(Xf) : Xf
-  train_idx, test_idx = _onion_partition!(Xw, nothing, n_train, n_test, s.n_layers, rng)
-  return TrainTestSplit(train_idx, test_idx)
+        X,
+        s::OnionSplit;
+        n_train,
+        n_test,
+        rng = Random.default_rng(),
+        kwargs...,
+    )
+    Xf = float.(X)
+    Xw = s.metric_X === nothing ? mahalanobis_transform(Xf) : Xf
+    train_idx, test_idx = _onion_partition!(Xw, nothing, n_train, n_test, s.n_layers, rng)
+    return TrainTestSplit(train_idx, test_idx)
 end
 
 function _partition(
-  X::AbstractVector{<:AbstractVector},
-  s::OnionSplit;
-  n_train,
-  n_test,
-  rng = Random.default_rng(),
-  kwargs...,
-)
-  _partition(stack(X), s; n_train, n_test, rng)
+        X::AbstractVector{<:AbstractVector},
+        s::OnionSplit;
+        n_train,
+        n_test,
+        rng = Random.default_rng(),
+        kwargs...,
+    )
+    return _partition(stack(X), s; n_train, n_test, rng)
 end

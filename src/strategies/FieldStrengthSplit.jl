@@ -40,7 +40,7 @@ for developing near-infrared spectroscopy calibration models.
 <https://doi.org/10.1002/cem.70094>.
 """
 struct FieldStrengthSplit <: AbstractSplitStrategy
-  metric::Distances.SemiMetric
+    metric::Distances.SemiMetric
 end
 
 FieldStrengthSplit() = FieldStrengthSplit(Euclidean())
@@ -48,7 +48,7 @@ FieldStrengthSplit() = FieldStrengthSplit(Euclidean())
 consumes(::FieldStrengthSplit) = (:data,)
 fallback_from_data(::FieldStrengthSplit) = ()
 
-const _FS_EPS = 1e-10  # guard against zero distances (duplicate samples)
+const _FS_EPS = 1.0e-10  # guard against zero distances (duplicate samples)
 
 """
     field_strength_from_distance_matrix(D, n_train) -> (train, test)
@@ -57,63 +57,63 @@ Field-strength selection on a precomputed N×N distance matrix `D`.
 Returns index vectors of length `n_train` and `N - n_train`.
 """
 function field_strength_from_distance_matrix(D::AbstractMatrix, n_train::Integer)
-  N = size(D, 1)
+    N = size(D, 1)
 
-  # Isolation score for each sample: sum of 1/d² to all others.
-  # Low isolation = most isolated from the full dataset → best first sample.
-  iso = zeros(N)
-  @inbounds for j = 1:(N-1)
-    col = @view D[(j+1):N, j]
-    for i = 1:(N-j)
-      c = 1 / max(col[i], _FS_EPS)^2
-      iso[j+i] += c
-      iso[j] += c
+    # Isolation score for each sample: sum of 1/d² to all others.
+    # Low isolation = most isolated from the full dataset → best first sample.
+    iso = zeros(N)
+    @inbounds for j in 1:(N - 1)
+        col = @view D[(j + 1):N, j]
+        for i in 1:(N - j)
+            c = 1 / max(col[i], _FS_EPS)^2
+            iso[j + i] += c
+            iso[j] += c
+        end
     end
-  end
 
-  selected = Vector{Int}(undef, n_train)
-  selected[1] = argmin_nonan(iso)
+    selected = Vector{Int}(undef, n_train)
+    selected[1] = argmin_nonan(iso)
 
-  col1 = @view D[:, selected[1]]
-  field = Vector{Float64}(undef, N)
-  @inbounds @simd for m = 1:N
-    field[m] = 1 / max(col1[m], _FS_EPS)^2
-  end
-  field[selected[1]] = Inf
-
-  for t = 2:n_train
-    k = argmin_nonan(field)
-    selected[t] = k
-    col_k = @view D[:, k]
-    @inbounds @simd for m = 1:N
-      field[m] += 1 / max(col_k[m], _FS_EPS)^2
+    col1 = @view D[:, selected[1]]
+    field = Vector{Float64}(undef, N)
+    @inbounds @simd for m in 1:N
+        field[m] = 1 / max(col1[m], _FS_EPS)^2
     end
-    field[k] = Inf
-  end
+    field[selected[1]] = Inf
 
-  return selected, complement(N, selected)
+    for t in 2:n_train
+        k = argmin_nonan(field)
+        selected[t] = k
+        col_k = @view D[:, k]
+        @inbounds @simd for m in 1:N
+            field[m] += 1 / max(col_k[m], _FS_EPS)^2
+        end
+        field[k] = Inf
+    end
+
+    return selected, complement(N, selected)
 end
 
 function _partition(
-  X,
-  s::FieldStrengthSplit;
-  n_train,
-  n_test,
-  rng = Random.default_rng(),
-  kwargs...,
-)
-  D = distance_matrix(X, s.metric)
-  train, test = field_strength_from_distance_matrix(D, n_train)
-  return TrainTestSplit(train, test)
+        X,
+        s::FieldStrengthSplit;
+        n_train,
+        n_test,
+        rng = Random.default_rng(),
+        kwargs...,
+    )
+    D = distance_matrix(X, s.metric)
+    train, test = field_strength_from_distance_matrix(D, n_train)
+    return TrainTestSplit(train, test)
 end
 
 function _partition(
-  X::AbstractVector{<:AbstractVector},
-  s::FieldStrengthSplit;
-  n_train,
-  n_test,
-  rng = Random.default_rng(),
-  kwargs...,
-)
-  _partition(stack(X), s; n_train, n_test, rng)
+        X::AbstractVector{<:AbstractVector},
+        s::FieldStrengthSplit;
+        n_train,
+        n_test,
+        rng = Random.default_rng(),
+        kwargs...,
+    )
+    return _partition(stack(X), s; n_train, n_test, rng)
 end

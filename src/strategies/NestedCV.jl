@@ -21,9 +21,9 @@ for outer-loop compatibility. To access the inner CV, use the
 [`innerfolds`](@ref) accessor or the `inner` field.
 """
 struct NestedFold{I} <: AbstractSplitResult
-  train::I
-  test::I
-  inner::CrossValidationSplit{TrainTestSplit{I}}
+    train::I
+    test::I
+    inner::CrossValidationSplit{TrainTestSplit{I}}
 end
 
 trainindices(f::NestedFold) = f.train
@@ -58,14 +58,14 @@ traindata(r::NestedFold, data...) = _co_data(r.train, data...)
 testdata(r::NestedFold, data...) = _co_data(r.test, data...)
 
 Base.iterate(res::NestedFold, state = 1) =
-  state == 1 ? (res.train, 2) : state == 2 ? (res.test, 3) : nothing
+    state == 1 ? (res.train, 2) : state == 2 ? (res.test, 3) : nothing
 Base.length(::NestedFold) = 2
 
 function Base.show(io::IO, res::NestedFold)
-  print(
-    io,
-    "NestedFold  train: $(length(res.train)) obs  test: $(length(res.test)) obs  inner: $(length(folds(res.inner))) folds",
-  )
+    return print(
+        io,
+        "NestedFold  train: $(length(res.train)) obs  test: $(length(res.test)) obs  inner: $(length(folds(res.inner))) folds",
+    )
 end
 
 
@@ -117,113 +117,113 @@ end
 cvs = partition(X, NestedCV(GroupKFold(5), GroupKFold(3)); groups = patient_ids)
 ```
 """
-struct NestedCV{O<:AbstractCVStrategy,I<:AbstractCVStrategy} <: AbstractCVStrategy
-  outer::O
-  inner::I
-  function NestedCV{O,I}(
-    outer::O,
-    inner::I,
-  ) where {O<:AbstractCVStrategy,I<:AbstractCVStrategy}
-    inner isa AbstractResamplingCVStrategy && throw(
-      SplitParameterError(
-        "NestedCV: inner strategy must be a non-resampling AbstractCVStrategy (got $(typeof(inner))). " *
-        "Resampling strategies require caller-set cohort sizes which NestedCV does not propagate.",
-      ),
-    )
-    new{O,I}(outer, inner)
-  end
+struct NestedCV{O <: AbstractCVStrategy, I <: AbstractCVStrategy} <: AbstractCVStrategy
+    outer::O
+    inner::I
+    function NestedCV{O, I}(
+            outer::O,
+            inner::I,
+        ) where {O <: AbstractCVStrategy, I <: AbstractCVStrategy}
+        inner isa AbstractResamplingCVStrategy && throw(
+            SplitParameterError(
+                "NestedCV: inner strategy must be a non-resampling AbstractCVStrategy (got $(typeof(inner))). " *
+                    "Resampling strategies require caller-set cohort sizes which NestedCV does not propagate.",
+            ),
+        )
+        return new{O, I}(outer, inner)
+    end
 end
 
-NestedCV(outer::O, inner::I) where {O<:AbstractCVStrategy,I<:AbstractCVStrategy} =
-  NestedCV{O,I}(outer, inner)
+NestedCV(outer::O, inner::I) where {O <: AbstractCVStrategy, I <: AbstractCVStrategy} =
+    NestedCV{O, I}(outer, inner)
 
 function consumes(nc::NestedCV)
-  seen = Symbol[]
-  for s in consumes(nc.outer)
-    s in seen || push!(seen, s)
-  end
-  for s in consumes(nc.inner)
-    s in seen || push!(seen, s)
-  end
-  return Tuple(seen)
+    seen = Symbol[]
+    for s in consumes(nc.outer)
+        s in seen || push!(seen, s)
+    end
+    for s in consumes(nc.inner)
+        s in seen || push!(seen, s)
+    end
+    return Tuple(seen)
 end
 
 function fallback_from_data(nc::NestedCV)
-  outer_consumes = consumes(nc.outer)
-  inner_consumes = consumes(nc.inner)
-  outer_fb = fallback_from_data(nc.outer)
-  inner_fb = fallback_from_data(nc.inner)
-  result = Symbol[]
-  for s in consumes(nc)
-    used_by_outer = s in outer_consumes
-    used_by_inner = s in inner_consumes
-    ok_outer = !used_by_outer || s in outer_fb
-    ok_inner = !used_by_inner || s in inner_fb
-    if ok_outer && ok_inner
-      push!(result, s)
+    outer_consumes = consumes(nc.outer)
+    inner_consumes = consumes(nc.inner)
+    outer_fb = fallback_from_data(nc.outer)
+    inner_fb = fallback_from_data(nc.inner)
+    result = Symbol[]
+    for s in consumes(nc)
+        used_by_outer = s in outer_consumes
+        used_by_inner = s in inner_consumes
+        ok_outer = !used_by_outer || s in outer_fb
+        ok_inner = !used_by_inner || s in inner_fb
+        if ok_outer && ok_inner
+            push!(result, s)
+        end
     end
-  end
-  return Tuple(result)
+    return Tuple(result)
 end
 
 function _partition(
-  data,
-  alg::NestedCV;
-  target = nothing,
-  time = nothing,
-  groups = nothing,
-  rng = Random.default_rng(),
-  kwargs...,
-)
-  outer_cv = _partition(
-    data,
-    alg.outer;
-    target = _slot_for(alg.outer, target, :target),
-    time = _slot_for(alg.outer, time, :time),
-    groups = _slot_for(alg.outer, groups, :groups),
-    rng = rng,
-  )
-
-  outer_cv isa CrossValidationSplit || throw(
-    SplitNotImplementedError(
-      "NestedCV: outer strategy must return a CrossValidationSplit, got $(typeof(outer_cv)).",
-    ),
-  )
-  all(f -> f isa TrainTestSplit, folds(outer_cv)) || throw(
-    SplitNotImplementedError(
-      "NestedCV: outer strategy must produce TrainTestSplit folds (no further nesting).",
-    ),
-  )
-
-  nested = Vector{NestedFold{Vector{Int}}}(undef, length(folds(outer_cv)))
-  for (i, fold) in enumerate(folds(outer_cv))
-    train_pool = fold.train
-    test_idx = fold.test
-
-    data_inner = obsview(data, train_pool)
-    inner_target = target === nothing ? nothing : view(target, train_pool)
-    inner_time = time === nothing ? nothing : view(time, train_pool)
-    inner_groups = groups === nothing ? nothing : view(groups, train_pool)
-
-    inner_cv = partition(
-      data_inner,
-      alg.inner;
-      target = inner_target,
-      time = inner_time,
-      groups = inner_groups,
-      rng = rng,
+        data,
+        alg::NestedCV;
+        target = nothing,
+        time = nothing,
+        groups = nothing,
+        rng = Random.default_rng(),
+        kwargs...,
+    )
+    outer_cv = _partition(
+        data,
+        alg.outer;
+        target = _slot_for(alg.outer, target, :target),
+        time = _slot_for(alg.outer, time, :time),
+        groups = _slot_for(alg.outer, groups, :groups),
+        rng = rng,
     )
 
-    inner_cv isa CrossValidationSplit || throw(
-      SplitNotImplementedError(
-        "NestedCV: inner strategy must return a CrossValidationSplit, got $(typeof(inner_cv)).",
-      ),
+    outer_cv isa CrossValidationSplit || throw(
+        SplitNotImplementedError(
+            "NestedCV: outer strategy must return a CrossValidationSplit, got $(typeof(outer_cv)).",
+        ),
+    )
+    all(f -> f isa TrainTestSplit, folds(outer_cv)) || throw(
+        SplitNotImplementedError(
+            "NestedCV: outer strategy must produce TrainTestSplit folds (no further nesting).",
+        ),
     )
 
-    remapped =
-      [TrainTestSplit(train_pool[f.train], train_pool[f.test]) for f in folds(inner_cv)]
-    nested[i] = NestedFold(train_pool, test_idx, CrossValidationSplit(remapped))
-  end
+    nested = Vector{NestedFold{Vector{Int}}}(undef, length(folds(outer_cv)))
+    for (i, fold) in enumerate(folds(outer_cv))
+        train_pool = fold.train
+        test_idx = fold.test
 
-  return CrossValidationSplit(nested)
+        data_inner = obsview(data, train_pool)
+        inner_target = target === nothing ? nothing : view(target, train_pool)
+        inner_time = time === nothing ? nothing : view(time, train_pool)
+        inner_groups = groups === nothing ? nothing : view(groups, train_pool)
+
+        inner_cv = partition(
+            data_inner,
+            alg.inner;
+            target = inner_target,
+            time = inner_time,
+            groups = inner_groups,
+            rng = rng,
+        )
+
+        inner_cv isa CrossValidationSplit || throw(
+            SplitNotImplementedError(
+                "NestedCV: inner strategy must return a CrossValidationSplit, got $(typeof(inner_cv)).",
+            ),
+        )
+
+        remapped =
+            [TrainTestSplit(train_pool[f.train], train_pool[f.test]) for f in folds(inner_cv)]
+        nested[i] = NestedFold(train_pool, test_idx, CrossValidationSplit(remapped))
+    end
+
+    return CrossValidationSplit(nested)
 end

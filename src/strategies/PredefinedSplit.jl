@@ -32,37 +32,37 @@ cvs = partition(X, PredefinedSplit(test_fold))
 ```
 """
 struct PredefinedSplit <: AbstractCVStrategy
-  test_fold::Vector{Int}
+    test_fold::Vector{Int}
 end
 
 PredefinedSplit(test_fold::AbstractVector{<:Integer}) =
-  PredefinedSplit(collect(Int, test_fold))
+    PredefinedSplit(collect(Int, test_fold))
 
 consumes(::PredefinedSplit) = ()
 fallback_from_data(::PredefinedSplit) = ()
 
 function _partition(data, alg::PredefinedSplit; kwargs...)
-  N = numobs(data)
-  length(alg.test_fold) == N || throw(
-    SplitInputError(
-      "PredefinedSplit: `test_fold` length ($(length(alg.test_fold))) does not match number of observations ($N).",
-    ),
-  )
+    N = numobs(data)
+    length(alg.test_fold) == N || throw(
+        SplitInputError(
+            "PredefinedSplit: `test_fold` length ($(length(alg.test_fold))) does not match number of observations ($N).",
+        ),
+    )
 
-  fold_ids = sort!(unique(f for f in alg.test_fold if f >= 0))
-  isempty(fold_ids) && throw(
-    SplitParameterError(
-      "PredefinedSplit requires at least one non-negative fold ID in `test_fold`; all entries were negative.",
-    ),
-  )
+    fold_ids = sort!(unique(f for f in alg.test_fold if f >= 0))
+    isempty(fold_ids) && throw(
+        SplitParameterError(
+            "PredefinedSplit requires at least one non-negative fold ID in `test_fold`; all entries were negative.",
+        ),
+    )
 
-  folds = Vector{TrainTestSplit{Vector{Int}}}(undef, length(fold_ids))
-  for (k, f) in enumerate(fold_ids)
-    test_idx = findall(==(f), alg.test_fold)
-    train_idx = findall(!=(f), alg.test_fold)
-    # Observations marked with a negative fold are part of train for every fold.
-    # `findall(!=(f))` already includes them since they never equal a non-negative `f`.
-    folds[k] = TrainTestSplit(train_idx, test_idx)
-  end
-  return CrossValidationSplit(folds)
+    folds = Vector{TrainTestSplit{Vector{Int}}}(undef, length(fold_ids))
+    for (k, f) in enumerate(fold_ids)
+        test_idx = findall(==(f), alg.test_fold)
+        train_idx = findall(!=(f), alg.test_fold)
+        # Observations marked with a negative fold are part of train for every fold.
+        # `findall(!=(f))` already includes them since they never equal a non-negative `f`.
+        folds[k] = TrainTestSplit(train_idx, test_idx)
+    end
+    return CrossValidationSplit(folds)
 end

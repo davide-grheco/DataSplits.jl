@@ -45,7 +45,7 @@ cvs = partition(patient_ids, GroupShuffleSplitCV(10);
 ```
 """
 struct GroupShuffleSplitCV <: AbstractResamplingCVStrategy
-  n_splits::Int
+    n_splits::Int
 end
 
 GroupShuffleSplitCV(n_splits::Integer) = GroupShuffleSplitCV(Int(n_splits))
@@ -54,38 +54,38 @@ consumes(::GroupShuffleSplitCV) = (:groups,)
 fallback_from_data(::GroupShuffleSplitCV) = (:groups,)
 
 function _partition(
-  data,
-  alg::GroupShuffleSplitCV;
-  groups,
-  n_train,
-  n_test,
-  rng = Random.default_rng(),
-  kwargs...,
-)
-  alg.n_splits >= 1 || throw(
-    SplitParameterError(
-      "GroupShuffleSplitCV requires n_splits ≥ 1, got n_splits=$(alg.n_splits).",
-    ),
-  )
+        data,
+        alg::GroupShuffleSplitCV;
+        groups,
+        n_train,
+        n_test,
+        rng = Random.default_rng(),
+        kwargs...,
+    )
+    alg.n_splits >= 1 || throw(
+        SplitParameterError(
+            "GroupShuffleSplitCV requires n_splits ≥ 1, got n_splits=$(alg.n_splits).",
+        ),
+    )
 
-  sorted_keys, perm = groupsortperm(groups)
-  off = group_offsets(sorted_keys, perm, groups)
-  n_groups = length(sorted_keys)
+    sorted_keys, perm = groupsortperm(groups)
+    off = group_offsets(sorted_keys, perm, groups)
+    n_groups = length(sorted_keys)
 
-  result = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.n_splits)
-  for i = 1:alg.n_splits
-    block_order = shuffle(rng, collect(1:n_groups))
-    train_pos = Int[]
-    test_pos = Int[]
-    for b in block_order
-      idxs = perm[(off[b]+1):off[b+1]]
-      if length(train_pos) < n_train
-        append!(train_pos, idxs)
-      else
-        append!(test_pos, idxs)
-      end
+    result = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.n_splits)
+    for i in 1:alg.n_splits
+        block_order = shuffle(rng, collect(1:n_groups))
+        train_pos = Int[]
+        test_pos = Int[]
+        for b in block_order
+            idxs = perm[(off[b] + 1):off[b + 1]]
+            if length(train_pos) < n_train
+                append!(train_pos, idxs)
+            else
+                append!(test_pos, idxs)
+            end
+        end
+        result[i] = TrainTestSplit(train_pos, test_pos)
     end
-    result[i] = TrainTestSplit(train_pos, test_pos)
-  end
-  return CrossValidationSplit(result)
+    return CrossValidationSplit(result)
 end

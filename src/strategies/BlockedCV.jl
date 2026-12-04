@@ -46,19 +46,19 @@ cvs = partition(timestamps, BlockedCV(4))
 ```
 """
 struct BlockedCV <: AbstractCVStrategy
-  k::Int
-  gap::Int
+    k::Int
+    gap::Int
 end
 
 function BlockedCV(k::Integer; gap::Integer = 0)
-  k >= 2 || throw(SplitParameterError("BlockedCV requires k ≥ 2, got k=$k."))
-  gap >= 0 || throw(SplitParameterError("BlockedCV requires gap ≥ 0, got gap=$gap."))
-  BlockedCV(Int(k), Int(gap))
+    k >= 2 || throw(SplitParameterError("BlockedCV requires k ≥ 2, got k=$k."))
+    gap >= 0 || throw(SplitParameterError("BlockedCV requires gap ≥ 0, got gap=$gap."))
+    return BlockedCV(Int(k), Int(gap))
 end
 
 consumes(::BlockedCV) = (:time,)
 fallback_from_data(::BlockedCV) = (:time,)
 
 function _partition(data, alg::BlockedCV; time, kwargs...)
-  _blocked_cv_partition(data, alg.k, alg.gap, alg.gap; time = time, name = "BlockedCV")
+    return _blocked_cv_partition(data, alg.k, alg.gap, alg.gap; time = time, name = "BlockedCV")
 end

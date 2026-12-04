@@ -35,27 +35,27 @@ consumes(::GroupShuffleSplit) = (:groups,)
 fallback_from_data(::GroupShuffleSplit) = (:groups,)
 
 function _partition(
-  data,
-  ::GroupShuffleSplit;
-  groups,
-  n_train,
-  n_test,
-  rng = Random.default_rng(),
-  kwargs...,
-)
-  sorted_keys, perm = groupsortperm(groups)
-  off = group_offsets(sorted_keys, perm, groups)
-  n_groups = length(sorted_keys)
-  block_order = shuffle(rng, collect(1:n_groups))
-  train_pos = Int[]
-  test_pos = Int[]
-  for b in block_order
-    idxs = perm[(off[b]+1):off[b+1]]
-    if length(train_pos) < n_train
-      append!(train_pos, idxs)
-    else
-      append!(test_pos, idxs)
+        data,
+        ::GroupShuffleSplit;
+        groups,
+        n_train,
+        n_test,
+        rng = Random.default_rng(),
+        kwargs...,
+    )
+    sorted_keys, perm = groupsortperm(groups)
+    off = group_offsets(sorted_keys, perm, groups)
+    n_groups = length(sorted_keys)
+    block_order = shuffle(rng, collect(1:n_groups))
+    train_pos = Int[]
+    test_pos = Int[]
+    for b in block_order
+        idxs = perm[(off[b] + 1):off[b + 1]]
+        if length(train_pos) < n_train
+            append!(train_pos, idxs)
+        else
+            append!(test_pos, idxs)
+        end
     end
-  end
-  return TrainTestSplit(train_pos, test_pos)
+    return TrainTestSplit(train_pos, test_pos)
 end

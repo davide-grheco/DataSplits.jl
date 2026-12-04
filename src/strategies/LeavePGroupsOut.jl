@@ -36,7 +36,7 @@ end
 ```
 """
 struct LeavePGroupsOut <: AbstractCVStrategy
-  p::Int
+    p::Int
 end
 
 LeavePGroupsOut(p::Integer) = LeavePGroupsOut(Int(p))
@@ -52,24 +52,24 @@ consumes(::LeavePGroupsOut) = (:groups,)
 fallback_from_data(::LeavePGroupsOut) = (:groups,)
 
 function _partition(data, alg::LeavePGroupsOut; groups, kwargs...)
-  alg.p >= 1 ||
-    throw(SplitParameterError("LeavePGroupsOut requires p ≥ 1, got p=$(alg.p)."))
+    alg.p >= 1 ||
+        throw(SplitParameterError("LeavePGroupsOut requires p ≥ 1, got p=$(alg.p)."))
 
-  N = numobs(data)
-  sorted_keys, perm = groupsortperm(groups)
-  off = group_offsets(sorted_keys, perm, groups)
-  n_groups = length(sorted_keys)
-  alg.p < n_groups || throw(
-    SplitParameterError(
-      "LeavePGroupsOut(p=$(alg.p)) requires p < n_groups; got n_groups=$n_groups (would leave the train cohort empty).",
-    ),
-  )
+    N = numobs(data)
+    sorted_keys, perm = groupsortperm(groups)
+    off = group_offsets(sorted_keys, perm, groups)
+    n_groups = length(sorted_keys)
+    alg.p < n_groups || throw(
+        SplitParameterError(
+            "LeavePGroupsOut(p=$(alg.p)) requires p < n_groups; got n_groups=$n_groups (would leave the train cohort empty).",
+        ),
+    )
 
-  block_order = [searchsortedfirst(sorted_keys, g) for g in unique(groups)]
+    block_order = [searchsortedfirst(sorted_keys, g) for g in unique(groups)]
 
-  folds = map(combinations(block_order, alg.p)) do test_blocks
-    test_idx = mapreduce(b -> perm[(off[b]+1):off[b+1]], vcat, test_blocks)
-    TrainTestSplit(complement(N, test_idx), test_idx)
-  end
-  return CrossValidationSplit(folds)
+    folds = map(combinations(block_order, alg.p)) do test_blocks
+        test_idx = mapreduce(b -> perm[(off[b] + 1):off[b + 1]], vcat, test_blocks)
+        TrainTestSplit(complement(N, test_idx), test_idx)
+    end
+    return CrossValidationSplit(folds)
 end

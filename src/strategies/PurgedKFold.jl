@@ -56,30 +56,30 @@ López de Prado, M. *Advances in Financial Machine Learning*. Wiley,
 2018, §7.4 ("Purging and Embargoing").
 """
 struct PurgedKFold <: AbstractCVStrategy
-  k::Int
-  purge::Int
-  embargo::Int
+    k::Int
+    purge::Int
+    embargo::Int
 end
 
 function PurgedKFold(k::Integer; purge::Integer = 0, embargo::Integer = 0)
-  k >= 2 || throw(SplitParameterError("PurgedKFold requires k ≥ 2, got k=$k."))
-  purge >= 0 ||
-    throw(SplitParameterError("PurgedKFold requires purge ≥ 0, got purge=$purge."))
-  embargo >= 0 ||
-    throw(SplitParameterError("PurgedKFold requires embargo ≥ 0, got embargo=$embargo."))
-  PurgedKFold(Int(k), Int(purge), Int(embargo))
+    k >= 2 || throw(SplitParameterError("PurgedKFold requires k ≥ 2, got k=$k."))
+    purge >= 0 ||
+        throw(SplitParameterError("PurgedKFold requires purge ≥ 0, got purge=$purge."))
+    embargo >= 0 ||
+        throw(SplitParameterError("PurgedKFold requires embargo ≥ 0, got embargo=$embargo."))
+    return PurgedKFold(Int(k), Int(purge), Int(embargo))
 end
 
 consumes(::PurgedKFold) = (:time,)
 fallback_from_data(::PurgedKFold) = (:time,)
 
 function _partition(data, alg::PurgedKFold; time, kwargs...)
-  _blocked_cv_partition(
-    data,
-    alg.k,
-    alg.purge,
-    alg.embargo;
-    time = time,
-    name = "PurgedKFold",
-  )
+    return _blocked_cv_partition(
+        data,
+        alg.k,
+        alg.purge,
+        alg.embargo;
+        time = time,
+        name = "PurgedKFold",
+    )
 end
