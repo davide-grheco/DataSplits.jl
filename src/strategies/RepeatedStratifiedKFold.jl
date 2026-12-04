@@ -29,35 +29,35 @@ cvs = partition(X, RepeatedStratifiedKFold(5; n_repeats = 10, bins = 4);
 ```
 """
 struct RepeatedStratifiedKFold <: AbstractCVStrategy
-  k::Int
-  n_repeats::Int
-  bins::Int
+    k::Int
+    n_repeats::Int
+    bins::Int
 end
 
 RepeatedStratifiedKFold(k::Integer; n_repeats::Integer = 10, bins::Integer = 10) =
-  RepeatedStratifiedKFold(Int(k), Int(n_repeats), Int(bins))
+    RepeatedStratifiedKFold(Int(k), Int(n_repeats), Int(bins))
 
 consumes(::RepeatedStratifiedKFold) = (:target,)
 fallback_from_data(::RepeatedStratifiedKFold) = (:target,)
 
 function _partition(
-  data,
-  alg::RepeatedStratifiedKFold;
-  target,
-  rng = Random.default_rng(),
-  kwargs...,
-)
-  alg.n_repeats >= 1 || throw(
-    SplitParameterError(
-      "RepeatedStratifiedKFold requires n_repeats ≥ 1, got n_repeats=$(alg.n_repeats).",
-    ),
-  )
+        data,
+        alg::RepeatedStratifiedKFold;
+        target,
+        rng = Random.default_rng(),
+        kwargs...,
+    )
+    alg.n_repeats >= 1 || throw(
+        SplitParameterError(
+            "RepeatedStratifiedKFold requires n_repeats ≥ 1, got n_repeats=$(alg.n_repeats).",
+        ),
+    )
 
-  inner = StratifiedKFold(alg.k; bins = alg.bins, shuffle = true)
-  all_folds = TrainTestSplit{Vector{Int}}[]
-  for _ = 1:alg.n_repeats
-    sub = _partition(data, inner; target = target, rng = rng)
-    append!(all_folds, folds(sub))
-  end
-  return CrossValidationSplit(all_folds)
+    inner = StratifiedKFold(alg.k; bins = alg.bins, shuffle = true)
+    all_folds = TrainTestSplit{Vector{Int}}[]
+    for _ in 1:alg.n_repeats
+        sub = _partition(data, inner; target = target, rng = rng)
+        append!(all_folds, folds(sub))
+    end
+    return CrossValidationSplit(all_folds)
 end

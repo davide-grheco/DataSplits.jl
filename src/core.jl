@@ -88,8 +88,8 @@ X_train, X_test = splitdata(res, X)
 ```
 """
 struct TrainTestSplit{I} <: AbstractSplitResult
-  train::I
-  test::I
+    train::I
+    test::I
 end
 
 """
@@ -110,9 +110,9 @@ X_train, X_val, X_test = splitdata(res, X)
 ```
 """
 struct TrainValTestSplit{I} <: AbstractSplitResult
-  train::I
-  val::I
-  test::I
+    train::I
+    val::I
+    test::I
 end
 
 """
@@ -123,8 +123,8 @@ A result type representing a k-fold cross-validation split.
 # Fields
 - `folds::Vector{<:AbstractSplitResult}`: One result per fold.
 """
-struct CrossValidationSplit{T<:AbstractSplitResult} <: AbstractSplitResult
-  folds::Vector{T}
+struct CrossValidationSplit{T <: AbstractSplitResult} <: AbstractSplitResult
+    folds::Vector{T}
 end
 
 
@@ -180,7 +180,7 @@ evaluate!(mach; resampling = rowpairs(cvs), measure = accuracy)
 ```
 """
 rowpairs(res::CrossValidationSplit) =
-  [(trainindices(fold), testindices(fold)) for fold in folds(res)]
+    [(trainindices(fold), testindices(fold)) for fold in folds(res)]
 
 rowpairs(res::TrainTestSplit) = [(trainindices(res), testindices(res))]
 
@@ -194,7 +194,7 @@ Convenience wrapper equivalent to:
     rowpairs(partition(data, alg; kwargs...))
 """
 rowpairs(data, alg::AbstractSplitStrategy; kwargs...) =
-  rowpairs(partition(data, alg; kwargs...))
+    rowpairs(partition(data, alg; kwargs...))
 
 
 # ---------------------------------------------------------------------------
@@ -255,7 +255,7 @@ valview(r::TrainValTestSplit, data...) = _co_views(r.val, data...)
 testview(r::TrainValTestSplit, data...) = _co_views(r.test, data...)
 
 trainview(r::CrossValidationSplit, data...) =
-  [trainview(fold, data...) for fold in folds(r)]
+    [trainview(fold, data...) for fold in folds(r)]
 testview(r::CrossValidationSplit, data...) = [testview(fold, data...) for fold in folds(r)]
 
 @doc (@doc trainview) testview
@@ -277,7 +277,7 @@ valdata(r::TrainValTestSplit, data...) = _co_data(r.val, data...)
 testdata(r::TrainValTestSplit, data...) = _co_data(r.test, data...)
 
 traindata(r::CrossValidationSplit, data...) =
-  [traindata(fold, data...) for fold in folds(r)]
+    [traindata(fold, data...) for fold in folds(r)]
 testdata(r::CrossValidationSplit, data...) = [testdata(fold, data...) for fold in folds(r)]
 
 @doc (@doc traindata) testdata
@@ -298,17 +298,17 @@ When `data` is a DataFrame or other Tables.jl-compatible container,
 `splitdata` returns subsets of the same type.
 """
 function splitdata(res::AbstractSplitResult, data)
-  throw(
-    SplitNotImplementedError(
-      "splitdata is not implemented for $(typeof(res)). Implement splitdata(::$(typeof(res)), data).",
-    ),
-  )
+    throw(
+        SplitNotImplementedError(
+            "splitdata is not implemented for $(typeof(res)). Implement splitdata(::$(typeof(res)), data).",
+        ),
+    )
 end
 
 splitdata(res::TrainTestSplit, data) = (getobs(data, res.train), getobs(data, res.test))
 
 splitdata(res::TrainValTestSplit, data) =
-  (getobs(data, res.train), getobs(data, res.val), getobs(data, res.test))
+    (getobs(data, res.train), getobs(data, res.val), getobs(data, res.test))
 
 splitdata(res::CrossValidationSplit, data) = [splitdata(fold, data) for fold in res.folds]
 
@@ -321,7 +321,7 @@ copied. Prefer `splitdata` when you need independent copies.
 splitview(res::TrainTestSplit, data) = (obsview(data, res.train), obsview(data, res.test))
 
 splitview(res::TrainValTestSplit, data) =
-  (obsview(data, res.train), obsview(data, res.val), obsview(data, res.test))
+    (obsview(data, res.train), obsview(data, res.val), obsview(data, res.test))
 
 splitview(res::CrossValidationSplit, data) = [splitview(fold, data) for fold in res.folds]
 
@@ -354,7 +354,7 @@ matrix (F×N), which is the internal convention for distance-based strategies.
 Non-table inputs are returned unchanged.
 """
 function _to_feature_matrix(X)
-  Tables.istable(X) ? transpose(Tables.matrix(X)) : X
+    return Tables.istable(X) ? transpose(Tables.matrix(X)) : X
 end
 
 
@@ -363,31 +363,31 @@ end
 # ---------------------------------------------------------------------------
 
 function _resolve_slot(algs::Tuple, data, kwval, slot::Symbol)
-  consumers = filter(a -> slot ∈ consumes(a), algs)
-  if isempty(consumers)
-    kwval === nothing || throw(SplitInputError("No strategy uses the `$slot=` keyword."))
-    return nothing
-  end
-  user_provided = kwval !== nothing
-  if !user_provided
-    if all(a -> slot ∈ fallback_from_data(a), consumers)
-      kwval = data
-    else
-      bad = first(filter(a -> slot ∉ fallback_from_data(a), consumers))
-      throw(SplitInputError("$(typeof(bad)) requires the `$slot=` keyword."))
+    consumers = filter(a -> slot ∈ consumes(a), algs)
+    if isempty(consumers)
+        kwval === nothing || throw(SplitInputError("No strategy uses the `$slot=` keyword."))
+        return nothing
     end
-  end
-  kwval isa AbstractVector ||
-    throw(SplitInputError("`$slot` must be a 1D AbstractVector, got $(typeof(kwval))."))
-  if user_provided
-    N = numobs(data)
-    length(kwval) == N || throw(
-      SplitInputError(
-        "`$slot` length ($(length(kwval))) does not match number of observations ($N).",
-      ),
-    )
-  end
-  return kwval
+    user_provided = kwval !== nothing
+    if !user_provided
+        if all(a -> slot ∈ fallback_from_data(a), consumers)
+            kwval = data
+        else
+            bad = first(filter(a -> slot ∉ fallback_from_data(a), consumers))
+            throw(SplitInputError("$(typeof(bad)) requires the `$slot=` keyword."))
+        end
+    end
+    kwval isa AbstractVector ||
+        throw(SplitInputError("`$slot` must be a 1D AbstractVector, got $(typeof(kwval))."))
+    if user_provided
+        N = numobs(data)
+        length(kwval) == N || throw(
+            SplitInputError(
+                "`$slot` length ($(length(kwval))) does not match number of observations ($N).",
+            ),
+        )
+    end
+    return kwval
 end
 
 # For the per-strategy call: only forward the slot if this strategy consumes it.
@@ -410,153 +410,153 @@ When `validation === nothing`, `n_val == 0` and only train and test cohorts
 are produced. Rounding remainder is absorbed by `n_test`.
 """
 function _resolve_sizes(N::Integer, train::Integer, ::Nothing, test::Integer)
-  parts = (:train => train, :test => test)
+    parts = (:train => train, :test => test)
 
-  _assert_positive_integer(:N, N)
-  _assert_positive_integer_parts(parts...)
+    _assert_positive_integer(:N, N)
+    _assert_positive_integer_parts(parts...)
 
-  n_train, n_test = _resolve_integer_parts(N, parts)
+    n_train, n_test = _resolve_integer_parts(N, parts)
 
-  _check_min_sizes(n_train, n_test)
+    _check_min_sizes(n_train, n_test)
 
-  return n_train, 0, n_test
+    return n_train, 0, n_test
 end
 
 function _resolve_sizes(N::Integer, train::Integer, validation::Integer, test::Integer)
-  parts = (:train => train, :validation => validation, :test => test)
+    parts = (:train => train, :validation => validation, :test => test)
 
-  _assert_positive_integer(:N, N)
-  _assert_positive_integer_parts(parts...)
+    _assert_positive_integer(:N, N)
+    _assert_positive_integer_parts(parts...)
 
-  n_train, n_val, n_test = _resolve_integer_parts(N, parts)
+    n_train, n_val, n_test = _resolve_integer_parts(N, parts)
 
-  _check_min_sizes(n_train, n_val, n_test)
+    _check_min_sizes(n_train, n_val, n_test)
 
-  return n_train, n_val, n_test
+    return n_train, n_val, n_test
 end
 
 function _resolve_integer_parts(N::Integer, parts::Tuple)
-  values = last.(parts)
-  s = sum(values)
+    values = last.(parts)
+    s = sum(values)
 
-  if s == 100
-    return _resolve_percentage_parts(N, values)
-  elseif s == N
-    return values
-  end
+    if s == 100
+        return _resolve_percentage_parts(N, values)
+    elseif s == N
+        return values
+    end
 
-  throw(
-    SplitParameterError(
-      "Cohort sizes must sum to 100 (percentages) or to N=$N (absolute counts); got $(_format_integer_parts(parts, s)).",
-    ),
-  )
+    throw(
+        SplitParameterError(
+            "Cohort sizes must sum to 100 (percentages) or to N=$N (absolute counts); got $(_format_integer_parts(parts, s)).",
+        ),
+    )
 end
 
 function _resolve_percentage_parts(N::Integer, percentages::Tuple)
-  leading = map(p -> round(Int, (p * N) / 100), Base.front(percentages))
-  final = N - sum(leading)
+    leading = map(p -> round(Int, (p * N) / 100), Base.front(percentages))
+    final = N - sum(leading)
 
-  return (leading..., final)
+    return (leading..., final)
 end
 
 function _format_integer_parts(parts::Tuple, total::Integer)
-  expr = join(("$(name)($(value))" for (name, value) in parts), " + ")
-  return "$expr = $total"
+    expr = join(("$(name)($(value))" for (name, value) in parts), " + ")
+    return "$expr = $total"
 end
 
 function _resolve_sizes(
-  N::Integer,
-  train::Union{Real,ValidFraction},
-  validation::Union{Real,ValidFraction,Nothing},
-  test::Union{Real,ValidFraction,Nothing},
-)
-  _assert_positive_integer(:N, N)
-  train = _as_valid_fraction(train)
-  validation = _as_valid_fraction(validation)
-  test = _as_valid_fraction(test)
+        N::Integer,
+        train::Union{Real, ValidFraction},
+        validation::Union{Real, ValidFraction, Nothing},
+        test::Union{Real, ValidFraction, Nothing},
+    )
+    _assert_positive_integer(:N, N)
+    train = _as_valid_fraction(train)
+    validation = _as_valid_fraction(validation)
+    test = _as_valid_fraction(test)
 
-  if validation === nothing
-    _assert_unit_fraction_sum(train, test)
-  else
-    _assert_unit_fraction_sum(train, validation, test)
-  end
+    if validation === nothing
+        _assert_unit_fraction_sum(train, test)
+    else
+        _assert_unit_fraction_sum(train, validation, test)
+    end
 
-  return _resolve_sizes(N, train, validation, test)
+    return _resolve_sizes(N, train, validation, test)
 end
 
 
 function _resolve_sizes(
-  N::Integer,
-  train::ValidFraction,
-  validation::Nothing,
-  test::Union{ValidFraction,Nothing},
-)
-  n_train = round(Int, train * N)
-  n_val = 0
-  n_test = N - n_train
+        N::Integer,
+        train::ValidFraction,
+        validation::Nothing,
+        test::Union{ValidFraction, Nothing},
+    )
+    n_train = round(Int, train * N)
+    n_val = 0
+    n_test = N - n_train
 
-  _check_min_sizes(n_train, n_test)
+    _check_min_sizes(n_train, n_test)
 
-  return n_train, n_val, n_test
+    return n_train, n_val, n_test
 end
 
 function _resolve_sizes(
-  N::Integer,
-  train::ValidFraction,
-  validation::ValidFraction,
-  test::ValidFraction,
-)
-  n_train = round(Int, train * N)
-  n_val = round(Int, validation * N)
-  n_test = N - n_train - n_val
+        N::Integer,
+        train::ValidFraction,
+        validation::ValidFraction,
+        test::ValidFraction,
+    )
+    n_train = round(Int, train * N)
+    n_val = round(Int, validation * N)
+    n_test = N - n_train - n_val
 
-  _check_min_sizes(n_train, n_val, n_test)
+    _check_min_sizes(n_train, n_val, n_test)
 
-  return n_train, n_val, n_test
+    return n_train, n_val, n_test
 end
 
 function _check_min_sizes(n_train::Integer, n_test::Integer)
-  if n_train < 1 || n_test < 1
-    throw(
-      SplitParameterError(
-        "Resolved cohort sizes must each be ≥ 1; got n_train=$n_train, n_test=$n_test.",
-      ),
-    )
-  end
+    if n_train < 1 || n_test < 1
+        throw(
+            SplitParameterError(
+                "Resolved cohort sizes must each be ≥ 1; got n_train=$n_train, n_test=$n_test.",
+            ),
+        )
+    end
 
-  return nothing
+    return nothing
 end
 
 
 function _check_min_sizes(n_train::Integer, n_val::Integer, n_test::Integer)
-  if n_train < 1 || n_val < 1 || n_test < 1
-    throw(
-      SplitParameterError(
-        "Resolved cohort sizes must each be ≥ 1; got n_train=$n_train, n_val=$n_val, n_test=$n_test.",
-      ),
-    )
-  end
+    if n_train < 1 || n_val < 1 || n_test < 1
+        throw(
+            SplitParameterError(
+                "Resolved cohort sizes must each be ≥ 1; got n_train=$n_train, n_val=$n_val, n_test=$n_test.",
+            ),
+        )
+    end
 
-  return nothing
+    return nothing
 end
 
 
 function Base.show(io::IO, res::TrainTestSplit)
-  print(
-    io,
-    "TrainTestSplit  train: $(length(res.train)) obs  test: $(length(res.test)) obs",
-  )
+    return print(
+        io,
+        "TrainTestSplit  train: $(length(res.train)) obs  test: $(length(res.test)) obs",
+    )
 end
 
 function Base.show(io::IO, res::TrainValTestSplit)
-  print(
-    io,
-    "TrainValTestSplit  train: $(length(res.train)) obs  val: $(length(res.val)) obs  test: $(length(res.test)) obs",
-  )
+    return print(
+        io,
+        "TrainValTestSplit  train: $(length(res.train)) obs  val: $(length(res.val)) obs  test: $(length(res.test)) obs",
+    )
 end
 
 function Base.show(io::IO, res::CrossValidationSplit)
-  print(io, "CrossValidationSplit  $(length(res.folds)) folds")
+    return print(io, "CrossValidationSplit  $(length(res.folds)) folds")
 end
 
 
@@ -565,14 +565,14 @@ end
 # ---------------------------------------------------------------------------
 
 Base.iterate(res::TrainTestSplit, state = 1) =
-  state == 1 ? (res.train, 2) : state == 2 ? (res.test, 3) : nothing
+    state == 1 ? (res.train, 2) : state == 2 ? (res.test, 3) : nothing
 
 Base.iterate(res::TrainValTestSplit, state = 1) =
-  state == 1 ? (res.train, 2) :
-  state == 2 ? (res.val, 3) : state == 3 ? (res.test, 4) : nothing
+    state == 1 ? (res.train, 2) :
+    state == 2 ? (res.val, 3) : state == 3 ? (res.test, 4) : nothing
 
 Base.iterate(res::CrossValidationSplit, state = 1) =
-  state <= length(res.folds) ? (res.folds[state], state + 1) : nothing
+    state <= length(res.folds) ? (res.folds[state], state + 1) : nothing
 
 Base.length(res::TrainTestSplit) = 2
 Base.length(res::TrainValTestSplit) = 3
@@ -614,36 +614,36 @@ partition(X, SPXYSplit(); target = y, train = 80, test = 20)
 ```
 """
 function partition(
-  data,
-  alg::AbstractSplitStrategy;
-  train::Real,
-  test::Real,
-  target = nothing,
-  time = nothing,
-  groups = nothing,
-  rng = Random.default_rng(),
-)
-  N = _assert_partitionable(data)
+        data,
+        alg::AbstractSplitStrategy;
+        train::Real,
+        test::Real,
+        target = nothing,
+        time = nothing,
+        groups = nothing,
+        rng = Random.default_rng(),
+    )
+    N = _assert_partitionable(data)
 
-  n_train, _, n_test = _resolve_sizes(N, train, nothing, test)
+    n_train, _, n_test = _resolve_sizes(N, train, nothing, test)
 
-  algs = (alg,)
-  resolved_target = _resolve_slot(algs, data, target, :target)
-  resolved_time = _resolve_slot(algs, data, time, :time)
-  resolved_groups = _resolve_slot(algs, data, groups, :groups)
+    algs = (alg,)
+    resolved_target = _resolve_slot(algs, data, target, :target)
+    resolved_time = _resolve_slot(algs, data, time, :time)
+    resolved_groups = _resolve_slot(algs, data, groups, :groups)
 
-  data_internal = :data ∈ consumes(alg) ? _to_feature_matrix(data) : data
+    data_internal = :data ∈ consumes(alg) ? _to_feature_matrix(data) : data
 
-  return _partition(
-    data_internal,
-    alg;
-    n_train = n_train,
-    n_test = n_test,
-    target = _slot_for(alg, resolved_target, :target),
-    time = _slot_for(alg, resolved_time, :time),
-    groups = _slot_for(alg, resolved_groups, :groups),
-    rng = rng,
-  )
+    return _partition(
+        data_internal,
+        alg;
+        n_train = n_train,
+        n_test = n_test,
+        target = _slot_for(alg, resolved_target, :target),
+        time = _slot_for(alg, resolved_time, :time),
+        groups = _slot_for(alg, resolved_groups, :groups),
+        rng = rng,
+    )
 end
 
 """
@@ -674,70 +674,70 @@ partition(X, RandomSplit(), KennardStoneSplit();
 ```
 """
 function partition(
-  data,
-  alg::AbstractSplitStrategy,
-  val_alg::AbstractSplitStrategy;
-  train::Real,
-  validation::Real,
-  test::Real,
-  target = nothing,
-  time = nothing,
-  groups = nothing,
-  rng = Random.default_rng(),
-)
-  N = _assert_partitionable(data)
+        data,
+        alg::AbstractSplitStrategy,
+        val_alg::AbstractSplitStrategy;
+        train::Real,
+        validation::Real,
+        test::Real,
+        target = nothing,
+        time = nothing,
+        groups = nothing,
+        rng = Random.default_rng(),
+    )
+    N = _assert_partitionable(data)
 
-  n_train, n_val, n_test = _resolve_sizes(N, train, validation, test)
+    n_train, n_val, n_test = _resolve_sizes(N, train, validation, test)
 
-  algs = (alg, val_alg)
-  resolved_target = _resolve_slot(algs, data, target, :target)
-  resolved_time = _resolve_slot(algs, data, time, :time)
-  resolved_groups = _resolve_slot(algs, data, groups, :groups)
+    algs = (alg, val_alg)
+    resolved_target = _resolve_slot(algs, data, target, :target)
+    resolved_time = _resolve_slot(algs, data, time, :time)
+    resolved_groups = _resolve_slot(algs, data, groups, :groups)
 
-  needs_matrix = any(a -> :data ∈ consumes(a), algs)
-  data_internal = needs_matrix ? _to_feature_matrix(data) : data
+    needs_matrix = any(a -> :data ∈ consumes(a), algs)
+    data_internal = needs_matrix ? _to_feature_matrix(data) : data
 
-  outer = _partition(
-    data_internal,
-    alg;
-    n_train = n_train + n_val,
-    n_test = n_test,
-    target = _slot_for(alg, resolved_target, :target),
-    time = _slot_for(alg, resolved_time, :time),
-    groups = _slot_for(alg, resolved_groups, :groups),
-    rng = rng,
-  )
-  outer isa TrainTestSplit || throw(
-    SplitNotImplementedError(
-      "First strategy must return a TrainTestSplit, got $(typeof(outer)).",
-    ),
-  )
+    outer = _partition(
+        data_internal,
+        alg;
+        n_train = n_train + n_val,
+        n_test = n_test,
+        target = _slot_for(alg, resolved_target, :target),
+        time = _slot_for(alg, resolved_time, :time),
+        groups = _slot_for(alg, resolved_groups, :groups),
+        rng = rng,
+    )
+    outer isa TrainTestSplit || throw(
+        SplitNotImplementedError(
+            "First strategy must return a TrainTestSplit, got $(typeof(outer)).",
+        ),
+    )
 
-  train_pool = outer.train
-  test_idx = outer.test
+    train_pool = outer.train
+    test_idx = outer.test
 
-  data_inner = obsview(data_internal, train_pool)
-  inner_target = resolved_target === nothing ? nothing : view(resolved_target, train_pool)
-  inner_time = resolved_time === nothing ? nothing : view(resolved_time, train_pool)
-  inner_groups = resolved_groups === nothing ? nothing : view(resolved_groups, train_pool)
+    data_inner = obsview(data_internal, train_pool)
+    inner_target = resolved_target === nothing ? nothing : view(resolved_target, train_pool)
+    inner_time = resolved_time === nothing ? nothing : view(resolved_time, train_pool)
+    inner_groups = resolved_groups === nothing ? nothing : view(resolved_groups, train_pool)
 
-  inner = _partition(
-    data_inner,
-    val_alg;
-    n_train = n_train,
-    n_test = n_val,
-    target = _slot_for(val_alg, inner_target, :target),
-    time = _slot_for(val_alg, inner_time, :time),
-    groups = _slot_for(val_alg, inner_groups, :groups),
-    rng = rng,
-  )
-  inner isa TrainTestSplit || throw(
-    SplitNotImplementedError(
-      "Validation strategy must return a TrainTestSplit, got $(typeof(inner)).",
-    ),
-  )
+    inner = _partition(
+        data_inner,
+        val_alg;
+        n_train = n_train,
+        n_test = n_val,
+        target = _slot_for(val_alg, inner_target, :target),
+        time = _slot_for(val_alg, inner_time, :time),
+        groups = _slot_for(val_alg, inner_groups, :groups),
+        rng = rng,
+    )
+    inner isa TrainTestSplit || throw(
+        SplitNotImplementedError(
+            "Validation strategy must return a TrainTestSplit, got $(typeof(inner)).",
+        ),
+    )
 
-  return TrainValTestSplit(train_pool[inner.train], train_pool[inner.test], test_idx)
+    return TrainValTestSplit(train_pool[inner.train], train_pool[inner.test], test_idx)
 end
 
 """
@@ -769,30 +769,30 @@ end
 ```
 """
 function partition(
-  data,
-  alg::AbstractCVStrategy;
-  target = nothing,
-  time = nothing,
-  groups = nothing,
-  rng = Random.default_rng(),
-)
-  N = _assert_partitionable(data)
+        data,
+        alg::AbstractCVStrategy;
+        target = nothing,
+        time = nothing,
+        groups = nothing,
+        rng = Random.default_rng(),
+    )
+    N = _assert_partitionable(data)
 
-  algs = (alg,)
-  resolved_target = _resolve_slot(algs, data, target, :target)
-  resolved_time = _resolve_slot(algs, data, time, :time)
-  resolved_groups = _resolve_slot(algs, data, groups, :groups)
+    algs = (alg,)
+    resolved_target = _resolve_slot(algs, data, target, :target)
+    resolved_time = _resolve_slot(algs, data, time, :time)
+    resolved_groups = _resolve_slot(algs, data, groups, :groups)
 
-  data_internal = :data ∈ consumes(alg) ? _to_feature_matrix(data) : data
+    data_internal = :data ∈ consumes(alg) ? _to_feature_matrix(data) : data
 
-  return _partition(
-    data_internal,
-    alg;
-    target = _slot_for(alg, resolved_target, :target),
-    time = _slot_for(alg, resolved_time, :time),
-    groups = _slot_for(alg, resolved_groups, :groups),
-    rng = rng,
-  )
+    return _partition(
+        data_internal,
+        alg;
+        target = _slot_for(alg, resolved_target, :target),
+        time = _slot_for(alg, resolved_time, :time),
+        groups = _slot_for(alg, resolved_groups, :groups),
+        rng = rng,
+    )
 end
 
 """
@@ -816,33 +816,33 @@ cvs = partition(X, ShuffleSplit(10); train = 0.8, test = 0.2)
 ```
 """
 function partition(
-  data,
-  alg::AbstractResamplingCVStrategy;
-  train::Real,
-  test::Real,
-  target = nothing,
-  time = nothing,
-  groups = nothing,
-  rng = Random.default_rng(),
-)
-  N = _assert_partitionable(data)
-  n_train, _, n_test = _resolve_sizes(N, train, nothing, test)
+        data,
+        alg::AbstractResamplingCVStrategy;
+        train::Real,
+        test::Real,
+        target = nothing,
+        time = nothing,
+        groups = nothing,
+        rng = Random.default_rng(),
+    )
+    N = _assert_partitionable(data)
+    n_train, _, n_test = _resolve_sizes(N, train, nothing, test)
 
-  algs = (alg,)
-  resolved_target = _resolve_slot(algs, data, target, :target)
-  resolved_time = _resolve_slot(algs, data, time, :time)
-  resolved_groups = _resolve_slot(algs, data, groups, :groups)
+    algs = (alg,)
+    resolved_target = _resolve_slot(algs, data, target, :target)
+    resolved_time = _resolve_slot(algs, data, time, :time)
+    resolved_groups = _resolve_slot(algs, data, groups, :groups)
 
-  data_internal = :data ∈ consumes(alg) ? _to_feature_matrix(data) : data
+    data_internal = :data ∈ consumes(alg) ? _to_feature_matrix(data) : data
 
-  return _partition(
-    data_internal,
-    alg;
-    n_train = n_train,
-    n_test = n_test,
-    target = _slot_for(alg, resolved_target, :target),
-    time = _slot_for(alg, resolved_time, :time),
-    groups = _slot_for(alg, resolved_groups, :groups),
-    rng = rng,
-  )
+    return _partition(
+        data_internal,
+        alg;
+        n_train = n_train,
+        n_test = n_test,
+        target = _slot_for(alg, resolved_target, :target),
+        time = _slot_for(alg, resolved_time, :time),
+        groups = _slot_for(alg, resolved_groups, :groups),
+        rng = rng,
+    )
 end

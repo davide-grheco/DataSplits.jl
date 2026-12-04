@@ -26,7 +26,7 @@ res = partition(dates, TimeSplitOldest(); train = 70, test = 30)
 ```
 """
 struct TimeSplit <: AbstractSplitStrategy
-  order::Symbol
+    order::Symbol
 end
 
 TimeSplit() = TimeSplit(:asc)
@@ -49,29 +49,29 @@ consumes(::TimeSplit) = (:time,)
 fallback_from_data(::TimeSplit) = (:time,)
 
 function _partition(
-  data,
-  s::TimeSplit;
-  time,
-  n_train,
-  n_test,
-  rng = Random.default_rng(),
-  kwargs...,
-)
-  sorted_keys, order = groupsortperm(time)
-  block_offset = group_offsets(sorted_keys, order, time)
-  descending = s.order in (:desc, :newest, :latest, :max, :maximum)
-  block_range = descending ? (length(sorted_keys):-1:1) : (1:length(sorted_keys))
-  total = 0
-  train_idx = Int[]
-  test_idx = Int[]
-  for b in block_range
-    inds = order[(block_offset[b]+1):block_offset[b+1]]
-    if total < n_train
-      append!(train_idx, inds)
-      total += length(inds)
-    else
-      append!(test_idx, inds)
+        data,
+        s::TimeSplit;
+        time,
+        n_train,
+        n_test,
+        rng = Random.default_rng(),
+        kwargs...,
+    )
+    sorted_keys, order = groupsortperm(time)
+    block_offset = group_offsets(sorted_keys, order, time)
+    descending = s.order in (:desc, :newest, :latest, :max, :maximum)
+    block_range = descending ? (length(sorted_keys):-1:1) : (1:length(sorted_keys))
+    total = 0
+    train_idx = Int[]
+    test_idx = Int[]
+    for b in block_range
+        inds = order[(block_offset[b] + 1):block_offset[b + 1]]
+        if total < n_train
+            append!(train_idx, inds)
+            total += length(inds)
+        else
+            append!(test_idx, inds)
+        end
     end
-  end
-  return TrainTestSplit(train_idx, test_idx)
+    return TrainTestSplit(train_idx, test_idx)
 end

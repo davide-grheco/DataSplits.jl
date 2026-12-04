@@ -22,40 +22,40 @@ X_train, X_test = splitdata(res, X)
 ```
 """
 struct MaximumDissimilaritySplit <: AbstractSplitStrategy
-  distance_cutoff::Float64
-  metric::Distances.SemiMetric
+    distance_cutoff::Float64
+    metric::Distances.SemiMetric
 end
 
 function MaximumDissimilaritySplit(; distance_cutoff = 0.35, metric = Euclidean())
-  distance_cutoff >= 0 || throw(
-    SplitParameterError("`distance_cutoff` must be non-negative, got $distance_cutoff."),
-  )
-  MaximumDissimilaritySplit(distance_cutoff, metric)
+    distance_cutoff >= 0 || throw(
+        SplitParameterError("`distance_cutoff` must be non-negative, got $distance_cutoff."),
+    )
+    return MaximumDissimilaritySplit(distance_cutoff, metric)
 end
 
 consumes(::MaximumDissimilaritySplit) = (:data,)
 fallback_from_data(::MaximumDissimilaritySplit) = ()
 
 function _partition(
-  X,
-  s::MaximumDissimilaritySplit;
-  n_train,
-  n_test,
-  rng = Random.default_rng(),
-  kwargs...,
-)
-  N = numobs(X)
-  _partition(
-    X,
-    OptiSimSplit(;
-      max_subsample_size = N,
-      distance_cutoff = s.distance_cutoff,
-      metric = s.metric,
-    );
-    n_train = n_train,
-    n_test = n_test,
-    rng = rng,
-  )
+        X,
+        s::MaximumDissimilaritySplit;
+        n_train,
+        n_test,
+        rng = Random.default_rng(),
+        kwargs...,
+    )
+    N = numobs(X)
+    return _partition(
+        X,
+        OptiSimSplit(;
+            max_subsample_size = N,
+            distance_cutoff = s.distance_cutoff,
+            metric = s.metric,
+        );
+        n_train = n_train,
+        n_test = n_test,
+        rng = rng,
+    )
 end
 
 """
@@ -76,39 +76,39 @@ res = partition(X, LazyMaximumDissimilaritySplit(); train = 70, test = 30)
 X_train, X_test = splitdata(res, X)
 ```
 """
-struct LazyMaximumDissimilaritySplit{M<:Distances.SemiMetric} <: AbstractSplitStrategy
-  distance_cutoff::Float64
-  metric::M
+struct LazyMaximumDissimilaritySplit{M <: Distances.SemiMetric} <: AbstractSplitStrategy
+    distance_cutoff::Float64
+    metric::M
 end
 
 function LazyMaximumDissimilaritySplit(; distance_cutoff = 0.35, metric = Euclidean())
-  distance_cutoff >= 0 || throw(
-    SplitParameterError("`distance_cutoff` must be non-negative, got $distance_cutoff."),
-  )
-  LazyMaximumDissimilaritySplit(distance_cutoff, metric)
+    distance_cutoff >= 0 || throw(
+        SplitParameterError("`distance_cutoff` must be non-negative, got $distance_cutoff."),
+    )
+    return LazyMaximumDissimilaritySplit(distance_cutoff, metric)
 end
 
 consumes(::LazyMaximumDissimilaritySplit) = (:data,)
 fallback_from_data(::LazyMaximumDissimilaritySplit) = ()
 
 function _partition(
-  X,
-  s::LazyMaximumDissimilaritySplit;
-  n_train,
-  n_test,
-  rng = Random.default_rng(),
-  kwargs...,
-)
-  N = numobs(X)
-  _partition(
-    X,
-    LazyOptiSimSplit(;
-      max_subsample_size = N,
-      distance_cutoff = s.distance_cutoff,
-      metric = s.metric,
-    );
-    n_train = n_train,
-    n_test = n_test,
-    rng = rng,
-  )
+        X,
+        s::LazyMaximumDissimilaritySplit;
+        n_train,
+        n_test,
+        rng = Random.default_rng(),
+        kwargs...,
+    )
+    N = numobs(X)
+    return _partition(
+        X,
+        LazyOptiSimSplit(;
+            max_subsample_size = N,
+            distance_cutoff = s.distance_cutoff,
+            metric = s.metric,
+        );
+        n_train = n_train,
+        n_test = n_test,
+        rng = rng,
+    )
 end

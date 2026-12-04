@@ -36,7 +36,7 @@ end
 ```
 """
 struct BootstrapSplit <: AbstractCVStrategy
-  n_splits::Int
+    n_splits::Int
 end
 
 BootstrapSplit(n_splits::Integer) = BootstrapSplit(Int(n_splits))
@@ -45,24 +45,24 @@ consumes(::BootstrapSplit) = ()
 fallback_from_data(::BootstrapSplit) = ()
 
 function _partition(data, alg::BootstrapSplit; rng = Random.default_rng(), kwargs...)
-  alg.n_splits >= 1 || throw(
-    SplitParameterError(
-      "BootstrapSplit requires n_splits ≥ 1, got n_splits=$(alg.n_splits).",
-    ),
-  )
-
-  N = numobs(data)
-
-  result = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.n_splits)
-  for i = 1:alg.n_splits
-    train_idx = rand(rng, 1:N, N)
-    test_idx = complement(N, train_idx)
-    !isempty(test_idx) || throw(
-      SplitParameterError(
-        "BootstrapSplit: resample $i drew every observation; out-of-bag test cohort is empty. Try a different rng or a larger N.",
-      ),
+    alg.n_splits >= 1 || throw(
+        SplitParameterError(
+            "BootstrapSplit requires n_splits ≥ 1, got n_splits=$(alg.n_splits).",
+        ),
     )
-    result[i] = TrainTestSplit(train_idx, test_idx)
-  end
-  return CrossValidationSplit(result)
+
+    N = numobs(data)
+
+    result = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.n_splits)
+    for i in 1:alg.n_splits
+        train_idx = rand(rng, 1:N, N)
+        test_idx = complement(N, train_idx)
+        !isempty(test_idx) || throw(
+            SplitParameterError(
+                "BootstrapSplit: resample $i drew every observation; out-of-bag test cohort is empty. Try a different rng or a larger N.",
+            ),
+        )
+        result[i] = TrainTestSplit(train_idx, test_idx)
+    end
+    return CrossValidationSplit(result)
 end

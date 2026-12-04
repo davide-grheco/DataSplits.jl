@@ -22,7 +22,7 @@ res = partition(y, TargetPropertyHigh(); train = 80, test = 20)
 ```
 """
 struct TargetPropertySplit <: AbstractSplitStrategy
-  order::Symbol
+    order::Symbol
 end
 
 """
@@ -45,15 +45,15 @@ consumes(::TargetPropertySplit) = (:target,)
 fallback_from_data(::TargetPropertySplit) = (:target,)
 
 function _partition(
-  data,
-  s::TargetPropertySplit;
-  target,
-  n_train,
-  n_test,
-  rng = Random.default_rng(),
-  kwargs...,
-)
-  descending = s.order in (:desc, :high, :largest, :max, :maximum)
-  idx = sortperm(target; rev = descending)
-  return TrainTestSplit(idx[1:n_train], idx[(n_train+1):end])
+        data,
+        s::TargetPropertySplit;
+        target,
+        n_train,
+        n_test,
+        rng = Random.default_rng(),
+        kwargs...,
+    )
+    descending = s.order in (:desc, :high, :largest, :max, :maximum)
+    idx = sortperm(target; rev = descending)
+    return TrainTestSplit(idx[1:n_train], idx[(n_train + 1):end])
 end

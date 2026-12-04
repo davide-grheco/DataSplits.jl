@@ -7,64 +7,64 @@ groups = vcat(fill(:a, 30), fill(:b, 40), fill(:c, 50))
 
 
 @testset "LeaveOneGroupOut fallback: ids as both data and groups" begin
-  ids = vcat(fill(:a, 10), fill(:b, 10), fill(:c, 10), fill(:d, 10))
-  cvs = partition(ids, LeaveOneGroupOut())
-  @test length(cvs) == 4
+    ids = vcat(fill(:a, 10), fill(:b, 10), fill(:c, 10), fill(:d, 10))
+    cvs = partition(ids, LeaveOneGroupOut())
+    @test length(cvs) == 4
 end
 
 @testset "LeaveOneGroupOut requires ≥ 2 groups" begin
-  single = fill(:only, 30)
-  data = randn(2, 30)
-  @test_throws DataSplits.SplitParameterError partition(
-    data,
-    LeaveOneGroupOut();
-    groups = single,
-  )
+    single = fill(:only, 30)
+    data = randn(2, 30)
+    @test_throws DataSplits.SplitParameterError partition(
+        data,
+        LeaveOneGroupOut();
+        groups = single,
+    )
 end
 
 @testset "LeaveOneGroupOut rejects mismatched groups length" begin
-  short = groups[1:50]
-  @test_throws DataSplits.SplitInputError partition(X, LeaveOneGroupOut(); groups = short)
+    short = groups[1:50]
+    @test_throws DataSplits.SplitInputError partition(X, LeaveOneGroupOut(); groups = short)
 end
 
 @testset "LeaveOneGroupOut fold ordering follows first-occurrence of groups" begin
-  ordered = [:c, :c, :a, :a, :b, :b, :a, :c]
-  data = randn(2, length(ordered))
-  cvs = partition(data, LeaveOneGroupOut(); groups = ordered)
-  @test only(unique(ordered[cvs[1].test])) == :c
-  @test only(unique(ordered[cvs[2].test])) == :a
-  @test only(unique(ordered[cvs[3].test])) == :b
+    ordered = [:c, :c, :a, :a, :b, :b, :a, :c]
+    data = randn(2, length(ordered))
+    cvs = partition(data, LeaveOneGroupOut(); groups = ordered)
+    @test only(unique(ordered[cvs[1].test])) == :c
+    @test only(unique(ordered[cvs[2].test])) == :a
+    @test only(unique(ordered[cvs[3].test])) == :b
 end
 
 @testset "LeaveOneGroupOut() === LeavePGroupsOut(1)" begin
-  alg1 = LeaveOneGroupOut()
-  alg2 = LeavePGroupsOut(1)
-  @test alg1 == alg2
-  @test alg1 isa LeavePGroupsOut
+    alg1 = LeaveOneGroupOut()
+    alg2 = LeavePGroupsOut(1)
+    @test alg1 == alg2
+    @test alg1 isa LeavePGroupsOut
 end
 
 @testset "LeavePGroupsOut parameter validation" begin
-  ids = vcat(fill(:a, 5), fill(:b, 5), fill(:c, 5))
-  data = randn(2, 15)
-  @test_throws DataSplits.SplitParameterError partition(
-    data,
-    LeavePGroupsOut(0);
-    groups = ids,
-  )
-  @test_throws DataSplits.SplitParameterError partition(
-    data,
-    LeavePGroupsOut(3);
-    groups = ids,
-  )
-  @test_throws DataSplits.SplitParameterError partition(
-    data,
-    LeavePGroupsOut(5);
-    groups = ids,
-  )
+    ids = vcat(fill(:a, 5), fill(:b, 5), fill(:c, 5))
+    data = randn(2, 15)
+    @test_throws DataSplits.SplitParameterError partition(
+        data,
+        LeavePGroupsOut(0);
+        groups = ids,
+    )
+    @test_throws DataSplits.SplitParameterError partition(
+        data,
+        LeavePGroupsOut(3);
+        groups = ids,
+    )
+    @test_throws DataSplits.SplitParameterError partition(
+        data,
+        LeavePGroupsOut(5);
+        groups = ids,
+    )
 end
 
 @testset "LeavePGroupsOut fallback: ids as both data and groups" begin
-  ids = vcat(fill(:a, 4), fill(:b, 4), fill(:c, 4), fill(:d, 4))
-  cvs = partition(ids, LeavePGroupsOut(2))
-  @test length(cvs) == 6
+    ids = vcat(fill(:a, 4), fill(:b, 4), fill(:c, 4), fill(:d, 4))
+    cvs = partition(ids, LeavePGroupsOut(2))
+    @test length(cvs) == 6
 end
