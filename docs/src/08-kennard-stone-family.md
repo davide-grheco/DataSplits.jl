@@ -45,8 +45,7 @@ The following examples use the Boston housing dataset. The predictors are standa
 strategies are sensitive to feature scale. To make differences between the selection methods easier to observe, only 20%
 of the observations are selected for training.
 
-[`CADEXSplit`](@ref) is an alias for [`KennardStoneSplit`](@ref), and [`LazyCADEXSplit`](@ref) is an alias for
-[`LazyKennardStoneSplit`](@ref).
+[`CADEXSplit`](@ref) is an alias for [`KennardStoneSplit`](@ref).
 
 ### Custom distance metrics
 
@@ -275,20 +274,21 @@ plot(
 
 ## Full and lazy implementations
 
-[`KennardStoneSplit`](@ref), [`SPXYSplit`](@ref), and [`MDKSSplit`](@ref) have corresponding lazy implementations.
+[`KennardStoneSplit`](@ref), [`SPXYSplit`](@ref), and [`MDKSSplit`](@ref) take a `lazy` keyword.
 
-| Full implementation         | Lazy implementation             |
-| --------------------------- | ------------------------------- |
-| [`KennardStoneSplit`](@ref) | [`LazyKennardStoneSplit`](@ref) |
-| [`SPXYSplit`](@ref)         | [`LazySPXYSplit`](@ref)         |
-| [`MDKSSplit`](@ref)         | [`LazyMDKSSplit`](@ref)         |
+```julia
+partition(X, KennardStoneSplit(; lazy = true); train = 0.8, test = 0.2)
+partition(X, SPXYSplit(; lazy = true); target = y, train = 0.8, test = 0.2)
+partition(X, MDKSSplit(; lazy = true); target = y, train = 0.8, test = 0.2)
+```
 
-The full implementations precompute pairwise distances and therefore require memory that grows quadratically with the
-number of observations. The lazy implementations avoid storing the complete distance matrix and recompute distances as
-needed, reducing peak memory requirements at the cost of additional computation.
+By default the pairwise distances are precomputed, which requires memory that grows quadratically with the number of
+observations. With `lazy = true` the complete distance matrix is never stored and distances are recomputed as needed,
+reducing peak memory requirements at the cost of additional computation. Both select the same samples.
 
 Prefer the full implementation when the pairwise distance matrices comfortably fit in memory and the lazy implementation
-when memory is the limiting resource. Exact runtime differences depend on the dataset, metric, hardware, and Julia
+when memory is the limiting resource; see
+[Estimating memory use](@ref) for a rule of thumb. Exact runtime differences depend on the dataset, metric, hardware, and Julia
 version and should be benchmarked for the application of interest.
 
-[`MoraisLimaMartinSplit`](@ref) does not currently have a separate lazy variant.
+[`MoraisLimaMartinSplit`](@ref) does not currently have a lazy mode.

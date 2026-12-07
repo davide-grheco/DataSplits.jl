@@ -79,7 +79,7 @@ end
     X = rand(3, 50)
     Xv = [X[:, i] for i in 1:size(X, 2)]
 
-    standard_kennard_tests(metric -> LazyKennardStoneSplit(metric), X, Xv)
+    standard_kennard_tests(metric -> KennardStoneSplit(metric; lazy = true), X, Xv)
 end
 
 @testset "In Memory Kennard Stone" begin
@@ -93,12 +93,12 @@ end
 @testset "Kennard Stone rejects NaN distances" begin
     X = randn(MersenneTwister(1), 3, 12)
     X[:, 5] .= 0
-    for s in (KennardStoneSplit(CosineDist()), LazyKennardStoneSplit(CosineDist()))
+    for s in (KennardStoneSplit(CosineDist()), KennardStoneSplit(CosineDist(); lazy = true))
         @test_throws SplitInputError partition(X, s; train = 8, test = 4)
     end
     Xnan = randn(MersenneTwister(2), 3, 12)
     Xnan[2, 7] = NaN
-    for s in (KennardStoneSplit(), LazyKennardStoneSplit())
+    for s in (KennardStoneSplit(), KennardStoneSplit(; lazy = true))
         @test_throws SplitInputError partition(Xnan, s; train = 8, test = 4)
     end
 end
@@ -109,7 +109,7 @@ end
         X = randn(rng, 3, 60)
         n_train = rand(rng, 2:58)
         eager = partition(X, KennardStoneSplit(metric); train = n_train, test = 60 - n_train)
-        lazy = partition(X, LazyKennardStoneSplit(metric); train = n_train, test = 60 - n_train)
+        lazy = partition(X, KennardStoneSplit(metric; lazy = true); train = n_train, test = 60 - n_train)
         @test eager.train == lazy.train
         @test eager.test == lazy.test
     end

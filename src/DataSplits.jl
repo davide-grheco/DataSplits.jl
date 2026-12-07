@@ -5,16 +5,13 @@ include("AbstractDistances.jl")
 include("validation.jl")
 include("core.jl")
 include("strategies/random.jl")
-include("strategies/LazyKennardStone.jl")
 include("strategies/Duplex.jl")
 include("strategies/KennardStone.jl")
 include("strategies/XYOnion.jl")
 include("strategies/Onion.jl")
 include("strategies/SPXY.jl")
-include("strategies/LazySPXY.jl")
 include("strategies/MoraisLimaMartinSplit.jl")
 include("strategies/OptiSim.jl")
-include("strategies/LazyOptiSim.jl")
 include("strategies/MinimumDissimilarity.jl")
 include("strategies/MaximumDissimilarity.jl")
 include("strategies/GroupShuffleSplit.jl")
@@ -59,17 +56,14 @@ export consumes, fallback_from_data
 
 # Distance-based strategies
 export KennardStoneSplit, CADEXSplit
-export LazyKennardStoneSplit, LazyCADEXSplit
-export DuplexSplit, LazyDuplexSplit
+export DuplexSplit
 export MoraisLimaMartinSplit
 export SPXYSplit, MDKSSplit
-export LazySPXYSplit, LazyMDKSSplit
 export XYOnionSplit
 export OnionSplit
 export OptiSimSplit
-export LazyOptiSimSplit
-export MinimumDissimilaritySplit, LazyMinimumDissimilaritySplit
-export MaximumDissimilaritySplit, LazyMaximumDissimilaritySplit
+export MinimumDissimilaritySplit
+export MaximumDissimilaritySplit
 export FieldStrengthSplit
 export SpectralSplit
 

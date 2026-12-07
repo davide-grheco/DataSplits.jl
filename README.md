@@ -61,7 +61,7 @@ end
 
 | Task                            | Strategy                                                                          |
 | ------------------------------- | --------------------------------------------------------------------------------- |
-| Cover feature space (maximin)   | `KennardStoneSplit` / `LazyKennardStoneSplit`                                     |
+| Cover feature space (maximin)   | `KennardStoneSplit` (`lazy = true` for large datasets)                            |
 | Cover features + target jointly | `SPXYSplit`, `MDKSSplit`                                                          |
 | Diversity selection (subsample) | `OptiSimSplit`, `MinimumDissimilaritySplit`, `MaximumDissimilaritySplit`          |
 | Kennard–Stone + random swap     | `MoraisLimaMartinSplit`                                                           |

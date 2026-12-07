@@ -1,15 +1,17 @@
 using Distances, MLUtils
 
 """
-    KennardStoneSplit <: AbstractSplitStrategy
+    KennardStoneSplit(metric = Euclidean(); lazy = false) <: AbstractSplitStrategy
 
-In-memory Kennard-Stone (CADEX) algorithm for train/test splitting.
+Kennard-Stone (CADEX) algorithm for train/test splitting.
 
-Precomputes the full N×N distance matrix; prefer `LazyKennardStoneSplit`
-for large datasets where that is prohibitive.
+By default the full N×N distance matrix is computed first. With `lazy = true`,
+distances are computed when needed instead: O(N) memory, at the cost of computing
+each distance several times. Both select the same samples.
 
 # Fields
 - `metric::Distances.SemiMetric`: Distance metric (default: `Euclidean()`)
+- `lazy::Bool`: Compute distances when needed (default: `false`)
 
 # Examples
 ```julia
@@ -17,13 +19,16 @@ res = partition(X, KennardStoneSplit(); train = 80, test = 20)
 X_train, X_test = splitdata(res, X)
 
 res = partition(X, KennardStoneSplit(Cityblock()); train = 70, test = 30)
+res = partition(X, KennardStoneSplit(; lazy = true); train = 70, test = 30)
 ```
 """
-struct KennardStoneSplit <: AbstractSplitStrategy
-    metric::Distances.SemiMetric
+struct KennardStoneSplit{M <: Distances.SemiMetric} <: AbstractSplitStrategy
+    metric::M
+    lazy::Bool
 end
 
-KennardStoneSplit() = KennardStoneSplit(Euclidean())
+KennardStoneSplit(metric::Distances.SemiMetric = Euclidean(); lazy::Bool = false) =
+    KennardStoneSplit(metric, lazy)
 
 """
     CADEXSplit
@@ -43,20 +48,9 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    D = distance_matrix(data, _squared_metric(s.metric))
-    train_pos, test_pos = kennard_stone_from_distance_matrix(D, n_train)
-    return TrainTestSplit(train_pos, test_pos)
-end
-
-function _partition(
-        data::AbstractVector{<:AbstractVector},
-        s::KennardStoneSplit;
-        n_train,
-        n_test,
-        rng = Random.default_rng(),
-        kwargs...,
-    )
-    return _partition(stack(data), s; n_train, n_test, rng)
+    X = s.lazy ? data : _stack_vectors(data)
+    order = kennard_stone_order(_distances(X, _squared_metric(s.metric); s.lazy))
+    return TrainTestSplit(order[1:n_train], order[(n_train + 1):end])
 end
 
 """
