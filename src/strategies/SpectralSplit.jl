@@ -123,18 +123,7 @@ function _partition(
     n_groups = length(sorted_keys)
 
     block_order = shuffle(rng, collect(1:n_groups))
-    train_idx = Int[]
-    test_idx = Int[]
-    for b in block_order
-        idxs = perm[(off[b] + 1):off[b + 1]]
-        if length(train_idx) < n_train
-            append!(train_idx, idxs)
-        else
-            append!(test_idx, idxs)
-        end
-    end
-
-    return TrainTestSplit(train_idx, test_idx)
+    return _fill_train_test(perm, off, block_order, n_train)
 end
 
 function _partition(

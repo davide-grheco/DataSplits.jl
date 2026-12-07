@@ -72,8 +72,7 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    alg.k >= 2 ||
-        throw(SplitParameterError("StratifiedKFold requires k ≥ 2, got k=$(alg.k)."))
+    _check_k("StratifiedKFold", alg.k)
     alg.bins >= 2 ||
         throw(SplitParameterError("StratifiedKFold requires bins ≥ 2, got bins=$(alg.bins)."))
 
@@ -101,11 +100,7 @@ function _partition(
         end
     end
 
-    result = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.k)
-    for f in 1:alg.k
-        result[f] = TrainTestSplit(complement(N, fold_test[f]), fold_test[f])
-    end
-    return CrossValidationSplit(result)
+    return _cv_from_test_sets(N, fold_test)
 end
 
 # Float targets get binned by quantile; everything else is treated as a class.

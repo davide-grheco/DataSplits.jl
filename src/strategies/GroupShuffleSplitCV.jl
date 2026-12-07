@@ -75,17 +75,7 @@ function _partition(
     result = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.n_splits)
     for i in 1:alg.n_splits
         block_order = shuffle(rng, collect(1:n_groups))
-        train_pos = Int[]
-        test_pos = Int[]
-        for b in block_order
-            idxs = perm[(off[b] + 1):off[b + 1]]
-            if length(train_pos) < n_train
-                append!(train_pos, idxs)
-            else
-                append!(test_pos, idxs)
-            end
-        end
-        result[i] = TrainTestSplit(train_pos, test_pos)
+        result[i] = _fill_train_test(perm, off, block_order, n_train)
     end
     return CrossValidationSplit(result)
 end

@@ -41,11 +41,7 @@ function _partition(data, alg::LeavePOut; kwargs...)
         SplitParameterError("LeavePOut(p=$(alg.p)) requires p < n observations; got n=$N."),
     )
 
-    result = map(combinations(1:N, alg.p)) do test_idx
-        TrainTestSplit(complement(N, test_idx), test_idx)
-    end
-
-    return CrossValidationSplit(result)
+    return _cv_from_test_sets(N, combinations(1:N, alg.p))
 end
 
 # ---------------------------------------------------------------------------
