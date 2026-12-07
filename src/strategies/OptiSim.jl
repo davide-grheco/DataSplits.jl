@@ -1,14 +1,19 @@
 using Distances, Random
 
 """
-    OptiSimSplit(; max_subsample_size=10, distance_cutoff=0.35, metric=Euclidean())
+    OptiSimSplit(; max_subsample_size=10, distance_cutoff=0.35, metric=Euclidean(), lazy=false)
 
 OptiSim (Clark 1997) K-dissimilarity selection strategy for train/test splitting.
 
 # Fields
-- `max_subsample_size::Int`: Size of the temporary candidate subsample
+- `max_subsample_size::Int`: Size of the temporary candidate subsample; `0` uses
+  every remaining candidate
 - `distance_cutoff::Float64`: Two points are "similar" if their distance < `distance_cutoff`
 - `metric::Distances.SemiMetric`: Distance metric (default: `Euclidean()`)
+- `lazy::Bool`: Compute distances when needed (default: `false`)
+
+With `lazy = true`, distances are computed when needed instead of as a full N×N
+matrix first (O(N) memory). Both select the same samples for the same `rng`.
 
 # Notes
 When `distance_cutoff` is restrictive relative to the data, the candidate pool may
@@ -36,30 +41,36 @@ end
 ```julia
 res = partition(X, OptiSimSplit(; max_subsample_size=10); train=70, test=30)
 X_train, X_test = splitdata(res, X)
+
+res = partition(X, OptiSimSplit(; lazy = true); train=70, test=30)
 ```
+
+# See also
+[`MinimumDissimilaritySplit`](@ref), [`MaximumDissimilaritySplit`](@ref)
 """
-struct OptiSimSplit <: AbstractSplitStrategy
+struct OptiSimSplit{M <: Distances.SemiMetric} <: AbstractSplitStrategy
     max_subsample_size::Int
     distance_cutoff::Float64
-    metric::Distances.SemiMetric
+    metric::M
+    lazy::Bool
 end
 
 function OptiSimSplit(;
         max_subsample_size = 10,
         distance_cutoff = 0.35,
-        metric = Euclidean(),
+        metric::Distances.SemiMetric = Euclidean(),
+        lazy::Bool = false,
     )
-    _check_max_subsample_size(max_subsample_size)
-    _check_distance_cutoff(distance_cutoff)
-    return OptiSimSplit(Int(max_subsample_size), Float64(distance_cutoff), metric)
+    max_subsample_size >= 0 || throw(
+        SplitParameterError(
+            "`max_subsample_size` must be non-negative, got $max_subsample_size.",
+        ),
+    )
+    distance_cutoff >= 0 || throw(
+        SplitParameterError("`distance_cutoff` must be non-negative, got $distance_cutoff."),
+    )
+    return OptiSimSplit(Int(max_subsample_size), Float64(distance_cutoff), metric, lazy)
 end
-
-_check_max_subsample_size(k) = k >= 0 || throw(
-    SplitParameterError("`max_subsample_size` must be non-negative, got $k."),
-)
-_check_distance_cutoff(c) = c >= 0 || throw(
-    SplitParameterError("`distance_cutoff` must be non-negative, got $c."),
-)
 
 consumes(::OptiSimSplit) = (:data,)
 fallback_from_data(::OptiSimSplit) = ()
@@ -73,7 +84,7 @@ function _partition(
         kwargs...,
     )
     metric, cutoff = _optisim_metric(s.metric, s.distance_cutoff)
-    d = PrecomputedDistances(distance_matrix(X, metric))
+    d = _distances(X, metric; s.lazy)
     return _optisim_partition(d, s, cutoff, n_train, rng)
 end
 

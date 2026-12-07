@@ -31,19 +31,19 @@ asymmetry: the test set gets the same diversity guarantee as the training set.
 | Exact split sizes | Yes                          | Yes                                 |
 | Deterministic     | Yes                          | Yes                                 |
 
-## Eager vs. Lazy
+## Precomputed vs. lazy distances
 
-|             | [`DuplexSplit`](@ref)        | [`LazyDuplexSplit`](@ref)         |
-| ----------- | ---------------------------- | --------------------------------- |
-| Peak memory | O(N²) — full distance matrix | O(N) — no full matrix             |
-| Speed       | Fast (vectorised matrix ops) | ~N× slower (on-the-fly distances) |
+|             | `DuplexSplit()`              | `DuplexSplit(; lazy = true)`           |
+| ----------- | ---------------------------- | -------------------------------------- |
+| Peak memory | O(N²) — full distance matrix | O(N) — no full matrix                  |
+| Speed       | Fast (vectorised matrix ops) | 2–3× slower in benchmarks (N ≤ 1,000)  |
 
-Prefer the lazy variant when N > ~5 000 on typical hardware.
+Both select the same samples. Use `lazy = true` above N ≈ 8,000 × √(RAM in GB), about 32,000 samples with 16 GB; see
+[Estimating memory use](@ref).
 
 ## API reference
 
 - [`DuplexSplit`](@ref)
-- [`LazyDuplexSplit`](@ref)
 
 ## References
 

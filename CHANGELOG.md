@@ -7,10 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed (breaking)
+
+- The separate lazy strategy types are gone. Pass `lazy = true` to the strategy instead; the selected samples are the same.
+
+  | Before (0.3)                                  | Now                                                     |
+  | --------------------------------------------- | ------------------------------------------------------- |
+  | `LazyKennardStoneSplit(metric)`               | `KennardStoneSplit(metric; lazy = true)`                |
+  | `LazyCADEXSplit(metric)`                      | `CADEXSplit(metric; lazy = true)`                       |
+  | `LazyDuplexSplit(metric)`                     | `DuplexSplit(metric; lazy = true)`                      |
+  | `LazyOptiSimSplit(; kwargs...)`               | `OptiSimSplit(; kwargs..., lazy = true)`                |
+  | `LazyMinimumDissimilaritySplit(; kwargs...)`  | `MinimumDissimilaritySplit(; kwargs..., lazy = true)`   |
+  | `LazyMaximumDissimilaritySplit(; kwargs...)`  | `MaximumDissimilaritySplit(; kwargs..., lazy = true)`   |
+  | `LazySPXYSplit(; kwargs...)`                  | `SPXYSplit(; kwargs..., lazy = true)`                   |
+  | `LazyMDKSSplit(; metric)`                     | `MDKSSplit(; metric, lazy = true)`                      |
+
+### Changed (breaking)
+
+- `KennardStoneSplit`, `DuplexSplit`, `OptiSimSplit`, `SPXYSplit` and `MDKSSplit` have a new `lazy::Bool` field, and their metric types are now type parameters (e.g. `KennardStoneSplit{Euclidean}`). Code that dispatched on the `Lazy*` types must check the `lazy` field instead.
+- `MinimumDissimilaritySplit` and `MaximumDissimilaritySplit` are no longer types: they are constructors that return an `OptiSimSplit` with `max_subsample_size = 1` and `0` (all candidates) respectively. Selected samples are unchanged for a given `rng`.
+
 ### Fixed
 
 - Kennard–Stone, Duplex, SPXY and MDKS (eager and lazy) throw a `SplitInputError` naming the sample pair when a distance is NaN (NaN in the data, an all-zero sample with `CosineDist`), instead of returning a split with duplicated and missing indices.
-- `SPXYSplit` and `MDKSSplit` with a constant target no longer return an invalid split; the target then contributes nothing, as in `LazySPXYSplit`.
+- `SPXYSplit` and `MDKSSplit` with a constant target no longer return an invalid split; the target then contributes nothing, as it already did with lazy distances.
 
 ## [0.3.1] - 2026-10-13
 

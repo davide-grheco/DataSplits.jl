@@ -50,8 +50,8 @@ const XONLY_SPLITS = [
         (X, tr, te) -> partition(X, KennardStoneSplit(); train = tr, test = te),
     ),
     (
-        "LazyKennardStoneSplit",
-        (X, tr, te) -> partition(X, LazyKennardStoneSplit(); train = tr, test = te),
+        "KennardStoneSplit (lazy)",
+        (X, tr, te) -> partition(X, KennardStoneSplit(; lazy = true); train = tr, test = te),
     ),
     (
         "MoraisLimaMartinSplit",
@@ -64,8 +64,8 @@ const XONLY_SPLITS = [
     ),
     ("DuplexSplit", (X, tr, te) -> partition(X, DuplexSplit(); train = tr, test = te)),
     (
-        "LazyDuplexSplit",
-        (X, tr, te) -> partition(X, LazyDuplexSplit(); train = tr, test = te),
+        "DuplexSplit (lazy)",
+        (X, tr, te) -> partition(X, DuplexSplit(; lazy = true); train = tr, test = te),
     ),
     (
         "OptiSimSplit",
@@ -78,10 +78,10 @@ const XONLY_SPLITS = [
         ),
     ),
     (
-        "LazyOptiSimSplit",
+        "OptiSimSplit (lazy)",
         (X, tr, te) -> partition(
             X,
-            LazyOptiSimSplit(; distance_cutoff = 0.0);
+            OptiSimSplit(; lazy = true, distance_cutoff = 0.0);
             train = tr,
             test = te,
             rng = Xoshiro(42),
@@ -98,10 +98,10 @@ const XONLY_SPLITS = [
         ),
     ),
     (
-        "LazyMaximumDissimilaritySplit",
+        "MaximumDissimilaritySplit (lazy)",
         (X, tr, te) -> partition(
             X,
-            LazyMaximumDissimilaritySplit(; distance_cutoff = 0.0);
+            MaximumDissimilaritySplit(; lazy = true, distance_cutoff = 0.0);
             train = tr,
             test = te,
             rng = Xoshiro(42),
@@ -118,10 +118,10 @@ const XONLY_SPLITS = [
         ),
     ),
     (
-        "LazyMinimumDissimilaritySplit",
+        "MinimumDissimilaritySplit (lazy)",
         (X, tr, te) -> partition(
             X,
-            LazyMinimumDissimilaritySplit(; distance_cutoff = 0.0);
+            MinimumDissimilaritySplit(; lazy = true, distance_cutoff = 0.0);
             train = tr,
             test = te,
             rng = Xoshiro(42),
@@ -153,7 +153,7 @@ const LAZY_EAGER_PAIRS = [
     (
         "KennardStone",
         (X, tr, te) -> partition(X, KennardStoneSplit(); train = tr, test = te),
-        (X, tr, te) -> partition(X, LazyKennardStoneSplit(); train = tr, test = te),
+        (X, tr, te) -> partition(X, KennardStoneSplit(; lazy = true); train = tr, test = te),
     ),
     (
         "SPXY",
@@ -161,7 +161,7 @@ const LAZY_EAGER_PAIRS = [
         partition(X, SPXYSplit(); target = collect(1.0:size(X, 2)), train = tr, test = te),
         (X, tr, te) -> partition(
             X,
-            LazySPXYSplit();
+            SPXYSplit(; lazy = true);
             target = collect(1.0:size(X, 2)),
             train = tr,
             test = te,
@@ -171,7 +171,7 @@ const LAZY_EAGER_PAIRS = [
         "OptiSim",
         (X, tr, te) -> partition(X, OptiSimSplit(); train = tr, test = te, rng = Xoshiro(42)),
         (X, tr, te) ->
-        partition(X, LazyOptiSimSplit(); train = tr, test = te, rng = Xoshiro(42)),
+        partition(X, OptiSimSplit(; lazy = true); train = tr, test = te, rng = Xoshiro(42)),
     ),
     (
         "MaximumDissimilarity",
@@ -179,7 +179,7 @@ const LAZY_EAGER_PAIRS = [
         partition(X, MaximumDissimilaritySplit(); train = tr, test = te, rng = Xoshiro(42)),
         (X, tr, te) -> partition(
             X,
-            LazyMaximumDissimilaritySplit();
+            MaximumDissimilaritySplit(; lazy = true);
             train = tr,
             test = te,
             rng = Xoshiro(42),
@@ -191,7 +191,7 @@ const LAZY_EAGER_PAIRS = [
         partition(X, MinimumDissimilaritySplit(); train = tr, test = te, rng = Xoshiro(42)),
         (X, tr, te) -> partition(
             X,
-            LazyMinimumDissimilaritySplit();
+            MinimumDissimilaritySplit(; lazy = true);
             train = tr,
             test = te,
             rng = Xoshiro(42),
@@ -200,7 +200,7 @@ const LAZY_EAGER_PAIRS = [
     (
         "Duplex",
         (X, tr, te) -> partition(X, DuplexSplit(); train = tr, test = te),
-        (X, tr, te) -> partition(X, LazyDuplexSplit(); train = tr, test = te),
+        (X, tr, te) -> partition(X, DuplexSplit(; lazy = true); train = tr, test = te),
     ),
 ]
 
@@ -229,16 +229,16 @@ const TARGET_SPLITS = [
         (X, y, tr, te) -> partition(X, SPXYSplit(); target = y, train = tr, test = te),
     ),
     (
-        "LazySPXYSplit",
-        (X, y, tr, te) -> partition(X, LazySPXYSplit(); target = y, train = tr, test = te),
+        "SPXYSplit (lazy)",
+        (X, y, tr, te) -> partition(X, SPXYSplit(; lazy = true); target = y, train = tr, test = te),
     ),
     (
         "MDKSSplit",
         (X, y, tr, te) -> partition(X, MDKSSplit(); target = y, train = tr, test = te),
     ),
     (
-        "LazyMDKSSplit",
-        (X, y, tr, te) -> partition(X, LazyMDKSSplit(); target = y, train = tr, test = te),
+        "MDKSSplit (lazy)",
+        (X, y, tr, te) -> partition(X, MDKSSplit(; lazy = true); target = y, train = tr, test = te),
     ),
 ]
 

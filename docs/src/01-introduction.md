@@ -123,7 +123,7 @@ structure that must be preserved in the data. For broader discussions of data sp
 | Account for temporal dependence or overlapping prediction horizons | [`BlockedCV`](@ref) or [`PurgedKFold`](@ref)                                |
 | Select hyperparameters while separately estimating performance     | [`NestedCV`](@ref)                                                          |
 | Construct a training set that spans feature space                  | [`KennardStoneSplit`](@ref), [`SPXYSplit`](@ref), or [`OptiSimSplit`](@ref) |
-| Construct a space-filling subset for a large dataset               | [`LazyKennardStoneSplit`](@ref) or [`LazyOptiSimSplit`](@ref)               |
+| Construct a space-filling subset for a large dataset               | `KennardStoneSplit(; lazy = true)` or `OptiSimSplit(; lazy = true)`         |
 | Deliberately test response-range extrapolation                     | [`TargetPropertySplit`](@ref)                                               |
 
 ## What DataSplits provides

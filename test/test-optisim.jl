@@ -135,7 +135,7 @@ end
 
     for strategy in (
             OptiSimSplit(; distance_cutoff = 2000),
-            LazyOptiSimSplit(; distance_cutoff = 2000),
+            OptiSimSplit(; lazy = true, distance_cutoff = 2000),
             MinimumDissimilaritySplit(; distance_cutoff = 2000),
             MaximumDissimilaritySplit(; distance_cutoff = 2000),
         )
@@ -152,23 +152,21 @@ end
     import DataSplits: SplitParameterError
     @test_throws SplitParameterError OptiSimSplit(; distance_cutoff = -0.1)
     @test_throws SplitParameterError OptiSimSplit(; max_subsample_size = -1)
-    @test_throws SplitParameterError LazyOptiSimSplit(; distance_cutoff = -0.1)
-    @test_throws SplitParameterError LazyOptiSimSplit(; max_subsample_size = -1)
+    @test_throws SplitParameterError OptiSimSplit(; lazy = true, distance_cutoff = -0.1)
+    @test_throws SplitParameterError OptiSimSplit(; lazy = true, max_subsample_size = -1)
 end
 
 @testset "OptiSim: lazy and precomputed select the same samples for a seed" begin
     Q = [2.0 0.5 0.0 0.0; 0.5 1.0 0.0 0.0; 0.0 0.0 1.0 0.0; 0.0 0.0 0.0 1.0]
     for seed in 1:4, metric in (Euclidean(), Cityblock(), Mahalanobis(Q)),
-            (eager, lazy) in (
-                (OptiSimSplit, LazyOptiSimSplit),
-                (MinimumDissimilaritySplit, LazyMinimumDissimilaritySplit),
-                (MaximumDissimilaritySplit, LazyMaximumDissimilaritySplit),
-            )
+            strategy in (OptiSimSplit, MinimumDissimilaritySplit, MaximumDissimilaritySplit)
 
         X = randn(StableRNG(seed), 4, 60)
         kw = (; distance_cutoff = 0.5, metric)
-        r_eager = partition(X, eager(; kw...); train = 40, test = 20, rng = StableRNG(seed))
-        r_lazy = partition(X, lazy(; kw...); train = 40, test = 20, rng = StableRNG(seed))
+        r_eager = partition(X, strategy(; kw...); train = 40, test = 20, rng = StableRNG(seed))
+        r_lazy = partition(
+            X, strategy(; kw..., lazy = true); train = 40, test = 20, rng = StableRNG(seed),
+        )
         @test r_eager.train == r_lazy.train
         @test r_eager.test == r_lazy.test
     end

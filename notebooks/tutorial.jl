@@ -243,7 +243,7 @@ Kennard–Stone test points are **$(round(d_ks / d_rand; digits = 1))× further*
 nearest training neighbour on average. A model evaluated on this split must genuinely
 generalise — it cannot rely on nearby training examples for easy interpolation.
 
-Use `LazyKennardStoneSplit` for datasets with tens of thousands of samples to avoid
+Use `KennardStoneSplit(; lazy = true)` for datasets with tens of thousands of samples to avoid
 the O(N²) memory cost of precomputing the full distance matrix.
 """
 

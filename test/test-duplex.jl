@@ -46,8 +46,8 @@ end
     @test dp_test_range ≥ ks_test_range
 end
 
-@testset "LazyDuplexSplit basic properties" begin
-    res = partition(X50, LazyDuplexSplit(); train = 70, test = 30)
+@testset "DuplexSplit (lazy) basic properties" begin
+    res = partition(X50, DuplexSplit(; lazy = true); train = 70, test = 30)
     @test length(res.train) + length(res.test) == 50
     @test Set(vcat(res.train, res.test)) == Set(1:50)
     @test length(res.train) == 35
@@ -57,7 +57,7 @@ end
 @testset "Duplex lazy/eager agreement" begin
     X1d = reshape(collect(1.0:20.0), 1, 20)
     r_eager = partition(X1d, DuplexSplit(); train = 10, test = 10)
-    r_lazy = partition(X1d, LazyDuplexSplit(); train = 10, test = 10)
+    r_lazy = partition(X1d, DuplexSplit(; lazy = true); train = 10, test = 10)
 
     @test Set(r_eager.train) == Set(r_lazy.train)
     @test Set(r_eager.test) == Set(r_lazy.test)
@@ -70,7 +70,7 @@ end
         X = randn(rng, 4, 60)
         n_train = rand(rng, 2:58)
         eager = partition(X, DuplexSplit(metric); train = n_train, test = 60 - n_train)
-        lazy = partition(X, LazyDuplexSplit(metric); train = n_train, test = 60 - n_train)
+        lazy = partition(X, DuplexSplit(metric; lazy = true); train = n_train, test = 60 - n_train)
         @test eager.train == lazy.train
         @test eager.test == lazy.test
     end
@@ -79,7 +79,7 @@ end
 @testset "Duplex rejects NaN distances" begin
     X = randn(MersenneTwister(1), 3, 12)
     X[:, 5] .= 0
-    for s in (DuplexSplit(CosineDist()), LazyDuplexSplit(CosineDist()))
+    for s in (DuplexSplit(CosineDist()), DuplexSplit(CosineDist(); lazy = true))
         @test_throws SplitInputError partition(X, s; train = 8, test = 4)
     end
 end
@@ -109,11 +109,11 @@ end
     @test Set(vcat(res.train, res.test)) == Set(1:50)
 end
 
-@testset "LazyDuplexSplit avoids the eager path's allocation" begin
-    @test all(isconcretetype, fieldtypes(typeof(LazyDuplexSplit())))
+@testset "DuplexSplit (lazy) avoids the eager path's allocation" begin
+    @test all(isconcretetype, fieldtypes(typeof(DuplexSplit(; lazy = true))))
 
     X = randn(Xoshiro(3), 8, 200)
-    lazy(Xm) = partition(Xm, LazyDuplexSplit(); train = 0.8, test = 0.2)
+    lazy(Xm) = partition(Xm, DuplexSplit(; lazy = true); train = 0.8, test = 0.2)
     eager(Xm) = partition(Xm, DuplexSplit(); train = 0.8, test = 0.2)
 
     lazy(X)

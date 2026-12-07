@@ -21,7 +21,8 @@ function make_split(
     train, test = _pct(frac)
     return DataSplits.partition(
         X,
-        LazyOptiSimSplit(;
+        OptiSimSplit(;
+            lazy = true,
             max_subsample_size = max_subsample_size,
             distance_cutoff = distance_cutoff,
             metric = metric,
@@ -44,7 +45,8 @@ end
 
     result = DataSplits.partition(
         X,
-        LazyOptiSimSplit(;
+        OptiSimSplit(;
+            lazy = true,
             max_subsample_size = 3,
             distance_cutoff = 0.35,
             metric = Euclidean(),
@@ -65,7 +67,8 @@ end
     rng1 = StableRNG(123)
     result = DataSplits.partition(
         X,
-        LazyOptiSimSplit(;
+        OptiSimSplit(;
+            lazy = true,
             max_subsample_size = 3,
             distance_cutoff = 0.35,
             metric = Euclidean(),

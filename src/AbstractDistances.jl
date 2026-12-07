@@ -20,6 +20,14 @@ struct LazyDistances{T, M <: Distances.SemiMetric} <: AbstractDistances
     metric::M
 end
 
+"""
+    _distances(X, metric; lazy) -> AbstractDistances
+
+Distances between the samples of `X`, precomputed unless `lazy` is `true`.
+"""
+_distances(X, metric; lazy::Bool) =
+    lazy ? LazyDistances(X, metric) : PrecomputedDistances(distance_matrix(X, metric))
+
 nsamples(d::PrecomputedDistances) = size(d.D, 1)
 nsamples(d::LazyDistances) = numobs(d.data)
 

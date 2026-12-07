@@ -1,7 +1,7 @@
 using Distances
 
 """
-    DuplexSplit <: AbstractSplitStrategy
+    DuplexSplit(metric = Euclidean(); lazy = false) <: AbstractSplitStrategy
 
 Duplex algorithm for train/test splitting.
 
@@ -16,11 +16,13 @@ distance to that cohort's existing members.
 
 # Fields
 - `metric::Distances.SemiMetric`: Distance metric (default: `Euclidean()`)
+- `lazy::Bool`: Compute distances when needed (default: `false`)
 
 # Notes
 - Split sizes are exact: `n_train` and `n_test` are filled precisely.
-- Precomputes the full N×N distance matrix (O(N²) memory). Use
-  [`LazyDuplexSplit`](@ref) when that is prohibitive.
+- By default the full N×N distance matrix is computed first (O(N²) memory). With
+  `lazy = true`, distances are computed when needed instead (O(N) memory). Both
+  select the same samples.
 
 # Examples
 ```julia
@@ -28,40 +30,26 @@ res = partition(X, DuplexSplit(); train = 70, test = 30)
 X_train, X_test = splitdata(res, X)
 
 res = partition(X, DuplexSplit(Mahalanobis(inv(cov(X; dims=2)))); train = 0.8, test = 0.2)
+res = partition(X, DuplexSplit(; lazy = true); train = 70, test = 30)
 ```
 
 # See also
-[`LazyDuplexSplit`](@ref), [`KennardStoneSplit`](@ref)
+[`KennardStoneSplit`](@ref)
 
 # References
 Snee, R. D. Validation of Regression Models: Methods and Examples.
 *Technometrics* 1977, 19(4), 415–428. <https://doi.org/10.2307/1267881>.
 """
-struct DuplexSplit <: AbstractSplitStrategy
-    metric::Distances.SemiMetric
-end
-
-DuplexSplit() = DuplexSplit(Euclidean())
-
-"""
-    LazyDuplexSplit <: AbstractSplitStrategy
-
-Memory-efficient Duplex algorithm. Computes distances on-the-fly (O(N) storage)
-rather than precomputing the full N×N matrix.
-
-See [`DuplexSplit`](@ref) for the algorithm description and usage examples.
-"""
-struct LazyDuplexSplit{M <: Distances.SemiMetric} <: AbstractSplitStrategy
+struct DuplexSplit{M <: Distances.SemiMetric} <: AbstractSplitStrategy
     metric::M
+    lazy::Bool
 end
 
-LazyDuplexSplit() = LazyDuplexSplit(Euclidean())
+DuplexSplit(metric::Distances.SemiMetric = Euclidean(); lazy::Bool = false) =
+    DuplexSplit(metric, lazy)
 
 consumes(::DuplexSplit) = (:data,)
 fallback_from_data(::DuplexSplit) = ()
-
-consumes(::LazyDuplexSplit) = (:data,)
-fallback_from_data(::LazyDuplexSplit) = ()
 
 # ---------------------------------------------------------------------------
 # Core algorithm
@@ -116,37 +104,14 @@ duplex_from_distance_matrix(D::AbstractMatrix, n_train::Integer, n_test::Integer
 # ---------------------------------------------------------------------------
 
 function _partition(
-        X,
-        s::DuplexSplit;
-        n_train,
-        n_test,
-        rng = Random.default_rng(),
-        kwargs...,
-    )
-    D = distance_matrix(X, _squared_metric(s.metric))
-    train, test = duplex_from_distance_matrix(D, n_train, n_test)
-    return TrainTestSplit(train, test)
-end
-
-function _partition(
-        X::AbstractVector{<:AbstractVector},
-        s::DuplexSplit;
-        n_train,
-        n_test,
-        rng = Random.default_rng(),
-        kwargs...,
-    )
-    return _partition(stack(X), s; n_train, n_test, rng)
-end
-
-function _partition(
         data,
-        s::LazyDuplexSplit;
+        s::DuplexSplit;
         n_train,
         n_test,
         rng = Random.default_rng(),
         kwargs...,
     )
-    d = LazyDistances(data, _squared_metric(s.metric))
+    X = s.lazy ? data : _stack_vectors(data)
+    d = _distances(X, _squared_metric(s.metric); s.lazy)
     return TrainTestSplit(duplex_select(d, n_train, n_test)...)
 end

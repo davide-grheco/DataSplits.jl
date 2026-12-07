@@ -22,15 +22,17 @@ redundant selection.
 
 ## The dissimilarity family
 
-| Strategy                            | Effectively                  | When to use               |
-| ----------------------------------- | ---------------------------- | ------------------------- |
-| [`MinimumDissimilaritySplit`](@ref) | `max_subsample_size = 1`     | Fastest greedy option     |
-| [`OptiSimSplit`](@ref)              | `max_subsample_size` tunable | Balance speed vs. quality |
-| [`MaximumDissimilaritySplit`](@ref) | `max_subsample_size = N`     | Maximum spread (slower)   |
+| Strategy                            | Effectively                    | When to use               |
+| ----------------------------------- | ------------------------------ | ------------------------- |
+| [`MinimumDissimilaritySplit`](@ref) | `max_subsample_size = 1`       | Fastest greedy option     |
+| [`OptiSimSplit`](@ref)              | `max_subsample_size` tunable   | Balance speed vs. quality |
+| [`MaximumDissimilaritySplit`](@ref) | `max_subsample_size = 0` (all) | Maximum spread (slower)   |
 
-All three follow the same interface. Lazy variants avoid storing the full N×N matrix (O(N) peak memory), but recompute
-distances on-the-fly — making them 3–11× slower at N=1000 (MinimumDissimilarity: ~3×, OptiSim: ~5×,
-MaximumDissimilarity: ~11×). Prefer lazy only when the full matrix does not fit in RAM.
+All three are [`OptiSimSplit`](@ref): `MinimumDissimilaritySplit(...)` and `MaximumDissimilaritySplit(...)` return an
+`OptiSimSplit` with the subsample size fixed. All three take `lazy = true`, which avoids storing the full N×N matrix
+(O(N) peak memory) but recomputes distances on-the-fly, up to 2× slower in benchmarks with N ≤ 1,000. Both select the
+same samples for the same `rng`. Use `lazy = true` only when the full matrix does not fit in RAM; see
+[Estimating memory use](@ref).
 
 ## Usage
 
@@ -47,10 +49,10 @@ res = partition(X, OptiSimSplit(; max_subsample_size = 20); train = 0.8, test = 
 # Maximum dissimilarity (best spread, slowest).
 res = partition(X, MaximumDissimilaritySplit(); train = 0.8, test = 0.2)
 
-# Large datasets — lazy variants.
-res = partition(X, LazyOptiSimSplit(; max_subsample_size = 10); train = 0.8, test = 0.2)
-res = partition(X, LazyMinimumDissimilaritySplit(); train = 0.8, test = 0.2)
-res = partition(X, LazyMaximumDissimilaritySplit(); train = 0.8, test = 0.2)
+# Large datasets — lazy distances.
+res = partition(X, OptiSimSplit(; max_subsample_size = 10, lazy = true); train = 0.8, test = 0.2)
+res = partition(X, MinimumDissimilaritySplit(; lazy = true); train = 0.8, test = 0.2)
+res = partition(X, MaximumDissimilaritySplit(; lazy = true); train = 0.8, test = 0.2)
 
 # Custom metric.
 using Distances
@@ -86,8 +88,7 @@ OptiSim is stochastic (due to random subsampling) and greedy, but it is faster f
 between speed and quality.
 
 For small datasets where you can afford it, prefer Kennard–Stone. For large datasets or when you want multiple diverse
-splits, prefer OptiSim. The lazy variant is only needed when the N×N matrix does not fit in RAM — it is ~5× slower at
-N=1000.
+splits, prefer OptiSim.
 
 ## Limitation: outliers
 
@@ -97,9 +98,9 @@ splitting.
 
 ## API reference
 
-- [`OptiSimSplit`](@ref), [`LazyOptiSimSplit`](@ref)
-- [`MinimumDissimilaritySplit`](@ref), [`LazyMinimumDissimilaritySplit`](@ref)
-- [`MaximumDissimilaritySplit`](@ref), [`LazyMaximumDissimilaritySplit`](@ref)
+- [`OptiSimSplit`](@ref)
+- [`MinimumDissimilaritySplit`](@ref)
+- [`MaximumDissimilaritySplit`](@ref)
 
 ## References
 

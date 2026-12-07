@@ -98,6 +98,14 @@ function distance_matrix(X::AbstractMatrix, metric::Distances.SemiMetric)
 end
 
 """
+    _stack_vectors(X)
+
+A vector of vectors as a features × samples matrix; any other `X` unchanged.
+"""
+_stack_vectors(X) = X
+_stack_vectors(X::AbstractVector{<:AbstractVector}) = stack(X)
+
+"""
     _to_float(D) -> AbstractMatrix
 
 `D` converted to a float matrix, returned as-is when it already is one.

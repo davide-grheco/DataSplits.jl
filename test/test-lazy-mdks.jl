@@ -15,15 +15,15 @@ import DataSplits: SplitInputError
     ]'
     y = [4, 1, 7, 5, 2, 5]
 
-    @test_throws SplitInputError partition(X, LazyMDKSSplit(); train = 70, test = 30)
+    @test_throws SplitInputError partition(X, MDKSSplit(; lazy = true); train = 70, test = 30)
 
-    result = partition(X, LazyMDKSSplit(); target = y, train = 70, test = 30)
+    result = partition(X, MDKSSplit(; lazy = true); target = y, train = 70, test = 30)
     @test total_size(result) == length(y)
     @test is_disjoint(result)
 
     result2 = partition(
         X,
-        LazyMDKSSplit(; metric = Mahalanobis(cov(X; dims = 2)));
+        MDKSSplit(; lazy = true, metric = Mahalanobis(cov(X; dims = 2)));
         target = y,
         train = 70,
         test = 30,

@@ -68,15 +68,18 @@ different properties of a split [crucittiTrain26](@cite).
 
 ## The family at a glance
 
-| Strategy                                                                      | Selection space | Main purpose                                                      |
-| ----------------------------------------------------------------------------- | --------------- | ----------------------------------------------------------------- |
-| [`KennardStoneSplit`](@ref) / [`LazyKennardStoneSplit`](@ref)                 | `X`             | Maximin coverage of feature space                                 |
-| [`SPXYSplit`](@ref) / [`LazySPXYSplit`](@ref)                                 | `X` + `y`       | Coverage of predictors and response jointly                       |
-| [`MDKSSplit`](@ref) / [`LazyMDKSSplit`](@ref)                                 | `X` + `y`       | Joint coverage using Mahalanobis distance in feature space        |
-| [`OptiSimSplit`](@ref) / [`LazyOptiSimSplit`](@ref)                           | `X`             | Approximate space-filling selection with tunable candidate search |
-| [`MinimumDissimilaritySplit`](@ref) / [`LazyMinimumDissimilaritySplit`](@ref) | `X`             | Fast greedy dissimilarity-based selection                         |
-| [`MaximumDissimilaritySplit`](@ref) / [`LazyMaximumDissimilaritySplit`](@ref) | `X`             | Evaluate the full candidate set when maximizing dissimilarity     |
-| [`MoraisLimaMartinSplit`](@ref)                                               | `X`             | Randomised perturbation of a Kennard–Stone selection              |
+| Strategy                            | Selection space | Main purpose                                                      |
+| ----------------------------------- | --------------- | ----------------------------------------------------------------- |
+| [`KennardStoneSplit`](@ref)         | `X`             | Maximin coverage of feature space                                 |
+| [`SPXYSplit`](@ref)                 | `X` + `y`       | Coverage of predictors and response jointly                       |
+| [`MDKSSplit`](@ref)                 | `X` + `y`       | Joint coverage using Mahalanobis distance in feature space        |
+| [`OptiSimSplit`](@ref)              | `X`             | Approximate space-filling selection with tunable candidate search |
+| [`MinimumDissimilaritySplit`](@ref) | `X`             | Fast greedy dissimilarity-based selection                         |
+| [`MaximumDissimilaritySplit`](@ref) | `X`             | Evaluate the full candidate set when maximizing dissimilarity     |
+| [`MoraisLimaMartinSplit`](@ref)     | `X`             | Randomised perturbation of a Kennard–Stone selection              |
+
+All of these except `MoraisLimaMartinSplit`, plus [`DuplexSplit`](@ref), take `lazy = true` to compute distances when
+needed instead of storing the full matrix (see below).
 
 The individual strategy pages describe their algorithms, assumptions, and original methodological references in more
 detail.
@@ -91,9 +94,9 @@ When the response is already known for the candidate pool and coverage of its ra
 `y` during selection, they are not appropriate for choosing which samples to label when obtaining the reference response
 is itself the expensive part of the experiment.
 
-For large candidate pools, prefer a lazy strategy when storing the full pairwise distance matrix becomes prohibitive.
-The full implementations cache pairwise distances and are generally faster, while the lazy variants avoid the quadratic
-distance matrix by recomputing distances as required.
+For large candidate pools, pass `lazy = true` when storing the full pairwise distance matrix becomes prohibitive. By
+default pairwise distances are cached, which is generally faster; `lazy = true` avoids the quadratic distance matrix by
+recomputing distances as required.
 
 ## Measuring feature-space coverage
 
@@ -204,11 +207,36 @@ choice produces the largest apparent separation between cohorts.
 Many distance-based algorithms repeatedly evaluate pairwise distances. The standard implementations can cache an
 `N \times N` distance matrix, which gives quadratic memory growth with the number of observations.
 
-The corresponding `Lazy*` strategies avoid storing the full matrix and compute distances as required. This reduces peak
-memory requirements at the cost of additional computation.
+With `lazy = true`, these strategies avoid storing the full matrix and compute distances as required. This reduces peak
+memory requirements at the cost of additional computation, and selects the same samples.
 
-Prefer the standard implementation when the distance matrix comfortably fits in memory and the lazy implementation when
-memory, rather than computation time, is the limiting resource. Exact run times depend strongly on the number of
+```julia
+partition(X, KennardStoneSplit(; lazy = true); train = 0.8, test = 0.2)
+partition(X, OptiSimSplit(; lazy = true); train = 0.8, test = 0.2, rng = Xoshiro(1))
+```
+
+Up to version 0.3 these were separate types (`LazyKennardStoneSplit`, `LazyDuplexSplit`, `LazyOptiSimSplit`,
+`LazyMinimumDissimilaritySplit`, `LazyMaximumDissimilaritySplit`, `LazySPXYSplit`, `LazyMDKSSplit`, `LazyCADEXSplit`).
+They were removed in 0.4: replace `LazyXSplit(args...; kwargs...)` with `XSplit(args...; kwargs..., lazy = true)`.
+
+### Estimating memory use
+
+For `Float64` data the distance matrix takes `8N²` bytes, or about 0.8 GB × (N / 10,000)². To stay within half of your
+RAM, keep the default up to
+
+> N ≈ 8,000 × √(RAM in GB)
+
+and use `lazy = true` above that. [`SPXYSplit`](@ref) and [`MDKSSplit`](@ref) hold two matrices while they are built, so
+for them the limit is N ≈ 5,500 × √(RAM in GB).
+
+| RAM   | Most strategies | `SPXYSplit`, `MDKSSplit` |
+| ----- | --------------- | ------------------------ |
+| 8 GB  | 22,000          | 15,000                   |
+| 16 GB | 32,000          | 22,000                   |
+| 32 GB | 45,000          | 31,000                   |
+| 64 GB | 64,000          | 44,000                   |
+
+Exact run times depend strongly on the number of
 observations, number of features, distance metric, hardware, and Julia version, so they should be benchmarked for the
 dataset of interest rather than inferred from a fixed timing table.
 
