@@ -6,6 +6,31 @@ using MLUtils
 using DataSplits
 import DataSplits: SplitInputError, SplitParameterError, SplitNotImplementedError
 
+@testset "SPXY with a constant target reduces to Kennard-Stone" begin
+    X = randn(MersenneTwister(3), 3, 30)
+    ks = partition(X, KennardStoneSplit(); train = 20, test = 10)
+    for s in (SPXYSplit(), LazySPXYSplit())
+        res = partition(X, s; target = fill(1.0, 30), train = 20, test = 10)
+        @test res.train == ks.train
+        @test res.test == ks.test
+    end
+end
+
+@testset "SPXY rejects NaN distances" begin
+    X = randn(MersenneTwister(1), 3, 12)
+    X[:, 5] .= 0
+    y = randn(MersenneTwister(2), 12)
+    for s in (SPXYSplit(CosineDist(), Euclidean()), LazySPXYSplit(CosineDist(), Euclidean()))
+        err = try
+            partition(X, s; target = y, train = 8, test = 4)
+        catch e
+            e
+        end
+        @test err isa SplitInputError
+        @test occursin("samples 1 and 5", sprint(showerror, err))
+    end
+end
+
 @testset "SPXY splitter" begin
     # Tests obtained from astartes
     # https://github.com/JacksonBurns/astartes/blob/32ef58293c3205771062284e550b1da8509af8dd/test/unit/samplers/interpolative/test_spxy.py

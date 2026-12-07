@@ -73,8 +73,9 @@ function _find_max_distance_XY(X, y, metric_X, metric_y)
             yj = y[j]
             dx = evaluate(metric_X, xi, xj)
             dy = evaluate(metric_y, yi, yj)
-            max_dx = max(max_dx, dx)
-            max_dy = max(max_dy, dy)
+            # Not `max`, which would return NaN once any distance is NaN.
+            dx > max_dx && (max_dx = dx)
+            dy > max_dy && (max_dy = dy)
         end
     end
     return max_dx, max_dy
