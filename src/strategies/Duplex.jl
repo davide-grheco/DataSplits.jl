@@ -50,6 +50,7 @@ DuplexSplit(metric::Distances.SemiMetric = Euclidean(); lazy::Bool = false) =
 
 consumes(::DuplexSplit) = (:data,)
 fallback_from_data(::DuplexSplit) = ()
+_stacks_vector_data(s::DuplexSplit) = !s.lazy
 
 # ---------------------------------------------------------------------------
 # Core algorithm
@@ -96,14 +97,13 @@ end
 # ---------------------------------------------------------------------------
 
 function _partition(
-        data,
+        X,
         s::DuplexSplit;
         n_train,
         n_test,
         rng = Random.default_rng(),
         kwargs...,
     )
-    X = s.lazy ? data : _stack_vectors(data)
     d = _distances(X, _squared_metric(s.metric); s.lazy)
     return TrainTestSplit(duplex_select(d, n_train, n_test)...)
 end

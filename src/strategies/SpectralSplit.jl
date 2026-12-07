@@ -58,6 +58,7 @@ SpectralSplit(n_clusters::Integer = 10; metric = Euclidean()) =
 
 consumes(::SpectralSplit) = (:data,)
 fallback_from_data(::SpectralSplit) = ()
+_stacks_vector_data(::SpectralSplit) = true
 
 """
     _leading_eigenvectors(M::Symmetric, k::Integer) -> Matrix
@@ -124,15 +125,4 @@ function _partition(
 
     block_order = shuffle(rng, collect(1:n_groups))
     return _fill_train_test(perm, off, block_order, n_train)
-end
-
-function _partition(
-        X::AbstractVector{<:AbstractVector},
-        s::SpectralSplit;
-        n_train,
-        n_test,
-        rng = Random.default_rng(),
-        kwargs...,
-    )
-    return _partition(stack(X), s; n_train, n_test, rng)
 end
