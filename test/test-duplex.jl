@@ -2,7 +2,7 @@ using Test
 using DataSplits
 using Distances
 using Random
-import DataSplits: SplitInputError, duplex_from_distance_matrix
+import DataSplits: SplitInputError
 
 rng_data = MersenneTwister(42)
 X50 = randn(rng_data, 4, 50)
