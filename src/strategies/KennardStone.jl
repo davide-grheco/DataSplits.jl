@@ -39,6 +39,7 @@ const CADEXSplit = KennardStoneSplit
 
 consumes(::KennardStoneSplit) = (:data,)
 fallback_from_data(::KennardStoneSplit) = ()
+_stacks_vector_data(s::KennardStoneSplit) = !s.lazy
 
 function _partition(
         data,
@@ -48,8 +49,7 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    X = s.lazy ? data : _stack_vectors(data)
-    order = kennard_stone_order(_distances(X, _squared_metric(s.metric); s.lazy))
+    order = kennard_stone_order(_distances(data, _squared_metric(s.metric); s.lazy))
     return TrainTestSplit(order[1:n_train], order[(n_train + 1):end])
 end
 

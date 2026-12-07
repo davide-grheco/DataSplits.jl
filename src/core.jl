@@ -14,7 +14,14 @@ Abstract supertype for all splitting strategies.
 
 To implement a custom train/test (or train/val/test) strategy, subtype this and define:
 - `_partition(data, alg; n_train, n_test, target, time, groups, rng)`
-  returning an `AbstractSplitResult`.
+  returning an `AbstractSplitResult`. It must accept extra keywords with
+  `kwargs...`, and it receives:
+  - `n_train`, `n_test`: resolved integer counts.
+  - `target`, `time`, `groups`: the resolved vector if `consumes` lists the
+    slot, `nothing` otherwise.
+  - `rng`: the caller's random number generator.
+  - `data`: tables converted to a features × samples matrix when `:data` is
+    consumed; other containers are passed through, so read them with `getobs`.
 - `consumes(::MyStrategy)` returning a tuple of symbols from
   `(:data, :target, :time, :groups)`.
 - `fallback_from_data(::MyStrategy)` returning the subset of `consumes`
@@ -38,7 +45,8 @@ fold sizes are determined by the strategy itself (typically through `k`).
 
 To implement a custom CV strategy:
 - Subtype this and define `_partition(data, alg; target, time, groups, rng, kwargs...)`
-  returning a `CrossValidationSplit`.
+  returning a `CrossValidationSplit`; it receives the same inputs as in
+  [`AbstractSplitStrategy`](@ref) without `n_train` / `n_test`.
 - Declare `consumes` and (optionally) `fallback_from_data` exactly as for
   any `AbstractSplitStrategy`.
 """
@@ -393,6 +401,47 @@ end
 # For the per-strategy call: only forward the slot if this strategy consumes it.
 _slot_for(alg, value, slot::Symbol) = slot ∈ consumes(alg) ? value : nothing
 
+# ---------------------------------------------------------------------------
+# Input preparation
+# ---------------------------------------------------------------------------
+
+# Must stay `false` for lazy strategies: stacking would materialise their data.
+_stacks_vector_data(::AbstractSplitStrategy) = false
+
+_alg_data(alg, X) = X
+_alg_data(alg, X::AbstractVector{<:AbstractVector}) = _stacks_vector_data(alg) ? stack(X) : X
+
+"""
+    _prepare_inputs(data, algs, target, time, groups; sizes = nothing)
+
+Validate `data`, resolve cohort `sizes = (train, validation, test)` (when given)
+and the auxiliary slots, and convert tabular `data` to features × samples when
+any strategy in `algs` consumes it. Returns `(; data, slots, sizes)`.
+"""
+function _prepare_inputs(data, algs::Tuple, target, time, groups; sizes = nothing)
+    N = _assert_partitionable(data)
+    resolved_sizes = sizes === nothing ? nothing : _resolve_sizes(N, sizes...)
+    slots = (
+        target = _resolve_slot(algs, data, target, :target),
+        time = _resolve_slot(algs, data, time, :time),
+        groups = _resolve_slot(algs, data, groups, :groups),
+    )
+    needs_matrix = any(a -> :data ∈ consumes(a), algs)
+    return (; data = needs_matrix ? _to_feature_matrix(data) : data, slots, sizes = resolved_sizes)
+end
+
+function _run_partition(alg, data, slots, rng; sizes...)
+    return _partition(
+        _alg_data(alg, data),
+        alg;
+        sizes...,
+        target = _slot_for(alg, slots.target, :target),
+        time = _slot_for(alg, slots.time, :time),
+        groups = _slot_for(alg, slots.groups, :groups),
+        rng = rng,
+    )
+end
+
 
 """
     _resolve_sizes(N, train, validation, test) -> (n_train, n_val, n_test)
@@ -623,27 +672,9 @@ function partition(
         groups = nothing,
         rng = Random.default_rng(),
     )
-    N = _assert_partitionable(data)
-
-    n_train, _, n_test = _resolve_sizes(N, train, nothing, test)
-
-    algs = (alg,)
-    resolved_target = _resolve_slot(algs, data, target, :target)
-    resolved_time = _resolve_slot(algs, data, time, :time)
-    resolved_groups = _resolve_slot(algs, data, groups, :groups)
-
-    data_internal = :data ∈ consumes(alg) ? _to_feature_matrix(data) : data
-
-    return _partition(
-        data_internal,
-        alg;
-        n_train = n_train,
-        n_test = n_test,
-        target = _slot_for(alg, resolved_target, :target),
-        time = _slot_for(alg, resolved_time, :time),
-        groups = _slot_for(alg, resolved_groups, :groups),
-        rng = rng,
-    )
+    p = _prepare_inputs(data, (alg,), target, time, groups; sizes = (train, nothing, test))
+    n_train, _, n_test = p.sizes
+    return _run_partition(alg, p.data, p.slots, rng; n_train, n_test)
 end
 
 """
@@ -685,27 +716,14 @@ function partition(
         groups = nothing,
         rng = Random.default_rng(),
     )
-    N = _assert_partitionable(data)
+    p = _prepare_inputs(
+        data, (alg, val_alg), target, time, groups; sizes = (train, validation, test)
+    )
+    n_train, n_val, n_test = p.sizes
+    data_internal = p.data
 
-    n_train, n_val, n_test = _resolve_sizes(N, train, validation, test)
-
-    algs = (alg, val_alg)
-    resolved_target = _resolve_slot(algs, data, target, :target)
-    resolved_time = _resolve_slot(algs, data, time, :time)
-    resolved_groups = _resolve_slot(algs, data, groups, :groups)
-
-    needs_matrix = any(a -> :data ∈ consumes(a), algs)
-    data_internal = needs_matrix ? _to_feature_matrix(data) : data
-
-    outer = _partition(
-        data_internal,
-        alg;
-        n_train = n_train + n_val,
-        n_test = n_test,
-        target = _slot_for(alg, resolved_target, :target),
-        time = _slot_for(alg, resolved_time, :time),
-        groups = _slot_for(alg, resolved_groups, :groups),
-        rng = rng,
+    outer = _run_partition(
+        alg, data_internal, p.slots, rng; n_train = n_train + n_val, n_test = n_test
     )
     outer isa TrainTestSplit || throw(
         SplitNotImplementedError(
@@ -717,20 +735,9 @@ function partition(
     test_idx = outer.test
 
     data_inner = obsview(data_internal, train_pool)
-    inner_target = resolved_target === nothing ? nothing : view(resolved_target, train_pool)
-    inner_time = resolved_time === nothing ? nothing : view(resolved_time, train_pool)
-    inner_groups = resolved_groups === nothing ? nothing : view(resolved_groups, train_pool)
+    inner_slots = map(s -> s === nothing ? nothing : view(s, train_pool), p.slots)
 
-    inner = _partition(
-        data_inner,
-        val_alg;
-        n_train = n_train,
-        n_test = n_val,
-        target = _slot_for(val_alg, inner_target, :target),
-        time = _slot_for(val_alg, inner_time, :time),
-        groups = _slot_for(val_alg, inner_groups, :groups),
-        rng = rng,
-    )
+    inner = _run_partition(val_alg, data_inner, inner_slots, rng; n_train, n_test = n_val)
     inner isa TrainTestSplit || throw(
         SplitNotImplementedError(
             "Validation strategy must return a TrainTestSplit, got $(typeof(inner)).",
@@ -776,23 +783,8 @@ function partition(
         groups = nothing,
         rng = Random.default_rng(),
     )
-    N = _assert_partitionable(data)
-
-    algs = (alg,)
-    resolved_target = _resolve_slot(algs, data, target, :target)
-    resolved_time = _resolve_slot(algs, data, time, :time)
-    resolved_groups = _resolve_slot(algs, data, groups, :groups)
-
-    data_internal = :data ∈ consumes(alg) ? _to_feature_matrix(data) : data
-
-    return _partition(
-        data_internal,
-        alg;
-        target = _slot_for(alg, resolved_target, :target),
-        time = _slot_for(alg, resolved_time, :time),
-        groups = _slot_for(alg, resolved_groups, :groups),
-        rng = rng,
-    )
+    p = _prepare_inputs(data, (alg,), target, time, groups)
+    return _run_partition(alg, p.data, p.slots, rng)
 end
 
 """
@@ -825,24 +817,7 @@ function partition(
         groups = nothing,
         rng = Random.default_rng(),
     )
-    N = _assert_partitionable(data)
-    n_train, _, n_test = _resolve_sizes(N, train, nothing, test)
-
-    algs = (alg,)
-    resolved_target = _resolve_slot(algs, data, target, :target)
-    resolved_time = _resolve_slot(algs, data, time, :time)
-    resolved_groups = _resolve_slot(algs, data, groups, :groups)
-
-    data_internal = :data ∈ consumes(alg) ? _to_feature_matrix(data) : data
-
-    return _partition(
-        data_internal,
-        alg;
-        n_train = n_train,
-        n_test = n_test,
-        target = _slot_for(alg, resolved_target, :target),
-        time = _slot_for(alg, resolved_time, :time),
-        groups = _slot_for(alg, resolved_groups, :groups),
-        rng = rng,
-    )
+    p = _prepare_inputs(data, (alg,), target, time, groups; sizes = (train, nothing, test))
+    n_train, _, n_test = p.sizes
+    return _run_partition(alg, p.data, p.slots, rng; n_train, n_test)
 end

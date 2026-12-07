@@ -44,6 +44,7 @@ OnionSplit(; n_layers::Int = 3, metric_X = Euclidean()) = OnionSplit(n_layers, m
 
 consumes(::OnionSplit) = (:data,)
 fallback_from_data(::OnionSplit) = ()
+_stacks_vector_data(::OnionSplit) = true
 
 function _partition(
         X,
@@ -57,15 +58,4 @@ function _partition(
     Xw = s.metric_X === nothing ? mahalanobis_transform(Xf) : Xf
     train_idx, test_idx = _onion_partition!(Xw, nothing, n_train, n_test, s.n_layers, rng)
     return TrainTestSplit(train_idx, test_idx)
-end
-
-function _partition(
-        X::AbstractVector{<:AbstractVector},
-        s::OnionSplit;
-        n_train,
-        n_test,
-        rng = Random.default_rng(),
-        kwargs...,
-    )
-    return _partition(stack(X), s; n_train, n_test, rng)
 end

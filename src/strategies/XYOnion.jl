@@ -44,6 +44,7 @@ XYOnionSplit(; n_layers::Int = 3, metric_X = Euclidean()) = XYOnionSplit(n_layer
 
 consumes(::XYOnionSplit) = (:data, :target)
 fallback_from_data(::XYOnionSplit) = ()
+_stacks_vector_data(::XYOnionSplit) = true
 
 # ---------------------------------------------------------------------------
 # Shared infrastructure used by both OnionSplit and XYOnionSplit
@@ -372,16 +373,4 @@ function _partition(
     yf = float.(target)
     train_idx, test_idx = _onion_partition!(Xw, yf, n_train, n_test, s.n_layers, rng)
     return TrainTestSplit(train_idx, test_idx)
-end
-
-function _partition(
-        X::AbstractVector{<:AbstractVector},
-        s::XYOnionSplit;
-        target,
-        n_train,
-        n_test,
-        rng = Random.default_rng(),
-        kwargs...,
-    )
-    return _partition(stack(X), s; target, n_train, n_test, rng)
 end

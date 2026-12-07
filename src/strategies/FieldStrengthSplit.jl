@@ -47,6 +47,7 @@ FieldStrengthSplit() = FieldStrengthSplit(Euclidean())
 
 consumes(::FieldStrengthSplit) = (:data,)
 fallback_from_data(::FieldStrengthSplit) = ()
+_stacks_vector_data(::FieldStrengthSplit) = true
 
 const _FS_EPS = 1.0e-10  # guard against zero distances (duplicate samples)
 
@@ -105,15 +106,4 @@ function _partition(
     D = distance_matrix(X, s.metric)
     train, test = field_strength_from_distance_matrix(D, n_train)
     return TrainTestSplit(train, test)
-end
-
-function _partition(
-        X::AbstractVector{<:AbstractVector},
-        s::FieldStrengthSplit;
-        n_train,
-        n_test,
-        rng = Random.default_rng(),
-        kwargs...,
-    )
-    return _partition(stack(X), s; n_train, n_test, rng)
 end
