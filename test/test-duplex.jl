@@ -76,6 +76,14 @@ end
     end
 end
 
+@testset "Duplex rejects NaN distances" begin
+    X = randn(MersenneTwister(1), 3, 12)
+    X[:, 5] .= 0
+    for s in (DuplexSplit(CosineDist()), LazyDuplexSplit(CosineDist()))
+        @test_throws SplitInputError partition(X, s; train = 8, test = 4)
+    end
+end
+
 @testset "DuplexSplit target keyword rejected" begin
     y = randn(50)
     @test_throws SplitInputError partition(

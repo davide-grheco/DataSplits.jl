@@ -90,6 +90,19 @@ end
     standard_kennard_tests(metric -> KennardStoneSplit(metric), X, Xv)
 end
 
+@testset "Kennard Stone rejects NaN distances" begin
+    X = randn(MersenneTwister(1), 3, 12)
+    X[:, 5] .= 0
+    for s in (KennardStoneSplit(CosineDist()), LazyKennardStoneSplit(CosineDist()))
+        @test_throws SplitInputError partition(X, s; train = 8, test = 4)
+    end
+    Xnan = randn(MersenneTwister(2), 3, 12)
+    Xnan[2, 7] = NaN
+    for s in (KennardStoneSplit(), LazyKennardStoneSplit())
+        @test_throws SplitInputError partition(Xnan, s; train = 8, test = 4)
+    end
+end
+
 @testset "Kennard Stone: lazy and precomputed select the same samples" begin
     for seed in 1:5, metric in (Euclidean(), Cityblock(), CosineDist(), Mahalanobis([2.0 0.5 0.0; 0.5 1.0 0.0; 0.0 0.0 1.0]))
         rng = MersenneTwister(seed)

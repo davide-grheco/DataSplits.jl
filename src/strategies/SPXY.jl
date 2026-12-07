@@ -68,7 +68,9 @@ fallback_from_data(::MDKSSplit) = ()
 
 @inline function _norm_pairwise(X, metric)
     D = _to_float(distance_matrix(X, metric))
-    return D ./= maximum(D)
+    # A NaN maximum would turn every entry of D into NaN.
+    m = maximum(x -> isnan(x) ? zero(x) : x, D)
+    return iszero(m) ? D : (D ./= m)
 end
 
 function _partition(

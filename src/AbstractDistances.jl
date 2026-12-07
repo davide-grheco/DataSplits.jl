@@ -44,19 +44,19 @@ end
     most_distant_pair(d::AbstractDistances) -> (i, j)
 
 Indices `i < j` of the most distant pair; ties go to the first pair in column-major order.
+Throws a `SplitInputError` if any distance is NaN.
 """
 function most_distant_pair(d::PrecomputedDistances)
     D = d.D
     n = size(D, 1)
     max_d = -Inf
     best_i, best_j = 1, 2
-    @inbounds for i in 1:(n - 1)
-        col = @view D[(i + 1):n, i]
-        pos = argmax_nonan(col)
-        local_max = col[pos]
-        if local_max > max_d
-            max_d = local_max
-            best_i, best_j = i, i + pos
+    @inbounds for i in 1:(n - 1), j in (i + 1):n
+        dist = D[j, i]
+        isnan(dist) && throw(_nan_distance_error(i, j))
+        if dist > max_d
+            max_d = dist
+            best_i, best_j = i, j
         end
     end
     return best_i, best_j
@@ -69,6 +69,7 @@ function most_distant_pair(d::LazyDistances)
         x = _obs(d.data, i)
         for j in (i + 1):n
             dist = Distances.evaluate(d.metric, x, _obs(d.data, j))
+            isnan(dist) && throw(_nan_distance_error(i, j))
             if dist > max_d
                 max_d, best_i, best_j = dist, i, j
             end
@@ -76,6 +77,11 @@ function most_distant_pair(d::LazyDistances)
     end
     return best_i, best_j
 end
+
+_nan_distance_error(i, j) = SplitInputError(
+    "The distance between samples $i and $j is NaN. Check the data for NaN values, " *
+        "for all-zero samples with CosineDist, and for constant samples with CorrDist.",
+)
 
 """
     update_min_dists!(min_dists, d::AbstractDistances, k) -> min_dists
