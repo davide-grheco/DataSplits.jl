@@ -137,16 +137,11 @@ end
 NestedCV(outer::O, inner::I) where {O <: AbstractCVStrategy, I <: AbstractCVStrategy} =
     NestedCV{O, I}(outer, inner)
 
-function consumes(nc::NestedCV)
-    seen = Symbol[]
-    for s in consumes(nc.outer)
-        s in seen || push!(seen, s)
-    end
-    for s in consumes(nc.inner)
-        s in seen || push!(seen, s)
-    end
-    return Tuple(seen)
-end
+consumes(nc::NestedCV) = _append_new(consumes(nc.outer), consumes(nc.inner))
+
+_append_new(seen::Tuple, ::Tuple{}) = seen
+_append_new(seen::Tuple, more::Tuple) =
+    _append_new(first(more) in seen ? seen : (seen..., first(more)), Base.tail(more))
 
 function fallback_from_data(nc::NestedCV)
     outer_consumes = consumes(nc.outer)
