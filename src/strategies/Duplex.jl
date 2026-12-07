@@ -91,14 +91,6 @@ function duplex_select(d::AbstractDistances, n_train::Integer, n_test::Integer)
     return train, test
 end
 
-"""
-    duplex_from_distance_matrix(D, n_train, n_test) -> (train, test)
-
-Duplex selection on a precomputed N×N distance matrix `D`.
-"""
-duplex_from_distance_matrix(D::AbstractMatrix, n_train::Integer, n_test::Integer) =
-    duplex_select(PrecomputedDistances(D), n_train, n_test)
-
 # ---------------------------------------------------------------------------
 # _partition methods
 # ---------------------------------------------------------------------------

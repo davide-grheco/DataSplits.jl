@@ -74,8 +74,3 @@ function kennard_stone_order(d::AbstractDistances)
     end
     return order
 end
-
-function kennard_stone_from_distance_matrix(D::AbstractMatrix, n_train::Integer)
-    order = kennard_stone_order(PrecomputedDistances(D))
-    return order[1:n_train], order[(n_train + 1):end]
-end
