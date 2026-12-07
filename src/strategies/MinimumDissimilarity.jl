@@ -24,9 +24,7 @@ struct MinimumDissimilaritySplit <: AbstractSplitStrategy
 end
 
 function MinimumDissimilaritySplit(; distance_cutoff = 0.35, metric = Euclidean())
-    distance_cutoff >= 0 || throw(
-        SplitParameterError("`distance_cutoff` must be non-negative, got $distance_cutoff."),
-    )
+    _check_distance_cutoff(distance_cutoff)
     return MinimumDissimilaritySplit(Float64(distance_cutoff), metric)
 end
 
@@ -71,9 +69,7 @@ struct LazyMinimumDissimilaritySplit{M <: Distances.SemiMetric} <: AbstractSplit
 end
 
 function LazyMinimumDissimilaritySplit(; distance_cutoff = 0.35, metric = Euclidean())
-    distance_cutoff >= 0 || throw(
-        SplitParameterError("`distance_cutoff` must be non-negative, got $distance_cutoff."),
-    )
+    _check_distance_cutoff(distance_cutoff)
     return LazyMinimumDissimilaritySplit(distance_cutoff, metric)
 end
 
