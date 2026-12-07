@@ -101,3 +101,17 @@ end
     @test length(res.train) + length(res.test) == 50
     @test Set(vcat(res.train, res.test)) == Set(1:50)
 end
+
+@testset "XYOnion Float32 input" begin
+    X32 = randn(MersenneTwister(3), Float32, 2, 300)
+    y32 = randn(MersenneTwister(4), Float32, 300)
+    for s in (XYOnionSplit(), XYOnionSplit(; metric_X = nothing))
+        r32 = partition(X32, s; target = y32, train = 70, test = 30, rng = MersenneTwister(1))
+        r64 = partition(
+            Float64.(X32), s; target = Float64.(y32), train = 70, test = 30,
+            rng = MersenneTwister(1),
+        )
+        @test r32.train == r64.train
+        @test r32.test == r64.test
+    end
+end

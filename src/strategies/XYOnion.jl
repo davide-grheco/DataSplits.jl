@@ -53,9 +53,9 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    Xf = float.(X)
+    Xf = Float64.(X)  # the engine's BLAS calls and buffers are Float64
     Xw = s.metric_X === nothing ? mahalanobis_transform(Xf) : Xf
-    yf = float.(target)
+    yf = Float64.(target)
     train_idx, test_idx = _onion_partition!(Xw, yf, n_train, n_test, s.n_layers, rng)
     return TrainTestSplit(train_idx, test_idx)
 end
