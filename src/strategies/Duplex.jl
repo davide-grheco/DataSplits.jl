@@ -64,61 +64,52 @@ consumes(::LazyDuplexSplit) = (:data,)
 fallback_from_data(::LazyDuplexSplit) = ()
 
 # ---------------------------------------------------------------------------
-# Core eager algorithm
+# Core algorithm
 # ---------------------------------------------------------------------------
 
 """
-    duplex_from_distance_matrix(D, n_train, n_test) -> (train, test)
+    duplex_select(d::AbstractDistances, n_train, n_test) -> (train, test)
 
-Duplex selection on a precomputed N×N distance matrix `D`.
-Returns index vectors of length `n_train` and `n_test`.
+Duplex selection: the most distant pair seeds train and test, then each set in turn
+takes the free sample farthest from its own nearest member.
 """
-function duplex_from_distance_matrix(D::AbstractMatrix, n_train::Integer, n_test::Integer)
-    N = size(D, 1)
-    i, j = most_distant_pair(PrecomputedDistances(D))
+function duplex_select(d::AbstractDistances, n_train::Integer, n_test::Integer)
+    i, j = most_distant_pair(d)
 
     train = Vector{Int}(undef, n_train)
     test = Vector{Int}(undef, n_test)
     train[1] = i
     test[1] = j
 
-    # min distance from each sample to the current train / test set
-    min_dist_train = copy(D[:, i])
-    min_dist_test = copy(D[:, j])
-    # seeds are no longer available for selection
-    min_dist_train[[i, j]] .= -Inf
-    min_dist_test[[i, j]] .= -Inf
+    min_dist_train = init_min_dists(d, i)
+    min_dist_test = init_min_dists(d, j)
+    min_dist_train[j] = min_dist_test[i] = -Inf
 
-    n_tr = 1
-    n_te = 1
-
-    while n_tr < n_train || n_te < n_test
-        if n_tr < n_train
+    for n in 2:max(n_train, n_test)
+        if n <= n_train
             k = argmax_nonan(min_dist_train)
-            n_tr += 1
-            train[n_tr] = k
-            col_k = @view D[:, k]
-            @inbounds @simd for m in 1:N
-                min_dist_train[m] = min(min_dist_train[m], col_k[m])
-            end
-            min_dist_train[k] = -Inf
-            min_dist_test[k] = -Inf  # cross-invalidate
+            train[n] = k
+            min_dist_train[k] = min_dist_test[k] = -Inf
+            update_min_dists!(min_dist_train, d, k)
         end
-        if n_te < n_test
-            l = argmax_nonan(min_dist_test)
-            n_te += 1
-            test[n_te] = l
-            col_l = @view D[:, l]
-            @inbounds @simd for m in 1:N
-                min_dist_test[m] = min(min_dist_test[m], col_l[m])
-            end
-            min_dist_test[l] = -Inf
-            min_dist_train[l] = -Inf  # cross-invalidate
+        if n <= n_test
+            k = argmax_nonan(min_dist_test)
+            test[n] = k
+            min_dist_train[k] = min_dist_test[k] = -Inf
+            update_min_dists!(min_dist_test, d, k)
         end
     end
 
     return train, test
 end
+
+"""
+    duplex_from_distance_matrix(D, n_train, n_test) -> (train, test)
+
+Duplex selection on a precomputed N×N distance matrix `D`.
+"""
+duplex_from_distance_matrix(D::AbstractMatrix, n_train::Integer, n_test::Integer) =
+    duplex_select(PrecomputedDistances(D), n_train, n_test)
 
 # ---------------------------------------------------------------------------
 # _partition methods
@@ -156,71 +147,6 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    N = numobs(data)
-    metric = _squared_metric(s.metric)
-    i, j = most_distant_pair(LazyDistances(data, metric))
-
-    train = Vector{Int}(undef, n_train)
-    test = Vector{Int}(undef, n_test)
-    train[1] = i
-    test[1] = j
-
-    selected = falses(N)
-    selected[i] = selected[j] = true
-
-    xi = _obs(data, i)
-    xj = _obs(data, j)
-
-    # Initialise min-distance vectors from the seed observations
-    min_dist_train = fill(-Inf, N)
-    min_dist_test = fill(-Inf, N)
-    @inbounds for k in 1:N
-        if !selected[k]
-            xk = _obs(data, k)
-            min_dist_train[k] = Distances.evaluate(metric, xk, xi)
-            min_dist_test[k] = Distances.evaluate(metric, xk, xj)
-        end
-    end
-
-    n_tr = 1
-    n_te = 1
-
-    while n_tr < n_train || n_te < n_test
-        if n_tr < n_train
-            k = argmax_nonan(min_dist_train)
-            n_tr += 1
-            train[n_tr] = k
-            selected[k] = true
-            min_dist_train[k] = -Inf
-            min_dist_test[k] = -Inf
-            xk = _obs(data, k)
-            @inbounds for m in 1:N
-                if !selected[m]
-                    d = Distances.evaluate(metric, _obs(data, m), xk)
-                    if d < min_dist_train[m]
-                        min_dist_train[m] = d
-                    end
-                end
-            end
-        end
-        if n_te < n_test
-            l = argmax_nonan(min_dist_test)
-            n_te += 1
-            test[n_te] = l
-            selected[l] = true
-            min_dist_train[l] = -Inf
-            min_dist_test[l] = -Inf
-            xl = _obs(data, l)
-            @inbounds for m in 1:N
-                if !selected[m]
-                    d = Distances.evaluate(metric, _obs(data, m), xl)
-                    if d < min_dist_test[m]
-                        min_dist_test[m] = d
-                    end
-                end
-            end
-        end
-    end
-
-    return TrainTestSplit(train, test)
+    d = LazyDistances(data, _squared_metric(s.metric))
+    return TrainTestSplit(duplex_select(d, n_train, n_test)...)
 end

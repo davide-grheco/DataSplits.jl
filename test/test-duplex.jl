@@ -63,6 +63,19 @@ end
     @test Set(r_eager.test) == Set(r_lazy.test)
 end
 
+@testset "Duplex: lazy and precomputed select the same samples, in order" begin
+    Q = [2.0 0.5 0.0 0.0; 0.5 1.0 0.0 0.0; 0.0 0.0 1.0 0.0; 0.0 0.0 0.0 1.0]
+    for seed in 1:5, metric in (Euclidean(), Cityblock(), CosineDist(), Mahalanobis(Q))
+        rng = MersenneTwister(seed)
+        X = randn(rng, 4, 60)
+        n_train = rand(rng, 2:58)
+        eager = partition(X, DuplexSplit(metric); train = n_train, test = 60 - n_train)
+        lazy = partition(X, LazyDuplexSplit(metric); train = n_train, test = 60 - n_train)
+        @test eager.train == lazy.train
+        @test eager.test == lazy.test
+    end
+end
+
 @testset "DuplexSplit target keyword rejected" begin
     y = randn(50)
     @test_throws SplitInputError partition(
