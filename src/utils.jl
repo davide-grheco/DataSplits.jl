@@ -192,20 +192,20 @@ function distribute_blocks(B::Int, n_chunks::Int)
 end
 
 """
-    _warn_undershoot(n_selected, n_requested, msg; id)
+    _warn_undershoot(msg, n_selected, n_requested; id)
 
-Emit a `@warn` when fewer samples were selected than requested.
+Emit a `@warn` with message `msg()` when fewer samples were selected than requested.
 `id` is used as the log record `_id` for selective filtering with
 `LoggingExtras.EarlyFilteredLogger`.
 """
 function _warn_undershoot(
+        msg::Function,
         n_selected::Int,
-        n_requested::Int,
-        msg::String;
+        n_requested::Int;
         id::Symbol = :datasplits_undershoot,
     )
     n_selected < n_requested || return
-    return @warn msg _id = id _group = :datasplits
+    return @warn msg() _id = id _group = :datasplits
 end
 
 _squared_metric(::Euclidean) = SqEuclidean()
