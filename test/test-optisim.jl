@@ -156,6 +156,24 @@ end
     @test_throws SplitParameterError LazyOptiSimSplit(; max_subsample_size = -1)
 end
 
+@testset "OptiSim: lazy and precomputed select the same samples for a seed" begin
+    Q = [2.0 0.5 0.0 0.0; 0.5 1.0 0.0 0.0; 0.0 0.0 1.0 0.0; 0.0 0.0 0.0 1.0]
+    for seed in 1:4, metric in (Euclidean(), Cityblock(), Mahalanobis(Q)),
+            (eager, lazy) in (
+                (OptiSimSplit, LazyOptiSimSplit),
+                (MinimumDissimilaritySplit, LazyMinimumDissimilaritySplit),
+                (MaximumDissimilaritySplit, LazyMaximumDissimilaritySplit),
+            )
+
+        X = randn(StableRNG(seed), 4, 60)
+        kw = (; distance_cutoff = 0.5, metric)
+        r_eager = partition(X, eager(; kw...); train = 40, test = 20, rng = StableRNG(seed))
+        r_lazy = partition(X, lazy(; kw...); train = 40, test = 20, rng = StableRNG(seed))
+        @test r_eager.train == r_lazy.train
+        @test r_eager.test == r_lazy.test
+    end
+end
+
 @testset "OptiSim Float32 input" begin
     X32 = rand(MersenneTwister(1), Float32, 4, 20)
     @test partition(X32, OptiSimSplit(; distance_cutoff = 0.0); train = 16, test = 4) isa

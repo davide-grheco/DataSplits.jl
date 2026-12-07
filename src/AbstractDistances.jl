@@ -85,10 +85,26 @@ _nan_distance_error(i, j) = SplitInputError(
 
 """
     update_min_dists!(min_dists, d::AbstractDistances, k) -> min_dists
+    update_min_dists!(min_dists, d::AbstractDistances, k, indices) -> min_dists
 
 Update `min_dists`, the distance from each sample to its nearest reference sample, after
-adding sample `k` to the references. Entries equal to `-Inf` are unchanged.
+adding sample `k` to the references. Entries equal to `-Inf` are unchanged. If `indices`
+is given, only the entries in `indices` are guaranteed to be updated.
 """
+update_min_dists!(min_dists, d::PrecomputedDistances, k, indices) =
+    update_min_dists!(min_dists, d, k)
+
+function update_min_dists!(min_dists, d::LazyDistances, k, indices)
+    ref = _obs(d.data, k)
+    @inbounds for i in indices
+        dist = Distances.evaluate(d.metric, ref, _obs(d.data, i))
+        if dist < min_dists[i]
+            min_dists[i] = dist
+        end
+    end
+    return min_dists
+end
+
 function update_min_dists!(min_dists, d::PrecomputedDistances, k)
     col = @view d.D[:, k]
     @inbounds @simd for i in eachindex(min_dists, col)
