@@ -67,9 +67,9 @@ function _partition(data, alg::LeavePGroupsOut; groups, kwargs...)
 
     block_order = [searchsortedfirst(sorted_keys, g) for g in unique(groups)]
 
-    folds = map(combinations(block_order, alg.p)) do test_blocks
-        test_idx = mapreduce(b -> perm[(off[b] + 1):off[b + 1]], vcat, test_blocks)
-        TrainTestSplit(complement(N, test_idx), test_idx)
-    end
-    return CrossValidationSplit(folds)
+    test_sets = (
+        mapreduce(b -> perm[(off[b] + 1):off[b + 1]], vcat, test_blocks) for
+            test_blocks in combinations(block_order, alg.p)
+    )
+    return _cv_from_test_sets(N, test_sets)
 end

@@ -41,7 +41,7 @@ consumes(::KFold) = ()
 fallback_from_data(::KFold) = ()
 
 function _partition(data, alg::KFold; rng = Random.default_rng(), kwargs...)
-    alg.k >= 2 || throw(SplitParameterError("KFold requires k ≥ 2, got k=$(alg.k)."))
+    _check_k("KFold", alg.k)
 
     N = numobs(data)
     alg.k <= N || throw(

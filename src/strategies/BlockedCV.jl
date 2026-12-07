@@ -51,7 +51,7 @@ struct BlockedCV <: AbstractCVStrategy
 end
 
 function BlockedCV(k::Integer; gap::Integer = 0)
-    k >= 2 || throw(SplitParameterError("BlockedCV requires k ≥ 2, got k=$k."))
+    _check_k("BlockedCV", k)
     gap >= 0 || throw(SplitParameterError("BlockedCV requires gap ≥ 0, got gap=$gap."))
     return BlockedCV(Int(k), Int(gap))
 end

@@ -52,7 +52,7 @@ consumes(::GroupKFold) = (:groups,)
 fallback_from_data(::GroupKFold) = (:groups,)
 
 function _partition(data, alg::GroupKFold; groups, rng = Random.default_rng(), kwargs...)
-    alg.k >= 2 || throw(SplitParameterError("GroupKFold requires k ≥ 2, got k=$(alg.k)."))
+    _check_k("GroupKFold", alg.k)
 
     N = numobs(data)
     sorted_keys, perm = groupsortperm(groups)
@@ -79,14 +79,5 @@ function _partition(data, alg::GroupKFold; groups, rng = Random.default_rng(), k
         fold_counts[f] += off[b + 1] - off[b]
     end
 
-    fold_test = [Int[] for _ in 1:alg.k]
-    for b in 1:n_groups
-        append!(fold_test[fold_of_block[b]], perm[(off[b] + 1):off[b + 1]])
-    end
-
-    folds = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.k)
-    for f in 1:alg.k
-        folds[f] = TrainTestSplit(complement(N, fold_test[f]), fold_test[f])
-    end
-    return CrossValidationSplit(folds)
+    return _cv_from_group_folds(N, perm, off, fold_of_block, alg.k)
 end

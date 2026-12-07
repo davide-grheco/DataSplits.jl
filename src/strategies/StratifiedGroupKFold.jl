@@ -75,8 +75,7 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    alg.k >= 2 ||
-        throw(SplitParameterError("StratifiedGroupKFold requires k ≥ 2, got k=$(alg.k)."))
+    _check_k("StratifiedGroupKFold", alg.k)
     alg.bins >= 2 || throw(
         SplitParameterError("StratifiedGroupKFold requires bins ≥ 2, got bins=$(alg.bins)."),
     )
@@ -155,14 +154,5 @@ function _partition(
         @views fold_class_counts[best_f, :] .+= counts
     end
 
-    fold_test = [Int[] for _ in 1:alg.k]
-    for b in 1:n_groups
-        append!(fold_test[fold_of_block[b]], perm[(off[b] + 1):off[b + 1]])
-    end
-
-    folds_out = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.k)
-    for f in 1:alg.k
-        folds_out[f] = TrainTestSplit(complement(N, fold_test[f]), fold_test[f])
-    end
-    return CrossValidationSplit(folds_out)
+    return _cv_from_group_folds(N, perm, off, fold_of_block, alg.k)
 end

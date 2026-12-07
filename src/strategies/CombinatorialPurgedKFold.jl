@@ -60,7 +60,7 @@ function CombinatorialPurgedKFold(
         purge::Integer = 0,
         embargo::Integer = 0,
     )
-    k >= 2 || throw(SplitParameterError("CombinatorialPurgedKFold requires k ≥ 2, got k=$k."))
+    _check_k("CombinatorialPurgedKFold", k)
     1 <= n_test_folds < k || throw(
         SplitParameterError(
             "CombinatorialPurgedKFold requires 1 ≤ n_test_folds < k, got n_test_folds=$n_test_folds.",

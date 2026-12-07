@@ -77,8 +77,7 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    alg.k >= 2 ||
-        throw(SplitParameterError("VenetianBlindsCV requires k ≥ 2, got k=$(alg.k)."))
+    _check_k("VenetianBlindsCV", alg.k)
     N = numobs(data)
     alg.k <= N ||
         throw(SplitParameterError("VenetianBlindsCV requires k ≤ N=$N, got k=$(alg.k)."))
@@ -91,9 +90,5 @@ function _partition(
         push!(fold_test[mod1(i, alg.k)], idx)
     end
 
-    result = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.k)
-    for f in 1:alg.k
-        result[f] = TrainTestSplit(complement(N, fold_test[f]), fold_test[f])
-    end
-    return CrossValidationSplit(result)
+    return _cv_from_test_sets(N, fold_test)
 end

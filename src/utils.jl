@@ -284,6 +284,58 @@ function _blocked_cv_partition(
     return CrossValidationSplit(result)
 end
 
+_check_k(name::AbstractString, k::Integer) =
+    k >= 2 || throw(SplitParameterError("$name requires k ≥ 2, got k=$k."))
+
+"""
+    _cv_from_test_sets(N, test_sets) -> CrossValidationSplit
+
+One fold per element of `test_sets`, whose train set is the rest of `1:N`.
+"""
+function _cv_from_test_sets(N::Integer, test_sets)
+    return CrossValidationSplit(
+        map(test -> TrainTestSplit(complement(N, test), test), test_sets),
+    )
+end
+
+function _cv_from_test_sets(N::Integer, test_sets::AbstractVector{Vector{Int}})
+    result = Vector{TrainTestSplit{Vector{Int}}}(undef, length(test_sets))
+    for (f, test) in enumerate(test_sets)
+        result[f] = TrainTestSplit(complement(N, test), test)
+    end
+    return CrossValidationSplit(result)
+end
+
+"""
+    _cv_from_group_folds(N, perm, off, fold_of_block, k) -> CrossValidationSplit
+
+Fold `f` tests on every group block `b` with `fold_of_block[b] == f`, where
+block `b` is `perm[(off[b] + 1):off[b + 1]]`.
+"""
+function _cv_from_group_folds(N::Integer, perm, off, fold_of_block, k::Integer)
+    fold_test = [Int[] for _ in 1:k]
+    for b in eachindex(fold_of_block)
+        append!(fold_test[fold_of_block[b]], view(perm, (off[b] + 1):off[b + 1]))
+    end
+    return _cv_from_test_sets(N, fold_test)
+end
+
+"""
+    _fill_train_test(perm, off, block_order, n_train) -> TrainTestSplit
+
+Visit group blocks in `block_order`, sending them to train until it holds at
+least `n_train` samples and to test afterwards.
+"""
+function _fill_train_test(perm, off, block_order, n_train)
+    train = Int[]
+    test = Int[]
+    for b in block_order
+        idxs = view(perm, (off[b] + 1):off[b + 1])
+        append!(length(train) < n_train ? train : test, idxs)
+    end
+    return TrainTestSplit(train, test)
+end
+
 """
     complement(n::Integer, excluded) -> Vector{Int}
     complement(indices::AbstractVector{<:Integer}, run::AbstractUnitRange) -> Vector{Int}

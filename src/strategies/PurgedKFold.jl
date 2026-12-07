@@ -62,7 +62,7 @@ struct PurgedKFold <: AbstractCVStrategy
 end
 
 function PurgedKFold(k::Integer; purge::Integer = 0, embargo::Integer = 0)
-    k >= 2 || throw(SplitParameterError("PurgedKFold requires k ≥ 2, got k=$k."))
+    _check_k("PurgedKFold", k)
     purge >= 0 ||
         throw(SplitParameterError("PurgedKFold requires purge ≥ 0, got purge=$purge."))
     embargo >= 0 ||

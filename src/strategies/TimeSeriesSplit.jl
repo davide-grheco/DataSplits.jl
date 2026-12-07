@@ -67,7 +67,7 @@ function TimeSeriesSplit(
         gap::Integer = 0,
         max_train_size::Union{Nothing, Integer} = nothing,
     )
-    k >= 2 || throw(SplitParameterError("TimeSeriesSplit requires k ≥ 2, got k=$k."))
+    _check_k("TimeSeriesSplit", k)
     gap >= 0 || throw(SplitParameterError("TimeSeriesSplit requires gap ≥ 0, got gap=$gap."))
     if max_train_size !== nothing && max_train_size < 1
         throw(
