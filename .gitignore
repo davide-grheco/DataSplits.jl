@@ -1,0 +1,5 @@
+Manifest*.toml
+docs/build/
+results_*@*.json
+statprof/
+__pycache__/
