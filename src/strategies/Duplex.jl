@@ -75,7 +75,7 @@ Returns index vectors of length `n_train` and `n_test`.
 """
 function duplex_from_distance_matrix(D::AbstractMatrix, n_train::Integer, n_test::Integer)
     N = size(D, 1)
-    i, j = find_most_distant_pair(D)
+    i, j = most_distant_pair(PrecomputedDistances(D))
 
     train = Vector{Int}(undef, n_train)
     test = Vector{Int}(undef, n_test)
@@ -158,7 +158,7 @@ function _partition(
     )
     N = numobs(data)
     metric = _squared_metric(s.metric)
-    i, j = find_most_distant_pair(data, metric)
+    i, j = most_distant_pair(LazyDistances(data, metric))
 
     train = Vector{Int}(undef, n_train)
     test = Vector{Int}(undef, n_test)

@@ -60,48 +60,28 @@ function _partition(
 end
 
 """
-    find_most_distant_pair(D::AbstractMatrix) -> (i, j)
+    kennard_stone_order(d::AbstractDistances) -> Vector{Int}
 
-Find the indices of the most distant pair in a precomputed distance matrix.
+All sample indices in Kennard-Stone selection order: the most distant pair first, then
+repeatedly the sample whose nearest selected sample is farthest away.
 """
-function find_most_distant_pair(D::AbstractMatrix)
-    n = size(D, 1)
-    max_d = -Inf
-    i₁, i₂ = 1, 2
-    @inbounds for j in 1:(n - 1)
-        col = @view D[(j + 1):n, j]
-        pos = argmax_nonan(col)
-        local_max = @inbounds col[pos]
-        if local_max > max_d
-            max_d = local_max
-            i₁, i₂ = j, j + pos
-        end
+function kennard_stone_order(d::AbstractDistances)
+    N = nsamples(d)
+    i, j = most_distant_pair(d)
+    order = Vector{Int}(undef, N)
+    order[1] = i
+    order[2] = j
+    min_dists = init_min_dists(d, (i, j))
+    for k in 3:N
+        next_i = argmax_nonan(min_dists)
+        order[k] = next_i
+        min_dists[next_i] = -Inf
+        update_min_dists!(min_dists, d, next_i)
     end
-    return i₁, i₂
+    return order
 end
 
 function kennard_stone_from_distance_matrix(D::AbstractMatrix, n_train::Integer)
-    N = size(D, 1)
-    selected = falses(N)
-    i₁, i₂ = find_most_distant_pair(D)
-    selected[i₁] = selected[i₂] = true
-    selected_count = 2
-    selected_order = Vector{Int}(undef, N)
-    selected_order[1:2] = [i₁, i₂]
-    min_dists = min.(view(D, :, i₁), view(D, :, i₂))
-    min_dists[i₁] = min_dists[i₂] = -Inf
-    while selected_count < N
-        k_idx = argmax_nonan(min_dists)
-        selected_count += 1
-        selected[k_idx] = true
-        selected_order[selected_count] = k_idx
-        col = @view D[:, k_idx]
-        @inbounds @simd for i in 1:N
-            min_dists[i] = min(min_dists[i], col[i])
-        end
-        min_dists[k_idx] = -Inf
-    end
-    train_idx = selected_order[1:n_train]
-    test_idx = selected_order[(n_train + 1):end]
-    return train_idx, test_idx
+    order = kennard_stone_order(PrecomputedDistances(D))
+    return order[1:n_train], order[(n_train + 1):end]
 end

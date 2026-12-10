@@ -89,3 +89,15 @@ end
 
     standard_kennard_tests(metric -> KennardStoneSplit(metric), X, Xv)
 end
+
+@testset "Kennard Stone: lazy and precomputed select the same samples" begin
+    for seed in 1:5, metric in (Euclidean(), Cityblock(), CosineDist(), Mahalanobis([2.0 0.5 0.0; 0.5 1.0 0.0; 0.0 0.0 1.0]))
+        rng = MersenneTwister(seed)
+        X = randn(rng, 3, 60)
+        n_train = rand(rng, 2:58)
+        eager = partition(X, KennardStoneSplit(metric); train = n_train, test = 60 - n_train)
+        lazy = partition(X, LazyKennardStoneSplit(metric); train = n_train, test = 60 - n_train)
+        @test eager.train == lazy.train
+        @test eager.test == lazy.test
+    end
+end
