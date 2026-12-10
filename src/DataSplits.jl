@@ -1,6 +1,7 @@
 module DataSplits
 
 include("utils.jl")
+include("AbstractDistances.jl")
 include("validation.jl")
 include("core.jl")
 include("strategies/random.jl")
