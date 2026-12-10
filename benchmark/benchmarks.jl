@@ -66,6 +66,23 @@ for N in [200, 500, 1000]
         @benchmarkable partition($X, OnionSplit(); train = 0.8, test = 0.2)
 end
 
+let N = 5000, tag = "N=$N", X = _mat(N), y = randn(N)
+    SUITE["distance"]["LazyKennardStoneSplit"][tag] =
+        @benchmarkable partition($X, LazyKennardStoneSplit(); train = 0.8, test = 0.2)
+    SUITE["distance"]["LazySPXYSplit"][tag] =
+        @benchmarkable partition($X, LazySPXYSplit(); target = $y, train = 0.8, test = 0.2)
+    SUITE["distance"]["LazyMDKSSplit"][tag] =
+        @benchmarkable partition($X, LazyMDKSSplit(); target = $y, train = 0.8, test = 0.2)
+    SUITE["distance"]["LazyOptiSimSplit"][tag] =
+        @benchmarkable partition($X, LazyOptiSimSplit(); train = 0.8, test = 0.2)
+    SUITE["distance"]["LazyMinimumDissimilaritySplit"][tag] =
+        @benchmarkable partition($X, LazyMinimumDissimilaritySplit(); train = 0.8, test = 0.2)
+    SUITE["distance"]["LazyMaximumDissimilaritySplit"][tag] =
+        @benchmarkable partition($X, LazyMaximumDissimilaritySplit(); train = 0.8, test = 0.2)
+    SUITE["distance"]["LazyDuplexSplit"][tag] =
+        @benchmarkable partition($X, LazyDuplexSplit(); train = 0.8, test = 0.2)
+end
+
 # ── Simple train/test splits (O(N)) ──────────────────────────────────────────
 
 SUITE["simple"] = BenchmarkGroup()
