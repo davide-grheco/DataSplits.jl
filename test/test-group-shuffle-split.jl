@@ -6,23 +6,23 @@ N = 120
 
 
 @testset "GroupShuffleSplit fallback: ids as both data and groups" begin
-  ids = vcat(fill(:a, 40), fill(:b, 40), fill(:c, 40))
-  result =
-    partition(ids, GroupShuffleSplit(); train = 60, test = 40, rng = MersenneTwister(42))
-  @test total_size(result) == 120
-  @test is_disjoint(result)
+    ids = vcat(fill(:a, 40), fill(:b, 40), fill(:c, 40))
+    result =
+        partition(ids, GroupShuffleSplit(); train = 60, test = 40, rng = MersenneTwister(42))
+    @test total_size(result) == 120
+    @test is_disjoint(result)
 end
 
 @testset "GroupShuffleSplit with Clustering.jl assignments" begin
-  res_k = kmeans(X, 3)
-  result = partition(
-    X,
-    GroupShuffleSplit();
-    groups = assignments(res_k),
-    train = 70,
-    test = 30,
-    rng = MersenneTwister(1),
-  )
-  @test total_size(result) == N
-  @test is_disjoint(result)
+    res_k = kmeans(X, 3)
+    result = partition(
+        X,
+        GroupShuffleSplit();
+        groups = assignments(res_k),
+        train = 70,
+        test = 30,
+        rng = MersenneTwister(1),
+    )
+    @test total_size(result) == N
+    @test is_disjoint(result)
 end

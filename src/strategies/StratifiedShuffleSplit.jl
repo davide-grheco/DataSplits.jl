@@ -46,75 +46,75 @@ cvs = partition(X, StratifiedShuffleSplit(10);
 ```
 """
 struct StratifiedShuffleSplit <: AbstractResamplingCVStrategy
-  n_splits::Int
-  bins::Int
+    n_splits::Int
+    bins::Int
 end
 
 StratifiedShuffleSplit(n_splits::Integer; bins::Integer = 10) =
-  StratifiedShuffleSplit(Int(n_splits), Int(bins))
+    StratifiedShuffleSplit(Int(n_splits), Int(bins))
 
 consumes(::StratifiedShuffleSplit) = (:target,)
 fallback_from_data(::StratifiedShuffleSplit) = (:target,)
 
 function _partition(
-  data,
-  alg::StratifiedShuffleSplit;
-  n_train,
-  n_test,
-  target,
-  rng = Random.default_rng(),
-  kwargs...,
-)
-  alg.n_splits >= 1 || throw(
-    SplitParameterError(
-      "StratifiedShuffleSplit requires n_splits ≥ 1, got n_splits=$(alg.n_splits).",
-    ),
-  )
-  alg.bins >= 2 || throw(
-    SplitParameterError("StratifiedShuffleSplit requires bins ≥ 2, got bins=$(alg.bins)."),
-  )
-
-  N = numobs(data)
-  classes = _stratification_classes(target, alg.bins)
-
-  sorted_classes, class_perm = groupsortperm(classes)
-  class_off = group_offsets(sorted_classes, class_perm, classes)
-  n_classes = length(sorted_classes)
-
-  for b = 1:n_classes
-    m_count = class_off[b+1] - class_off[b]
-    m_count >= 2 || throw(
-      SplitParameterError(
-        "StratifiedShuffleSplit: class/bin $(repr(sorted_classes[b])) has only $m_count member(s); reduce `bins` or use a different target.",
-      ),
+        data,
+        alg::StratifiedShuffleSplit;
+        n_train,
+        n_test,
+        target,
+        rng = Random.default_rng(),
+        kwargs...,
     )
-  end
+    alg.n_splits >= 1 || throw(
+        SplitParameterError(
+            "StratifiedShuffleSplit requires n_splits ≥ 1, got n_splits=$(alg.n_splits).",
+        ),
+    )
+    alg.bins >= 2 || throw(
+        SplitParameterError("StratifiedShuffleSplit requires bins ≥ 2, got bins=$(alg.bins)."),
+    )
 
-  result = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.n_splits)
-  for s = 1:alg.n_splits
-    train_idx = Int[]
-    test_idx = Int[]
-    # Track how many slots have already been allocated so the last class
-    # can absorb rounding remainder and totals match n_train / n_test exactly.
-    allocated_train = 0
-    allocated_test = 0
-    for (j, b) in enumerate(1:n_classes)
-      members = shuffle(rng, class_perm[(class_off[b]+1):class_off[b+1]])
-      if j == n_classes
-        n_train_c = n_train - allocated_train
-        n_test_c = n_test - allocated_test
-      else
-        n_train_c = round(Int, n_train * length(members) / N)
-        # Guarantee both cohorts get at least one member from each class.
-        n_train_c = clamp(n_train_c, 1, length(members) - 1)
-        n_test_c = length(members) - n_train_c
-      end
-      append!(train_idx, members[1:n_train_c])
-      append!(test_idx, members[(n_train_c+1):(n_train_c+n_test_c)])
-      allocated_train += n_train_c
-      allocated_test += n_test_c
+    N = numobs(data)
+    classes = _stratification_classes(target, alg.bins)
+
+    sorted_classes, class_perm = groupsortperm(classes)
+    class_off = group_offsets(sorted_classes, class_perm, classes)
+    n_classes = length(sorted_classes)
+
+    for b in 1:n_classes
+        m_count = class_off[b + 1] - class_off[b]
+        m_count >= 2 || throw(
+            SplitParameterError(
+                "StratifiedShuffleSplit: class/bin $(repr(sorted_classes[b])) has only $m_count member(s); reduce `bins` or use a different target.",
+            ),
+        )
     end
-    result[s] = TrainTestSplit(train_idx, test_idx)
-  end
-  return CrossValidationSplit(result)
+
+    result = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.n_splits)
+    for s in 1:alg.n_splits
+        train_idx = Int[]
+        test_idx = Int[]
+        # Track how many slots have already been allocated so the last class
+        # can absorb rounding remainder and totals match n_train / n_test exactly.
+        allocated_train = 0
+        allocated_test = 0
+        for (j, b) in enumerate(1:n_classes)
+            members = shuffle(rng, class_perm[(class_off[b] + 1):class_off[b + 1]])
+            if j == n_classes
+                n_train_c = n_train - allocated_train
+                n_test_c = n_test - allocated_test
+            else
+                n_train_c = round(Int, n_train * length(members) / N)
+                # Guarantee both cohorts get at least one member from each class.
+                n_train_c = clamp(n_train_c, 1, length(members) - 1)
+                n_test_c = length(members) - n_train_c
+            end
+            append!(train_idx, members[1:n_train_c])
+            append!(test_idx, members[(n_train_c + 1):(n_train_c + n_test_c)])
+            allocated_train += n_train_c
+            allocated_test += n_test_c
+        end
+        result[s] = TrainTestSplit(train_idx, test_idx)
+    end
+    return CrossValidationSplit(result)
 end

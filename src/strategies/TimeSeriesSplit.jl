@@ -57,77 +57,77 @@ cvs = partition(X, TimeSeriesSplit(5; gap = 1, max_train_size = 100); time = tim
 ```
 """
 struct TimeSeriesSplit <: AbstractCVStrategy
-  k::Int
-  gap::Int
-  max_train_size::Union{Nothing,Int}
+    k::Int
+    gap::Int
+    max_train_size::Union{Nothing, Int}
 end
 
 function TimeSeriesSplit(
-  k::Integer;
-  gap::Integer = 0,
-  max_train_size::Union{Nothing,Integer} = nothing,
-)
-  k >= 2 || throw(SplitParameterError("TimeSeriesSplit requires k ≥ 2, got k=$k."))
-  gap >= 0 || throw(SplitParameterError("TimeSeriesSplit requires gap ≥ 0, got gap=$gap."))
-  if max_train_size !== nothing && max_train_size < 1
-    throw(
-      SplitParameterError(
-        "TimeSeriesSplit requires max_train_size ≥ 1 when set, got $max_train_size.",
-      ),
+        k::Integer;
+        gap::Integer = 0,
+        max_train_size::Union{Nothing, Integer} = nothing,
     )
-  end
-  TimeSeriesSplit(
-    Int(k),
-    Int(gap),
-    max_train_size === nothing ? nothing : Int(max_train_size),
-  )
+    k >= 2 || throw(SplitParameterError("TimeSeriesSplit requires k ≥ 2, got k=$k."))
+    gap >= 0 || throw(SplitParameterError("TimeSeriesSplit requires gap ≥ 0, got gap=$gap."))
+    if max_train_size !== nothing && max_train_size < 1
+        throw(
+            SplitParameterError(
+                "TimeSeriesSplit requires max_train_size ≥ 1 when set, got $max_train_size.",
+            ),
+        )
+    end
+    return TimeSeriesSplit(
+        Int(k),
+        Int(gap),
+        max_train_size === nothing ? nothing : Int(max_train_size),
+    )
 end
 
 consumes(::TimeSeriesSplit) = (:time,)
 fallback_from_data(::TimeSeriesSplit) = (:time,)
 
 function _partition(data, alg::TimeSeriesSplit; time, kwargs...)
-  N = numobs(data)
-  length(time) == N || throw(
-    SplitInputError(
-      "`time` length ($(length(time))) does not match number of observations ($N).",
-    ),
-  )
-
-  sorted_dates, order = groupsortperm(time)
-  B = length(sorted_dates)
-
-  alg.k + 1 <= B || throw(
-    SplitParameterError(
-      "TimeSeriesSplit(k=$(alg.k)) requires at least k+1 distinct time values; got $B.",
-    ),
-  )
-
-  n_chunks = alg.k + 1
-  chunk_block_end = distribute_blocks(B, n_chunks)
-  block_offset = group_offsets(sorted_dates, order, time)
-
-  folds = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.k)
-  for i = 1:alg.k
-    test_block_start = chunk_block_end[i] + 1
-    test_block_end = chunk_block_end[i+1]
-    train_block_end = test_block_start - 1
-
-    test_lo = block_offset[test_block_start] + 1
-    test_hi = block_offset[test_block_end+1]
-    train_hi = block_offset[train_block_end+1] - alg.gap
-    train_lo = 1
-    if alg.max_train_size !== nothing
-      train_lo = max(train_lo, train_hi - alg.max_train_size + 1)
-    end
-
-    train_hi >= train_lo || throw(
-      SplitParameterError(
-        "TimeSeriesSplit: fold $i has empty train cohort (gap=$(alg.gap) too large for the train chunk).",
-      ),
+    N = numobs(data)
+    length(time) == N || throw(
+        SplitInputError(
+            "`time` length ($(length(time))) does not match number of observations ($N).",
+        ),
     )
 
-    folds[i] = TrainTestSplit(order[train_lo:train_hi], order[test_lo:test_hi])
-  end
-  return CrossValidationSplit(folds)
+    sorted_dates, order = groupsortperm(time)
+    B = length(sorted_dates)
+
+    alg.k + 1 <= B || throw(
+        SplitParameterError(
+            "TimeSeriesSplit(k=$(alg.k)) requires at least k+1 distinct time values; got $B.",
+        ),
+    )
+
+    n_chunks = alg.k + 1
+    chunk_block_end = distribute_blocks(B, n_chunks)
+    block_offset = group_offsets(sorted_dates, order, time)
+
+    folds = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.k)
+    for i in 1:alg.k
+        test_block_start = chunk_block_end[i] + 1
+        test_block_end = chunk_block_end[i + 1]
+        train_block_end = test_block_start - 1
+
+        test_lo = block_offset[test_block_start] + 1
+        test_hi = block_offset[test_block_end + 1]
+        train_hi = block_offset[train_block_end + 1] - alg.gap
+        train_lo = 1
+        if alg.max_train_size !== nothing
+            train_lo = max(train_lo, train_hi - alg.max_train_size + 1)
+        end
+
+        train_hi >= train_lo || throw(
+            SplitParameterError(
+                "TimeSeriesSplit: fold $i has empty train cohort (gap=$(alg.gap) too large for the train chunk).",
+            ),
+        )
+
+        folds[i] = TrainTestSplit(order[train_lo:train_hi], order[test_lo:test_hi])
+    end
+    return CrossValidationSplit(folds)
 end

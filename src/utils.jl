@@ -26,40 +26,40 @@ Finds the element in `source_set` that maximizes the minimum distance to all ele
 - Breaks ties by returning the first maximum.
 """
 function find_maximin_element(
-  distances::AbstractMatrix{T},
-  source_set::Union{AbstractVector{Int},AbstractSet{Int}},
-  reference_set::Union{AbstractVector{Int},AbstractSet{Int}},
-) where {T<:Real}
+        distances::AbstractMatrix{T},
+        source_set::Union{AbstractVector{Int}, AbstractSet{Int}},
+        reference_set::Union{AbstractVector{Int}, AbstractSet{Int}},
+    ) where {T <: Real}
 
-  isempty(source_set) && throw(ArgumentError("source_set cannot be empty"))
-  isempty(reference_set) && throw(ArgumentError("reference_set cannot be empty"))
+    isempty(source_set) && throw(ArgumentError("source_set cannot be empty"))
+    isempty(reference_set) && throw(ArgumentError("reference_set cannot be empty"))
 
-  best_index = first(source_set)
-  best_score = -Inf
+    best_index = first(source_set)
+    best_score = -Inf
 
-  for i in source_set
-    min_dist = minimum(distances[i, j] for j in reference_set)
-    if min_dist > best_score
-      best_score = min_dist
-      best_index = i
+    for i in source_set
+        min_dist = minimum(distances[i, j] for j in reference_set)
+        if min_dist > best_score
+            best_score = min_dist
+            best_index = i
+        end
     end
-  end
 
-  return best_index
+    return best_index
 end
 
 function find_maximin_element_lazy(X, metric, source_set, reference_set)
-  best_index = first(source_set)
-  best_score = -Inf
-  for i in source_set
-    value = _obs(X, i)
-    min_dist = minimum(j -> Distances.evaluate(metric, value, _obs(X, j)), reference_set)
-    if min_dist > best_score
-      best_score = min_dist
-      best_index = i
+    best_index = first(source_set)
+    best_score = -Inf
+    for i in source_set
+        value = _obs(X, i)
+        min_dist = minimum(j -> Distances.evaluate(metric, value, _obs(X, j)), reference_set)
+        if min_dist > best_score
+            best_score = min_dist
+            best_index = i
+        end
     end
-  end
-  return best_index
+    return best_index
 end
 
 """
@@ -79,22 +79,22 @@ Computes the full symmetric pairwise distance matrix for the dataset `X` using t
 - The matrix is symmetric and not normalized.
 """
 function distance_matrix(X, metric::Distances.SemiMetric)
-  N = numobs(X)
-  D = zeros(Float64, N, N)
+    N = numobs(X)
+    D = zeros(Float64, N, N)
 
-  for i = 1:(N-1)
-    xi = getobs(X, i)
-    for j = (i+1):N
-      d = evaluate(metric, xi, getobs(X, j))
-      D[i, j] = D[j, i] = d
+    for i in 1:(N - 1)
+        xi = getobs(X, i)
+        for j in (i + 1):N
+            d = evaluate(metric, xi, getobs(X, j))
+            D[i, j] = D[j, i] = d
+        end
     end
-  end
 
-  return D
+    return D
 end
 
 function distance_matrix(X::AbstractMatrix, metric::Distances.SemiMetric)
-  return pairwise(metric, X, X; dims = 2)
+    return pairwise(metric, X, X; dims = 2)
 end
 
 """
@@ -111,7 +111,7 @@ _to_float(D::AbstractMatrix) = float.(D)
 Error thrown when input data to a split is invalid (e.g., empty, wrong shape, mismatched X/y).
 """
 struct SplitInputError <: Exception
-  msg::String
+    msg::String
 end
 
 """
@@ -120,7 +120,7 @@ end
 Error thrown when split parameters are invalid (e.g., unknown allocation, out-of-bounds fraction).
 """
 struct SplitParameterError <: Exception
-  msg::String
+    msg::String
 end
 
 """
@@ -129,13 +129,13 @@ end
 Error thrown when a required split method or feature is not implemented.
 """
 struct SplitNotImplementedError <: Exception
-  msg::String
+    msg::String
 end
 
 Base.showerror(io::IO, e::SplitInputError) = print(io, "SplitInputError: ", e.msg)
 Base.showerror(io::IO, e::SplitParameterError) = print(io, "SplitParameterError: ", e.msg)
 Base.showerror(io::IO, e::SplitNotImplementedError) =
-  print(io, "SplitNotImplementedError: ", e.msg)
+    print(io, "SplitNotImplementedError: ", e.msg)
 
 """
     groupsortperm(v) -> (sorted_keys, perm)
@@ -147,8 +147,8 @@ Return the sorted unique values of `v` and a stable sort permutation of `v`.
 every index in `1:length(v)` with no duplicates.
 """
 function groupsortperm(v)
-  perm = sortperm(v, alg = MergeSort)
-  return unique(view(v, perm)), perm
+    perm = sortperm(v, alg = MergeSort)
+    return unique(view(v, perm)), perm
 end
 
 """
@@ -161,14 +161,14 @@ the slice of `v[perm]`) whose value equals `sorted_keys[b]`.
 `block_offset[1] == 0` and `block_offset[end] == length(perm)`.
 """
 function group_offsets(sorted_keys, perm, v)
-  sorted_v = view(v, perm)
-  B = length(sorted_keys)
-  block_offset = Vector{Int}(undef, B + 1)
-  block_offset[1] = 0
-  for (b, k) in enumerate(sorted_keys)
-    block_offset[b+1] = searchsortedlast(sorted_v, k)
-  end
-  return block_offset
+    sorted_v = view(v, perm)
+    B = length(sorted_keys)
+    block_offset = Vector{Int}(undef, B + 1)
+    block_offset[1] = 0
+    for (b, k) in enumerate(sorted_keys)
+        block_offset[b + 1] = searchsortedlast(sorted_v, k)
+    end
+    return block_offset
 end
 
 """
@@ -181,14 +181,14 @@ first `B mod n_chunks` chunks). Returns a vector of length `n_chunks` where
 Chunk sizes differ by at most 1.
 """
 function distribute_blocks(B::Int, n_chunks::Int)
-  base, rem = divrem(B, n_chunks)
-  chunk_block_end = Vector{Int}(undef, n_chunks)
-  acc = 0
-  for c = 1:n_chunks
-    acc += base + (c <= rem ? 1 : 0)
-    chunk_block_end[c] = acc
-  end
-  return chunk_block_end
+    base, rem = divrem(B, n_chunks)
+    chunk_block_end = Vector{Int}(undef, n_chunks)
+    acc = 0
+    for c in 1:n_chunks
+        acc += base + (c <= rem ? 1 : 0)
+        chunk_block_end[c] = acc
+    end
+    return chunk_block_end
 end
 
 """
@@ -199,13 +199,13 @@ Emit a `@warn` when fewer samples were selected than requested.
 `LoggingExtras.EarlyFilteredLogger`.
 """
 function _warn_undershoot(
-  n_selected::Int,
-  n_requested::Int,
-  msg::String;
-  id::Symbol = :datasplits_undershoot,
-)
-  n_selected < n_requested || return
-  @warn msg _id = id _group = :datasplits
+        n_selected::Int,
+        n_requested::Int,
+        msg::String;
+        id::Symbol = :datasplits_undershoot,
+    )
+    n_selected < n_requested || return
+    return @warn msg _id = id _group = :datasplits
 end
 
 _squared_metric(::Euclidean) = SqEuclidean()
@@ -217,15 +217,15 @@ _optisim_metric(m::Mahalanobis, cutoff) = (SqMahalanobis(m.qmat), cutoff * cutof
 _optisim_metric(metric, cutoff) = (metric, cutoff)
 
 function _prune_similar!(candidates, min_dist, cutoff)
-  i = 1
-  @inbounds while i <= length(candidates)
-    if min_dist[candidates[i]] < cutoff
-      candidates[i] = candidates[end]
-      pop!(candidates)
-    else
-      i += 1
+    i = 1
+    return @inbounds while i <= length(candidates)
+        if min_dist[candidates[i]] < cutoff
+            candidates[i] = candidates[end]
+            pop!(candidates)
+        else
+            i += 1
+        end
     end
-  end
 end
 
 """
@@ -239,49 +239,49 @@ the train cohort.
 `name` is used only in error messages to identify the calling strategy.
 """
 function _blocked_cv_partition(
-  data,
-  k::Int,
-  pre_gap::Int,
-  post_gap::Int;
-  time,
-  name::String,
-)
-  N = numobs(data)
-  sorted_dates, order = groupsortperm(time)
-  B = length(sorted_dates)
+        data,
+        k::Int,
+        pre_gap::Int,
+        post_gap::Int;
+        time,
+        name::String,
+    )
+    N = numobs(data)
+    sorted_dates, order = groupsortperm(time)
+    B = length(sorted_dates)
 
-  k <= B || throw(
-    SplitParameterError("$name(k=$k) requires at least k distinct time values; got $B."),
-  )
-
-  chunk_block_end = distribute_blocks(B, k)
-  block_offset = group_offsets(sorted_dates, order, time)
-
-  result = Vector{TrainTestSplit{Vector{Int}}}(undef, k)
-  for i = 1:k
-    test_block_start = i == 1 ? 1 : chunk_block_end[i-1] + 1
-    test_block_end = chunk_block_end[i]
-
-    test_lo = block_offset[test_block_start] + 1
-    test_hi = block_offset[test_block_end+1]
-
-    train_left_hi = test_lo - 1 - pre_gap
-    train_right_lo = test_hi + 1 + post_gap
-
-    train_left = train_left_hi >= 1 ? order[1:train_left_hi] : Int[]
-    train_right = train_right_lo <= N ? order[train_right_lo:N] : Int[]
-    train_idx = vcat(train_left, train_right)
-
-    !isempty(train_idx) || throw(
-      SplitParameterError(
-        "$name: fold $i has empty train cohort " *
-        "(pre_gap=$pre_gap, post_gap=$post_gap too large for the surrounding blocks).",
-      ),
+    k <= B || throw(
+        SplitParameterError("$name(k=$k) requires at least k distinct time values; got $B."),
     )
 
-    result[i] = TrainTestSplit(train_idx, order[test_lo:test_hi])
-  end
-  return CrossValidationSplit(result)
+    chunk_block_end = distribute_blocks(B, k)
+    block_offset = group_offsets(sorted_dates, order, time)
+
+    result = Vector{TrainTestSplit{Vector{Int}}}(undef, k)
+    for i in 1:k
+        test_block_start = i == 1 ? 1 : chunk_block_end[i - 1] + 1
+        test_block_end = chunk_block_end[i]
+
+        test_lo = block_offset[test_block_start] + 1
+        test_hi = block_offset[test_block_end + 1]
+
+        train_left_hi = test_lo - 1 - pre_gap
+        train_right_lo = test_hi + 1 + post_gap
+
+        train_left = train_left_hi >= 1 ? order[1:train_left_hi] : Int[]
+        train_right = train_right_lo <= N ? order[train_right_lo:N] : Int[]
+        train_idx = vcat(train_left, train_right)
+
+        !isempty(train_idx) || throw(
+            SplitParameterError(
+                "$name: fold $i has empty train cohort " *
+                    "(pre_gap=$pre_gap, post_gap=$post_gap too large for the surrounding blocks).",
+            ),
+        )
+
+        result[i] = TrainTestSplit(train_idx, order[test_lo:test_hi])
+    end
+    return CrossValidationSplit(result)
 end
 
 """
@@ -292,14 +292,14 @@ end
 positions are tolerated; `BootstrapSplit` produces them.
 """
 function complement(n::Integer, excluded)
-  keep = trues(n)
-  keep[excluded] .= false
-  return findall(keep)
+    keep = trues(n)
+    keep[excluded] .= false
+    return findall(keep)
 end
 
 function complement(indices::AbstractVector{<:Integer}, run::AbstractUnitRange)
-  lo, hi = first(run), last(run)
-  return vcat(@view(indices[begin:(lo-1)]), @view(indices[(hi+1):end]))
+    lo, hi = first(run), last(run)
+    return vcat(@view(indices[begin:(lo - 1)]), @view(indices[(hi + 1):end]))
 end
 
 """
@@ -313,16 +313,16 @@ Where Base would return a NaN's index, the loop skips it.
 argmax_nonan(v::AbstractVector) = argmax(v)
 
 function argmax_nonan(v::AbstractVector{<:AbstractFloat})
-  isempty(v) && throw(ArgumentError("argmax_nonan requires a non-empty collection"))
-  idx = firstindex(v)
-  best = @inbounds v[idx]
-  @inbounds for i = (idx+1):lastindex(v)
-    if v[i] > best
-      best = v[i]
-      idx = i
+    isempty(v) && throw(ArgumentError("argmax_nonan requires a non-empty collection"))
+    idx = firstindex(v)
+    best = @inbounds v[idx]
+    @inbounds for i in (idx + 1):lastindex(v)
+        if v[i] > best
+            best = v[i]
+            idx = i
+        end
     end
-  end
-  return idx
+    return idx
 end
 
 """
@@ -333,16 +333,16 @@ Mirror of [`argmax_nonan`](@ref).
 argmin_nonan(v::AbstractVector) = argmin(v)
 
 function argmin_nonan(v::AbstractVector{<:AbstractFloat})
-  isempty(v) && throw(ArgumentError("argmin_nonan requires a non-empty collection"))
-  idx = firstindex(v)
-  best = @inbounds v[idx]
-  @inbounds for i = (idx+1):lastindex(v)
-    if v[i] < best
-      best = v[i]
-      idx = i
+    isempty(v) && throw(ArgumentError("argmin_nonan requires a non-empty collection"))
+    idx = firstindex(v)
+    best = @inbounds v[idx]
+    @inbounds for i in (idx + 1):lastindex(v)
+        if v[i] < best
+            best = v[i]
+            idx = i
+        end
     end
-  end
-  return idx
+    return idx
 end
 
 """
@@ -355,8 +355,8 @@ Doing this once makes every later pairwise distance a plain O(D) Euclidean one.
 Eigenvalues are floored at `eps()` so a singular covariance still transforms.
 """
 function mahalanobis_transform(X::AbstractMatrix)
-  C = cov(X; dims = 2)
-  F = eigen(Symmetric(C))
-  W = F.vectors * Diagonal(1 ./ sqrt.(max.(F.values, eps()))) * F.vectors'
-  return W * X
+    C = cov(X; dims = 2)
+    F = eigen(Symmetric(C))
+    W = F.vectors * Diagonal(1 ./ sqrt.(max.(F.values, eps()))) * F.vectors'
+    return W * X
 end

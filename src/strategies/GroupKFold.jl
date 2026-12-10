@@ -42,8 +42,8 @@ cvs = partition(patient_ids, GroupKFold(5))
 ```
 """
 struct GroupKFold <: AbstractCVStrategy
-  k::Int
-  shuffle::Bool
+    k::Int
+    shuffle::Bool
 end
 
 GroupKFold(k::Integer; shuffle::Bool = false) = GroupKFold(Int(k), shuffle)
@@ -52,41 +52,41 @@ consumes(::GroupKFold) = (:groups,)
 fallback_from_data(::GroupKFold) = (:groups,)
 
 function _partition(data, alg::GroupKFold; groups, rng = Random.default_rng(), kwargs...)
-  alg.k >= 2 || throw(SplitParameterError("GroupKFold requires k ≥ 2, got k=$(alg.k)."))
+    alg.k >= 2 || throw(SplitParameterError("GroupKFold requires k ≥ 2, got k=$(alg.k)."))
 
-  N = numobs(data)
-  sorted_keys, perm = groupsortperm(groups)
-  off = group_offsets(sorted_keys, perm, groups)
-  n_groups = length(sorted_keys)
-  alg.k <= n_groups || throw(
-    SplitParameterError(
-      "GroupKFold(k=$(alg.k)) requires at least k unique groups; got $n_groups.",
-    ),
-  )
+    N = numobs(data)
+    sorted_keys, perm = groupsortperm(groups)
+    off = group_offsets(sorted_keys, perm, groups)
+    n_groups = length(sorted_keys)
+    alg.k <= n_groups || throw(
+        SplitParameterError(
+            "GroupKFold(k=$(alg.k)) requires at least k unique groups; got $n_groups.",
+        ),
+    )
 
-  block_order = collect(1:n_groups)
-  if alg.shuffle
-    Random.shuffle!(rng, block_order)
-  else
-    sort!(block_order; by = b -> -(off[b+1] - off[b]))
-  end
+    block_order = collect(1:n_groups)
+    if alg.shuffle
+        Random.shuffle!(rng, block_order)
+    else
+        sort!(block_order; by = b -> -(off[b + 1] - off[b]))
+    end
 
-  fold_of_block = Vector{Int}(undef, n_groups)
-  fold_counts = zeros(Int, alg.k)
-  for b in block_order
-    f = argmin(fold_counts)
-    fold_of_block[b] = f
-    fold_counts[f] += off[b+1] - off[b]
-  end
+    fold_of_block = Vector{Int}(undef, n_groups)
+    fold_counts = zeros(Int, alg.k)
+    for b in block_order
+        f = argmin(fold_counts)
+        fold_of_block[b] = f
+        fold_counts[f] += off[b + 1] - off[b]
+    end
 
-  fold_test = [Int[] for _ = 1:alg.k]
-  for b = 1:n_groups
-    append!(fold_test[fold_of_block[b]], perm[(off[b]+1):off[b+1]])
-  end
+    fold_test = [Int[] for _ in 1:alg.k]
+    for b in 1:n_groups
+        append!(fold_test[fold_of_block[b]], perm[(off[b] + 1):off[b + 1]])
+    end
 
-  folds = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.k)
-  for f = 1:alg.k
-    folds[f] = TrainTestSplit(complement(N, fold_test[f]), fold_test[f])
-  end
-  return CrossValidationSplit(folds)
+    folds = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.k)
+    for f in 1:alg.k
+        folds[f] = TrainTestSplit(complement(N, fold_test[f]), fold_test[f])
+    end
+    return CrossValidationSplit(folds)
 end

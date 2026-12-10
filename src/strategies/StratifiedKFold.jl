@@ -54,67 +54,67 @@ cvs = partition(X, StratifiedKFold(5; shuffle = true); target = labels,
 ```
 """
 struct StratifiedKFold <: AbstractCVStrategy
-  k::Int
-  bins::Int
-  shuffle::Bool
+    k::Int
+    bins::Int
+    shuffle::Bool
 end
 
 StratifiedKFold(k::Integer; bins::Integer = 10, shuffle::Bool = false) =
-  StratifiedKFold(Int(k), Int(bins), shuffle)
+    StratifiedKFold(Int(k), Int(bins), shuffle)
 
 consumes(::StratifiedKFold) = (:target,)
 fallback_from_data(::StratifiedKFold) = (:target,)
 
 function _partition(
-  data,
-  alg::StratifiedKFold;
-  target,
-  rng = Random.default_rng(),
-  kwargs...,
-)
-  alg.k >= 2 ||
-    throw(SplitParameterError("StratifiedKFold requires k ≥ 2, got k=$(alg.k)."))
-  alg.bins >= 2 ||
-    throw(SplitParameterError("StratifiedKFold requires bins ≥ 2, got bins=$(alg.bins)."))
-
-  N = numobs(data)
-  classes = _stratification_classes(target, alg.bins)
-
-  sorted_classes, class_perm = groupsortperm(classes)
-  class_off = group_offsets(sorted_classes, class_perm, classes)
-
-  for b in eachindex(sorted_classes)
-    (class_off[b+1] - class_off[b]) >= alg.k || throw(
-      SplitParameterError(
-        "StratifiedKFold(k=$(alg.k)): class/bin $(repr(sorted_classes[b])) has only $(class_off[b+1] - class_off[b]) members; reduce k or bins.",
-      ),
+        data,
+        alg::StratifiedKFold;
+        target,
+        rng = Random.default_rng(),
+        kwargs...,
     )
-  end
+    alg.k >= 2 ||
+        throw(SplitParameterError("StratifiedKFold requires k ≥ 2, got k=$(alg.k)."))
+    alg.bins >= 2 ||
+        throw(SplitParameterError("StratifiedKFold requires bins ≥ 2, got bins=$(alg.bins)."))
 
-  fold_test = [Int[] for _ = 1:alg.k]
-  for b in eachindex(sorted_classes)
-    members = class_perm[(class_off[b]+1):class_off[b+1]]
-    alg.shuffle && shuffle!(rng, members)
-    for (j, idx) in enumerate(members)
-      f = mod1(j, alg.k)
-      push!(fold_test[f], idx)
+    N = numobs(data)
+    classes = _stratification_classes(target, alg.bins)
+
+    sorted_classes, class_perm = groupsortperm(classes)
+    class_off = group_offsets(sorted_classes, class_perm, classes)
+
+    for b in eachindex(sorted_classes)
+        (class_off[b + 1] - class_off[b]) >= alg.k || throw(
+            SplitParameterError(
+                "StratifiedKFold(k=$(alg.k)): class/bin $(repr(sorted_classes[b])) has only $(class_off[b + 1] - class_off[b]) members; reduce k or bins.",
+            ),
+        )
     end
-  end
 
-  result = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.k)
-  for f = 1:alg.k
-    result[f] = TrainTestSplit(complement(N, fold_test[f]), fold_test[f])
-  end
-  return CrossValidationSplit(result)
+    fold_test = [Int[] for _ in 1:alg.k]
+    for b in eachindex(sorted_classes)
+        members = class_perm[(class_off[b] + 1):class_off[b + 1]]
+        alg.shuffle && shuffle!(rng, members)
+        for (j, idx) in enumerate(members)
+            f = mod1(j, alg.k)
+            push!(fold_test[f], idx)
+        end
+    end
+
+    result = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.k)
+    for f in 1:alg.k
+        result[f] = TrainTestSplit(complement(N, fold_test[f]), fold_test[f])
+    end
+    return CrossValidationSplit(result)
 end
 
 # Float targets get binned by quantile; everything else is treated as a class.
 _stratification_classes(target::AbstractVector{<:AbstractFloat}, bins::Integer) =
-  _quantile_bin(target, bins)
+    _quantile_bin(target, bins)
 _stratification_classes(target::AbstractVector, _bins::Integer) = target
 
 function _quantile_bin(target::AbstractVector{<:AbstractFloat}, bins::Integer)
-  edges = quantile(target, range(0, 1; length = bins + 1))
-  inner = edges[2:(end-1)]
-  [searchsortedfirst(inner, t) for t in target]
+    edges = quantile(target, range(0, 1; length = bins + 1))
+    inner = edges[2:(end - 1)]
+    return [searchsortedfirst(inner, t) for t in target]
 end

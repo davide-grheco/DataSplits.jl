@@ -26,8 +26,8 @@ X_train, X_test = splitdata(res, X)
 [`KennardStoneSplit`](@ref) — the classical variant that uses only `X`.
 """
 struct SPXYSplit <: AbstractSplitStrategy
-  metric_X::Distances.SemiMetric
-  metric_y::Distances.SemiMetric
+    metric_X::Distances.SemiMetric
+    metric_y::Distances.SemiMetric
 end
 
 SPXYSplit(; metric_X = Euclidean(), metric_y = Euclidean()) = SPXYSplit(metric_X, metric_y)
@@ -58,7 +58,7 @@ X_train, X_test = splitdata(res, X)
 [`SPXYSplit`](@ref)
 """
 struct MDKSSplit <: AbstractSplitStrategy
-  metric::Union{Nothing,PreMetric}
+    metric::Union{Nothing, PreMetric}
 end
 
 MDKSSplit(; metric = nothing) = MDKSSplit(metric)
@@ -67,44 +67,44 @@ consumes(::MDKSSplit) = (:data, :target)
 fallback_from_data(::MDKSSplit) = ()
 
 @inline function _norm_pairwise(X, metric)
-  D = _to_float(distance_matrix(X, metric))
-  return D ./= maximum(D)
+    D = _to_float(distance_matrix(X, metric))
+    return D ./= maximum(D)
 end
 
 function _partition(
-  X,
-  s::SPXYSplit;
-  target,
-  n_train,
-  n_test,
-  rng = Random.default_rng(),
-  kwargs...,
-)
-  DX = _norm_pairwise(X, s.metric_X)
-  DY = _norm_pairwise(target, s.metric_y)
-  DX .+= DY
-  train_idx, test_idx = kennard_stone_from_distance_matrix(DX, n_train)
-  return TrainTestSplit(train_idx, test_idx)
+        X,
+        s::SPXYSplit;
+        target,
+        n_train,
+        n_test,
+        rng = Random.default_rng(),
+        kwargs...,
+    )
+    DX = _norm_pairwise(X, s.metric_X)
+    DY = _norm_pairwise(target, s.metric_y)
+    DX .+= DY
+    train_idx, test_idx = kennard_stone_from_distance_matrix(DX, n_train)
+    return TrainTestSplit(train_idx, test_idx)
 end
 
 function _partition(
-  X,
-  s::MDKSSplit;
-  target,
-  n_train,
-  n_test,
-  rng = Random.default_rng(),
-  kwargs...,
-)
-  data, metric_X =
-    s.metric === nothing ? (mahalanobis_transform(X), Euclidean()) : (X, s.metric)
+        X,
+        s::MDKSSplit;
+        target,
+        n_train,
+        n_test,
+        rng = Random.default_rng(),
+        kwargs...,
+    )
+    data, metric_X =
+        s.metric === nothing ? (mahalanobis_transform(X), Euclidean()) : (X, s.metric)
 
-  _partition(
-    data,
-    SPXYSplit(metric_X, Euclidean());
-    target = target,
-    n_train = n_train,
-    n_test = n_test,
-    rng = rng,
-  )
+    return _partition(
+        data,
+        SPXYSplit(metric_X, Euclidean());
+        target = target,
+        n_train = n_train,
+        n_test = n_test,
+        rng = rng,
+    )
 end

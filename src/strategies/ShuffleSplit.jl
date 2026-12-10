@@ -34,7 +34,7 @@ cvs = partition(X, ShuffleSplit(10); train = 0.8, test = 0.2,
 ```
 """
 struct ShuffleSplit <: AbstractResamplingCVStrategy
-  n_splits::Int
+    n_splits::Int
 end
 
 ShuffleSplit(n_splits::Integer) = ShuffleSplit(Int(n_splits))
@@ -43,25 +43,25 @@ consumes(::ShuffleSplit) = ()
 fallback_from_data(::ShuffleSplit) = ()
 
 function _partition(
-  data,
-  alg::ShuffleSplit;
-  n_train,
-  n_test,
-  rng = Random.default_rng(),
-  kwargs...,
-)
-  alg.n_splits >= 1 || throw(
-    SplitParameterError(
-      "ShuffleSplit requires n_splits ≥ 1, got n_splits=$(alg.n_splits).",
-    ),
-  )
+        data,
+        alg::ShuffleSplit;
+        n_train,
+        n_test,
+        rng = Random.default_rng(),
+        kwargs...,
+    )
+    alg.n_splits >= 1 || throw(
+        SplitParameterError(
+            "ShuffleSplit requires n_splits ≥ 1, got n_splits=$(alg.n_splits).",
+        ),
+    )
 
-  N = numobs(data)
+    N = numobs(data)
 
-  result = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.n_splits)
-  for i = 1:alg.n_splits
-    perm = randperm(rng, N)
-    result[i] = TrainTestSplit(perm[1:n_train], perm[(n_train+1):(n_train+n_test)])
-  end
-  return CrossValidationSplit(result)
+    result = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.n_splits)
+    for i in 1:alg.n_splits
+        perm = randperm(rng, N)
+        result[i] = TrainTestSplit(perm[1:n_train], perm[(n_train + 1):(n_train + n_test)])
+    end
+    return CrossValidationSplit(result)
 end

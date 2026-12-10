@@ -14,14 +14,14 @@ Result of sphere exclusion clustering.
 - `metric::Distances.SemiMetric`: Distance metric used.
 """
 struct SphereExclusionResult <: ClusteringResult
-  assignments::Vector{Int}
-  radius::Float64
-  metric::Distances.SemiMetric
+    assignments::Vector{Int}
+    radius::Float64
+    metric::Distances.SemiMetric
 end
 
 assignments(R::SphereExclusionResult) = R.assignments
 nclusters(R::SphereExclusionResult) = isempty(R.assignments) ? 0 : maximum(R.assignments)
-counts(R::SphereExclusionResult) = [count(==(k), R.assignments) for k = 1:nclusters(R)]
+counts(R::SphereExclusionResult) = [count(==(k), R.assignments) for k in 1:nclusters(R)]
 wcounts(R::SphereExclusionResult) = Float64.(counts(R))
 
 """
@@ -48,35 +48,35 @@ assignments = result.assignments
 ```
 """
 function sphere_exclusion(data; radius::Real, metric::Distances.SemiMetric = Euclidean())
-  N = numobs(data)
-  if N == 0
-    return SphereExclusionResult(Int[], float(radius), metric)
-  end
-  D = distance_matrix(data, metric)
-  mn = minimum(D)
-  mx = maximum(D)
-  if mx > mn
-    D .= (D .- mn) ./ (mx - mn)
-  else
-    fill!(D, zero(eltype(D)))
-  end
-
-  unassigned = trues(N)
-  assign = zeros(Int, N)
-  cid = 1
-  rad = float(radius)
-
-  @inbounds for i = 1:N
-    unassigned[i] || continue
-
-    col = @view D[:, i]
-    for j = 1:N
-      if unassigned[j] && col[j] <= rad
-        assign[j] = cid
-        unassigned[j] = false
-      end
+    N = numobs(data)
+    if N == 0
+        return SphereExclusionResult(Int[], float(radius), metric)
     end
-    cid += 1
-  end
-  SphereExclusionResult(assign, rad, metric)
+    D = distance_matrix(data, metric)
+    mn = minimum(D)
+    mx = maximum(D)
+    if mx > mn
+        D .= (D .- mn) ./ (mx - mn)
+    else
+        fill!(D, zero(eltype(D)))
+    end
+
+    unassigned = trues(N)
+    assign = zeros(Int, N)
+    cid = 1
+    rad = float(radius)
+
+    @inbounds for i in 1:N
+        unassigned[i] || continue
+
+        col = @view D[:, i]
+        for j in 1:N
+            if unassigned[j] && col[j] <= rad
+                assign[j] = cid
+                unassigned[j] = false
+            end
+        end
+        cid += 1
+    end
+    return SphereExclusionResult(assign, rad, metric)
 end

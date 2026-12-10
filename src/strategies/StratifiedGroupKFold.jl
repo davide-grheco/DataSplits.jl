@@ -56,113 +56,113 @@ cvs = partition(X, StratifiedGroupKFold(5; shuffle = true);
 ```
 """
 struct StratifiedGroupKFold <: AbstractCVStrategy
-  k::Int
-  bins::Int
-  shuffle::Bool
+    k::Int
+    bins::Int
+    shuffle::Bool
 end
 
 StratifiedGroupKFold(k::Integer; bins::Integer = 10, shuffle::Bool = false) =
-  StratifiedGroupKFold(Int(k), Int(bins), shuffle)
+    StratifiedGroupKFold(Int(k), Int(bins), shuffle)
 
 consumes(::StratifiedGroupKFold) = (:target, :groups)
 fallback_from_data(::StratifiedGroupKFold) = ()
 
 function _partition(
-  data,
-  alg::StratifiedGroupKFold;
-  target,
-  groups,
-  rng = Random.default_rng(),
-  kwargs...,
-)
-  alg.k >= 2 ||
-    throw(SplitParameterError("StratifiedGroupKFold requires k ≥ 2, got k=$(alg.k)."))
-  alg.bins >= 2 || throw(
-    SplitParameterError("StratifiedGroupKFold requires bins ≥ 2, got bins=$(alg.bins)."),
-  )
+        data,
+        alg::StratifiedGroupKFold;
+        target,
+        groups,
+        rng = Random.default_rng(),
+        kwargs...,
+    )
+    alg.k >= 2 ||
+        throw(SplitParameterError("StratifiedGroupKFold requires k ≥ 2, got k=$(alg.k)."))
+    alg.bins >= 2 || throw(
+        SplitParameterError("StratifiedGroupKFold requires bins ≥ 2, got bins=$(alg.bins)."),
+    )
 
-  N = numobs(data)
-  classes = _stratification_classes(target, alg.bins)
+    N = numobs(data)
+    classes = _stratification_classes(target, alg.bins)
 
-  # Distinct classes (column index of the per-fold count matrix).
-  unique_classes = unique(classes)
-  C = length(unique_classes)
-  class_index = Dict(c => i for (i, c) in enumerate(unique_classes))
+    # Distinct classes (column index of the per-fold count matrix).
+    unique_classes = unique(classes)
+    C = length(unique_classes)
+    class_index = Dict(c => i for (i, c) in enumerate(unique_classes))
 
-  sorted_keys, perm = groupsortperm(groups)
-  off = group_offsets(sorted_keys, perm, groups)
-  n_groups = length(sorted_keys)
-  alg.k <= n_groups || throw(
-    SplitParameterError(
-      "StratifiedGroupKFold(k=$(alg.k)) requires at least k unique groups; got $n_groups.",
-    ),
-  )
+    sorted_keys, perm = groupsortperm(groups)
+    off = group_offsets(sorted_keys, perm, groups)
+    n_groups = length(sorted_keys)
+    alg.k <= n_groups || throw(
+        SplitParameterError(
+            "StratifiedGroupKFold(k=$(alg.k)) requires at least k unique groups; got $n_groups.",
+        ),
+    )
 
-  # Per-group class counts, indexed by block position b.
-  group_class_counts = [zeros(Int, C) for _ = 1:n_groups]
-  for b = 1:n_groups
-    cnt = group_class_counts[b]
-    for pos = (off[b]+1):off[b+1]
-      cnt[class_index[classes[perm[pos]]]] += 1
-    end
-  end
-
-  # Global total per class — used to normalise the scoring so rare and
-  # abundant classes contribute on the same scale (sklearn's y_distr).
-  class_total = zeros(Int, C)
-  for b = 1:n_groups
-    class_total .+= group_class_counts[b]
-  end
-
-  # Process order: shuffle, or descending by ‖class_counts‖ for deterministic balancing.
-  block_order = collect(1:n_groups)
-  if alg.shuffle
-    Random.shuffle!(rng, block_order)
-  else
-    sort!(block_order; by = b -> -sum(abs2, group_class_counts[b]))
-  end
-
-  # fold_class_counts[f, c] tracks running totals; pick the fold minimising
-  # the variance across folds of class *proportions* (counts / class_total),
-  # matching sklearn's `std(y_counts_per_fold / y_distr)` heuristic.
-  fold_class_counts = zeros(Int, alg.k, C)
-  fold_of_block = Vector{Int}(undef, n_groups)
-  for b in block_order
-    counts = group_class_counts[b]
-    best_f = 1
-    best_score = Inf
-    for f = 1:alg.k
-      score = 0.0
-      for c = 1:C
-        class_total[c] == 0 && continue
-        inv_total = 1.0 / class_total[c]
-        col_sum = 0.0
-        col_sumsq = 0.0
-        for ff = 1:alg.k
-          v = (fold_class_counts[ff, c] + (ff == f ? counts[c] : 0)) * inv_total
-          col_sum += v
-          col_sumsq += v * v
+    # Per-group class counts, indexed by block position b.
+    group_class_counts = [zeros(Int, C) for _ in 1:n_groups]
+    for b in 1:n_groups
+        cnt = group_class_counts[b]
+        for pos in (off[b] + 1):off[b + 1]
+            cnt[class_index[classes[perm[pos]]]] += 1
         end
-        mean_c = col_sum / alg.k
-        score += col_sumsq / alg.k - mean_c * mean_c
-      end
-      if score < best_score
-        best_score = score
-        best_f = f
-      end
     end
-    fold_of_block[b] = best_f
-    @views fold_class_counts[best_f, :] .+= counts
-  end
 
-  fold_test = [Int[] for _ = 1:alg.k]
-  for b = 1:n_groups
-    append!(fold_test[fold_of_block[b]], perm[(off[b]+1):off[b+1]])
-  end
+    # Global total per class — used to normalise the scoring so rare and
+    # abundant classes contribute on the same scale (sklearn's y_distr).
+    class_total = zeros(Int, C)
+    for b in 1:n_groups
+        class_total .+= group_class_counts[b]
+    end
 
-  folds_out = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.k)
-  for f = 1:alg.k
-    folds_out[f] = TrainTestSplit(complement(N, fold_test[f]), fold_test[f])
-  end
-  return CrossValidationSplit(folds_out)
+    # Process order: shuffle, or descending by ‖class_counts‖ for deterministic balancing.
+    block_order = collect(1:n_groups)
+    if alg.shuffle
+        Random.shuffle!(rng, block_order)
+    else
+        sort!(block_order; by = b -> -sum(abs2, group_class_counts[b]))
+    end
+
+    # fold_class_counts[f, c] tracks running totals; pick the fold minimising
+    # the variance across folds of class *proportions* (counts / class_total),
+    # matching sklearn's `std(y_counts_per_fold / y_distr)` heuristic.
+    fold_class_counts = zeros(Int, alg.k, C)
+    fold_of_block = Vector{Int}(undef, n_groups)
+    for b in block_order
+        counts = group_class_counts[b]
+        best_f = 1
+        best_score = Inf
+        for f in 1:alg.k
+            score = 0.0
+            for c in 1:C
+                class_total[c] == 0 && continue
+                inv_total = 1.0 / class_total[c]
+                col_sum = 0.0
+                col_sumsq = 0.0
+                for ff in 1:alg.k
+                    v = (fold_class_counts[ff, c] + (ff == f ? counts[c] : 0)) * inv_total
+                    col_sum += v
+                    col_sumsq += v * v
+                end
+                mean_c = col_sum / alg.k
+                score += col_sumsq / alg.k - mean_c * mean_c
+            end
+            if score < best_score
+                best_score = score
+                best_f = f
+            end
+        end
+        fold_of_block[b] = best_f
+        @views fold_class_counts[best_f, :] .+= counts
+    end
+
+    fold_test = [Int[] for _ in 1:alg.k]
+    for b in 1:n_groups
+        append!(fold_test[fold_of_block[b]], perm[(off[b] + 1):off[b + 1]])
+    end
+
+    folds_out = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.k)
+    for f in 1:alg.k
+        folds_out[f] = TrainTestSplit(complement(N, fold_test[f]), fold_test[f])
+    end
+    return CrossValidationSplit(folds_out)
 end

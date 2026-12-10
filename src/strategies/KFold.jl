@@ -31,8 +31,8 @@ end
 ```
 """
 struct KFold <: AbstractCVStrategy
-  k::Int
-  shuffle::Bool
+    k::Int
+    shuffle::Bool
 end
 
 KFold(k::Integer; shuffle::Bool = false) = KFold(Int(k), shuffle)
@@ -41,24 +41,24 @@ consumes(::KFold) = ()
 fallback_from_data(::KFold) = ()
 
 function _partition(data, alg::KFold; rng = Random.default_rng(), kwargs...)
-  alg.k >= 2 || throw(SplitParameterError("KFold requires k ≥ 2, got k=$(alg.k)."))
+    alg.k >= 2 || throw(SplitParameterError("KFold requires k ≥ 2, got k=$(alg.k)."))
 
-  N = numobs(data)
-  alg.k <= N || throw(
-    SplitParameterError("KFold(k=$(alg.k)) requires at least k observations; got $N."),
-  )
+    N = numobs(data)
+    alg.k <= N || throw(
+        SplitParameterError("KFold(k=$(alg.k)) requires at least k observations; got $N."),
+    )
 
-  indices = alg.shuffle ? randperm(rng, N) : collect(1:N)
+    indices = alg.shuffle ? randperm(rng, N) : collect(1:N)
 
-  fold_size, remainder = divrem(N, alg.k)
+    fold_size, remainder = divrem(N, alg.k)
 
-  result = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.k)
-  offset = 0
-  for f = 1:alg.k
-    len = fold_size + (f <= remainder ? 1 : 0)
-    lo, hi = offset + 1, offset + len
-    result[f] = TrainTestSplit(complement(indices, lo:hi), indices[lo:hi])
-    offset += len
-  end
-  return CrossValidationSplit(result)
+    result = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.k)
+    offset = 0
+    for f in 1:alg.k
+        len = fold_size + (f <= remainder ? 1 : 0)
+        lo, hi = offset + 1, offset + len
+        result[f] = TrainTestSplit(complement(indices, lo:hi), indices[lo:hi])
+        offset += len
+    end
+    return CrossValidationSplit(result)
 end

@@ -17,7 +17,7 @@ consumes(::RandomSplit) = ()
 fallback_from_data(::RandomSplit) = ()
 
 function _partition(data, ::RandomSplit; n_train, n_test, rng, kwargs...)
-  N = numobs(data)
-  perm = randperm(rng, N)
-  return TrainTestSplit(perm[1:n_train], perm[(n_train+1):end])
+    N = numobs(data)
+    perm = randperm(rng, N)
+    return TrainTestSplit(perm[1:n_train], perm[(n_train + 1):end])
 end

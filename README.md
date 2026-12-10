@@ -89,3 +89,9 @@ end
 - Cohort sizes (`train`, `validation`, `test`) are set on `partition`, not on the strategy. They accept integer counts,
   integer percentages (summing to 100), or `(0, 1)` fractions (summing to 1.0).
 - All strategies accept an `rng` keyword for reproducibility.
+
+## Contributing
+
+Formatting ([Runic](https://github.com/fredrikekre/Runic.jl)) and file checks run through [pre-commit](https://pre-commit.com/).
+Run `pre-commit install` once after cloning, so the hooks run on every commit, or `pre-commit run --all-files` to check
+the whole tree.

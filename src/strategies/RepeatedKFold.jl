@@ -21,8 +21,8 @@ cvs = partition(X, RepeatedKFold(5; n_repeats = 10);
 ```
 """
 struct RepeatedKFold <: AbstractCVStrategy
-  k::Int
-  n_repeats::Int
+    k::Int
+    n_repeats::Int
 end
 
 RepeatedKFold(k::Integer; n_repeats::Integer = 10) = RepeatedKFold(Int(k), Int(n_repeats))
@@ -31,17 +31,17 @@ consumes(::RepeatedKFold) = ()
 fallback_from_data(::RepeatedKFold) = ()
 
 function _partition(data, alg::RepeatedKFold; rng = Random.default_rng(), kwargs...)
-  alg.n_repeats >= 1 || throw(
-    SplitParameterError(
-      "RepeatedKFold requires n_repeats ≥ 1, got n_repeats=$(alg.n_repeats).",
-    ),
-  )
+    alg.n_repeats >= 1 || throw(
+        SplitParameterError(
+            "RepeatedKFold requires n_repeats ≥ 1, got n_repeats=$(alg.n_repeats).",
+        ),
+    )
 
-  inner = KFold(alg.k, true)
-  all_folds = TrainTestSplit{Vector{Int}}[]
-  for _ = 1:alg.n_repeats
-    sub = _partition(data, inner; rng = rng)
-    append!(all_folds, folds(sub))
-  end
-  return CrossValidationSplit(all_folds)
+    inner = KFold(alg.k, true)
+    all_folds = TrainTestSplit{Vector{Int}}[]
+    for _ in 1:alg.n_repeats
+        sub = _partition(data, inner; rng = rng)
+        append!(all_folds, folds(sub))
+    end
+    return CrossValidationSplit(all_folds)
 end
