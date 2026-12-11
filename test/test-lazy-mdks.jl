@@ -1,6 +1,4 @@
 using Test
-using Distances
-using Statistics
 using DataSplits
 import DataSplits: SplitInputError
 
@@ -20,26 +18,4 @@ import DataSplits: SplitInputError
     result = partition(X, MDKSSplit(; lazy = true); target = y, train = 70, test = 30)
     @test total_size(result) == length(y)
     @test is_disjoint(result)
-
-    result2 = partition(
-        X,
-        MDKSSplit(; lazy = true, metric = Mahalanobis(cov(X; dims = 2)));
-        target = y,
-        train = 70,
-        test = 30,
-    )
-    @test total_size(result2) == length(y)
-    @test is_disjoint(result2)
-
-    result_mdks = partition(
-        X,
-        MDKSSplit(; metric = Mahalanobis(cov(X; dims = 2)));
-        target = y,
-        train = 70,
-        test = 30,
-    )
-    @test Set(result2.train) == Set(result_mdks.train)
-    @test Set(result2.test) == Set(result_mdks.test)
-    @test is_disjoint(result_mdks)
-    @test total_size(result_mdks) == length(y)
 end

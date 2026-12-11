@@ -52,35 +52,28 @@ consumes(::SPXYSplit) = (:data, :target)
 fallback_from_data(::SPXYSplit) = ()
 
 """
-    MDKSSplit(; metric=nothing, lazy=false)
+    MDKSSplit(; lazy=false)
 
-Minimum Dissimilarity Kennard–Stone (MDKS) split using Mahalanobis distance for `X`
-and Euclidean distance for `y`: [`SPXYSplit`](@ref) with a Mahalanobis `X` metric.
+Minimum Dissimilarity Kennard–Stone (MDKS) split: [`SPXYSplit`](@ref) with the
+Mahalanobis distance for `X`, from the covariance of `X`, and Euclidean distance for `y`.
 
 # Fields
-- `metric::Union{Nothing,Distances.PreMetric}`: Distance metric for `X`. When `nothing`
-  (default), Mahalanobis distance is computed from the covariance of `X` at split time.
 - `lazy::Bool`: Compute distances when needed, as for `SPXYSplit` (default: `false`)
 
 # Examples
 ```julia
 res = partition(X, MDKSSplit(); target=y, train=70, test=30)
-
-res = partition(X, MDKSSplit(; metric=Mahalanobis(inv(cov(X; dims=2))));
-                target=y, train=70, test=30)
 X_train, X_test = splitdata(res, X)
 ```
 
 # See also
-[`SPXYSplit`](@ref)
+[`SPXYSplit`](@ref), which takes any metric
 """
-struct MDKSSplit{M <: Union{Nothing, PreMetric}} <: AbstractSplitStrategy
-    metric::M
+struct MDKSSplit <: AbstractSplitStrategy
     lazy::Bool
 end
 
-MDKSSplit(; metric::Union{Nothing, PreMetric} = nothing, lazy::Bool = false) =
-    MDKSSplit(metric, lazy)
+MDKSSplit(; lazy::Bool = false) = MDKSSplit(lazy)
 
 consumes(::MDKSSplit) = (:data, :target)
 fallback_from_data(::MDKSSplit) = ()
@@ -133,16 +126,8 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    data, metric_X =
-        s.metric === nothing ? (mahalanobis_transform(X), Euclidean()) : (X, s.metric)
-
     return _partition(
-        data,
-        SPXYSplit(metric_X, Euclidean(); s.lazy);
-        target = target,
-        n_train = n_train,
-        n_test = n_test,
-        rng = rng,
+        mahalanobis_transform(X), SPXYSplit(; s.lazy); target, n_train, n_test, rng,
     )
 end
 
