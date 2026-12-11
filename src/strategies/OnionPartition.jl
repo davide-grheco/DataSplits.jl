@@ -153,7 +153,6 @@ function _onion_select_outer(
 
     isel = Vector{Int}(undef, n_select)
     isel[1:F] = _onion_select_orthogonal(Xc, yc, F)
-    selected = falses(M)
 
     col_norms_sq = vec(sum(abs2, Xc; dims = 1))
     dX = zeros(M)
@@ -162,12 +161,11 @@ function _onion_select_outer(
 
     for n in 1:n_select
         if n > F
-            dX[selected] .= 0.0
-            isnothing(dY) || (dY[selected] .= 0.0)
             isel[n] = _onion_argmax_distance(dX, dY)
         end
         k = isel[n]
-        selected[k] = true
+        dX[k] = -Inf
+        isnothing(dY) || (dY[k] = -Inf)
         if n < n_select
             _onion_add_distances!(dX, Xc, col_norms_sq, dots, k)
             isnothing(dY) || (dY .+= abs.(yc .- yc[k]))
