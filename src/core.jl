@@ -515,14 +515,14 @@ end
 
 function _resolve_sizes(
         N::Integer,
-        train::Union{Real, ValidFraction},
-        validation::Union{Real, ValidFraction, Nothing},
-        test::Union{Real, ValidFraction, Nothing},
+        train::Real,
+        validation::Union{Real, Nothing},
+        test::Union{Real, Nothing},
     )
     _assert_positive_integer(:N, N)
-    train = _as_valid_fraction(train)
-    validation = _as_valid_fraction(validation)
-    test = _as_valid_fraction(test)
+    train = _check_fraction(:train, train)
+    validation = _check_fraction(:validation, validation)
+    test = _check_fraction(:test, test)
 
     if validation === nothing
         _assert_unit_fraction_sum(train, test)
@@ -530,15 +530,15 @@ function _resolve_sizes(
         _assert_unit_fraction_sum(train, validation, test)
     end
 
-    return _resolve_sizes(N, train, validation, test)
+    return _resolve_fraction_sizes(N, train, validation, test)
 end
 
 
-function _resolve_sizes(
+function _resolve_fraction_sizes(
         N::Integer,
-        train::ValidFraction,
+        train::Real,
         validation::Nothing,
-        test::Union{ValidFraction, Nothing},
+        test::Union{Real, Nothing},
     )
     n_train = round(Int, train * N)
     n_val = 0
@@ -549,12 +549,7 @@ function _resolve_sizes(
     return n_train, n_val, n_test
 end
 
-function _resolve_sizes(
-        N::Integer,
-        train::ValidFraction,
-        validation::ValidFraction,
-        test::ValidFraction,
-    )
+function _resolve_fraction_sizes(N::Integer, train::Real, validation::Real, test::Real)
     n_train = round(Int, train * N)
     n_val = round(Int, validation * N)
     n_test = N - n_train - n_val

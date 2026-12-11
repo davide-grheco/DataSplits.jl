@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `KennardStoneSplit`, `DuplexSplit`, `OptiSimSplit`, `SPXYSplit` and `MDKSSplit` have a new `lazy::Bool` field, and all but `MDKSSplit` have their metric types as type parameters (e.g. `KennardStoneSplit{Euclidean}`). Code that dispatched on the `Lazy*` types must check the `lazy` field instead.
 - `MinimumDissimilaritySplit` and `MaximumDissimilaritySplit` are no longer types: they are constructors that return an `OptiSimSplit` with `max_subsample_size = 1` and `0` (all candidates) respectively. Selected samples are unchanged for a given `rng`.
+- `MoraisLimaMartinSplit.swap_frac` is now a plain number instead of a `ValidFraction`; the unexported `ValidFraction` wrapper is removed.
 
 ### Fixed
 
