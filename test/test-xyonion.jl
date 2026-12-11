@@ -102,6 +102,16 @@ end
     @test Set(vcat(res.train, res.test)) == Set(1:50)
 end
 
+@testset "XYOnion with identical samples" begin
+    X_same = ones(2, 100)
+    X_mixed = hcat(randn(MersenneTwister(5), 2, 10), ones(2, 90))
+    y_varied = randn(MersenneTwister(6), 100)
+    for X in (X_same, X_mixed), y in (ones(100), y_varied)
+        res = partition(X, XYOnionSplit(); target = y, train = 70, test = 30)
+        @test sort(vcat(res.train, res.test)) == 1:100
+    end
+end
+
 @testset "XYOnion Float32 input" begin
     X32 = randn(MersenneTwister(3), Float32, 2, 300)
     y32 = randn(MersenneTwister(4), Float32, 300)

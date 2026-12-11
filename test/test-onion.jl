@@ -81,6 +81,15 @@ end
     @test Set(vcat(res.train, res.test)) == Set(1:50)
 end
 
+@testset "OnionSplit with identical samples" begin
+    X_same = ones(2, 100)
+    X_mixed = hcat(randn(MersenneTwister(5), 2, 10), ones(2, 90))
+    for X in (X_same, X_mixed), metric_X in (Euclidean(), nothing)
+        res = partition(X, OnionSplit(; metric_X); train = 70, test = 30)
+        @test sort(vcat(res.train, res.test)) == 1:100
+    end
+end
+
 @testset "OnionSplit Float32 input" begin
     X32 = randn(MersenneTwister(3), Float32, 2, 300)
     for s in (OnionSplit(), OnionSplit(; metric_X = nothing))
