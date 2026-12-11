@@ -130,7 +130,8 @@ dimensionality reduction, regularisation, or an explicitly chosen distance metri
 empirical Mahalanobis distance directly.
 
 Like SPXY, MDKS uses the response during selection and therefore requires `y` to be available for the candidate pool.
-The MDKS algorithm is equivalent to the SPXY algorithm, but uses the Mahalanobis distance.
+The MDKS algorithm is equivalent to the SPXY algorithm, but uses the Mahalanobis distance. To choose a different metric,
+use [`SPXYSplit`](@ref).
 
 ## Morais–Lima–Martin — stochastic perturbation
 

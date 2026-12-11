@@ -20,11 +20,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   | `LazyMinimumDissimilaritySplit(; kwargs...)`  | `MinimumDissimilaritySplit(; kwargs..., lazy = true)`   |
   | `LazyMaximumDissimilaritySplit(; kwargs...)`  | `MaximumDissimilaritySplit(; kwargs..., lazy = true)`   |
   | `LazySPXYSplit(; kwargs...)`                  | `SPXYSplit(; kwargs..., lazy = true)`                   |
-  | `LazyMDKSSplit(; metric)`                     | `MDKSSplit(; metric, lazy = true)`                      |
+  | `LazyMDKSSplit()`                             | `MDKSSplit(; lazy = true)`                              |
+
+- `MDKSSplit` no longer takes a `metric`: it always uses the Mahalanobis distance from the covariance of `X`. Replace `MDKSSplit(; metric)` with `SPXYSplit(; metric_X = metric)`, which selects the same samples.
 
 ### Changed (breaking)
 
-- `KennardStoneSplit`, `DuplexSplit`, `OptiSimSplit`, `SPXYSplit` and `MDKSSplit` have a new `lazy::Bool` field, and their metric types are now type parameters (e.g. `KennardStoneSplit{Euclidean}`). Code that dispatched on the `Lazy*` types must check the `lazy` field instead.
+- `KennardStoneSplit`, `DuplexSplit`, `OptiSimSplit`, `SPXYSplit` and `MDKSSplit` have a new `lazy::Bool` field, and all but `MDKSSplit` have their metric types as type parameters (e.g. `KennardStoneSplit{Euclidean}`). Code that dispatched on the `Lazy*` types must check the `lazy` field instead.
 - `MinimumDissimilaritySplit` and `MaximumDissimilaritySplit` are no longer types: they are constructors that return an `OptiSimSplit` with `max_subsample_size = 1` and `0` (all candidates) respectively. Selected samples are unchanged for a given `rng`.
 
 ### Fixed
