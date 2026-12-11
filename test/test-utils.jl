@@ -1,7 +1,6 @@
 using Test
 using Random
 using DataSplits: SplitParameterError
-import DataSplits: ValidFraction
 
 @testset "_resolve_sizes" begin
     # Percentages (sum to 100)
@@ -50,17 +49,18 @@ end
     @test_throws SplitParameterError DataSplits._resolve_sizes(10, 0.01, nothing, 0.99)
 end
 
-@testset "ValidFraction" begin
-    vf = ValidFraction(0.8)
-    @test vf.frac == 0.8
-    @test vf * 10 ≈ 8.0
-    @test 10 * vf ≈ 8.0
-    @test float(vf) == 0.8
-    @test convert(Float64, vf) == 0.8
-    @test_throws SplitParameterError ValidFraction(0.0)
-    @test_throws SplitParameterError ValidFraction(1.0)
-    @test_throws SplitParameterError ValidFraction(-0.1)
-    @test_throws SplitParameterError ValidFraction(1.5)
+@testset "_check_fraction" begin
+    check(x) = DataSplits._check_fraction(:train, x)
+    @test check(0.8) === 0.8
+    @test check(0.5f0) === 0.5f0
+    @test check(1 // 2) === 1 // 2
+    @test check(nextfloat(0.0)) === nextfloat(0.0)
+    @test check(prevfloat(1.0)) === prevfloat(1.0)
+    @test check(nothing) === nothing
+    for bad in (0.0, 1.0, -0.1, 1.5, 0, 1, NaN, Inf, -Inf)
+        @test_throws SplitParameterError check(bad)
+    end
+    @test_throws "`train` must be strictly between 0 and 1" check(1.5)
 end
 
 # N > 100 guarantees sum = N ≠ 100, so the absolute-count branch always fires.

@@ -7,7 +7,7 @@ Kennard–Stone initialisation followed by random swapping of a fraction of
 samples between train and test sets.
 
 # Fields
-- `swap_frac::ValidFraction`: Fraction of samples to swap (0 < swap_frac < 1)
+- `swap_frac::Real`: Fraction of samples to swap (0 < swap_frac < 1)
 - `metric::Distances.SemiMetric`: Distance metric for Kennard–Stone (default: `Euclidean()`)
 
 # Examples
@@ -17,13 +17,15 @@ res = partition(X, MoraisLimaMartinSplit(; swap_frac=0.05); train=80, test=20)
 ```
 """
 struct MoraisLimaMartinSplit{T <: Real, M <: Distances.SemiMetric} <: AbstractSplitStrategy
-    swap_frac::ValidFraction{T}
+    swap_frac::T
     metric::M
+    function MoraisLimaMartinSplit(swap_frac::T, metric::M) where {T <: Real, M <: Distances.SemiMetric}
+        return new{T, M}(_check_fraction(:swap_frac, swap_frac), metric)
+    end
 end
 
-function MoraisLimaMartinSplit(; swap_frac::Real = 0.1, metric = Euclidean())
-    return MoraisLimaMartinSplit(ValidFraction(swap_frac), metric)
-end
+MoraisLimaMartinSplit(; swap_frac::Real = 0.1, metric = Euclidean()) =
+    MoraisLimaMartinSplit(swap_frac, metric)
 
 consumes(::MoraisLimaMartinSplit) = (:data,)
 fallback_from_data(::MoraisLimaMartinSplit) = ()

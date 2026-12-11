@@ -134,7 +134,7 @@ See `NestedFold` in `src/strategies/NestedCV.jl` for a worked example of a custo
 
 ## Validation
 
-Use `ValidFraction` only if your _strategy struct_ takes a fraction as a constructor argument (e.g. an internal swap
-rate); cohort-size validation is handled by `partition` and does not need to be repeated. Throw `SplitParameterError`
+Cohort-size validation is handled by `partition` and does not need to be repeated; validate only the parameters of
+your _strategy struct_ (e.g. an internal swap rate in `(0, 1)`) in its constructor. Throw `SplitParameterError`
 for invalid parameters and `SplitInputError` for malformed inputs — see
 [Core API Reference](03-core-api-reference.md#Exceptions).

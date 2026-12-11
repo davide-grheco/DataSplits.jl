@@ -35,5 +35,8 @@ using Test
     @test r1.train == r2.train
     @test r1.test == r2.test
 
-    @test_throws SplitParameterError MoraisLimaMartinSplit(; swap_frac = 1.5)
+    for bad in (0.0, 1.0, 1.5, NaN)
+        @test_throws SplitParameterError MoraisLimaMartinSplit(; swap_frac = bad)
+        @test_throws SplitParameterError MoraisLimaMartinSplit(bad, Euclidean())
+    end
 end
