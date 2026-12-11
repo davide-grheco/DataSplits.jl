@@ -7,62 +7,6 @@ _obs(data::AbstractMatrix, i) = obsview(data, i)
 _obs(data, i) = getobs(data, i)
 
 """
-    find_maximin_element(distances::AbstractMatrix{T},
-                        source_set::Union{AbstractVector{Int},AbstractSet{Int}},
-                        reference_set::Union{AbstractVector{Int},AbstractSet{Int}}) -> Int
-
-Finds the element in `source_set` that maximizes the minimum distance to all elements in `reference_set`.
-
-# Arguments
-- `distances::AbstractMatrix{T}`: Precomputed, symmetric pairwise distance matrix (N×N).
-- `source_set::Union{AbstractVector{Int},AbstractSet{Int}}`: Indices to evaluate.
-- `reference_set::Union{AbstractVector{Int},AbstractSet{Int}}`: Indices to compare against.
-
-# Returns
-- `Int`: Index in `source_set` that is farthest from its nearest neighbor in `reference_set`.
-
-# Notes
-- Throws `ArgumentError` if `reference_set` is empty.
-- Breaks ties by returning the first maximum.
-"""
-function find_maximin_element(
-        distances::AbstractMatrix{T},
-        source_set::Union{AbstractVector{Int}, AbstractSet{Int}},
-        reference_set::Union{AbstractVector{Int}, AbstractSet{Int}},
-    ) where {T <: Real}
-
-    isempty(source_set) && throw(ArgumentError("source_set cannot be empty"))
-    isempty(reference_set) && throw(ArgumentError("reference_set cannot be empty"))
-
-    best_index = first(source_set)
-    best_score = -Inf
-
-    for i in source_set
-        min_dist = minimum(distances[i, j] for j in reference_set)
-        if min_dist > best_score
-            best_score = min_dist
-            best_index = i
-        end
-    end
-
-    return best_index
-end
-
-function find_maximin_element_lazy(X, metric, source_set, reference_set)
-    best_index = first(source_set)
-    best_score = -Inf
-    for i in source_set
-        value = _obs(X, i)
-        min_dist = minimum(j -> Distances.evaluate(metric, value, _obs(X, j)), reference_set)
-        if min_dist > best_score
-            best_score = min_dist
-            best_index = i
-        end
-    end
-    return best_index
-end
-
-"""
     distance_matrix(X, metric::Distances.SemiMetric)
 
 Computes the full symmetric pairwise distance matrix for the dataset `X` using the given `metric`.
