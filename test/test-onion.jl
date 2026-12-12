@@ -90,6 +90,12 @@ end
     end
 end
 
+@testset "OnionSplit rejects non-finite data" begin
+    X = randn(MersenneTwister(2), 2, 30)
+    X[1, 4] = NaN
+    @test_throws SplitInputError partition(X, OnionSplit(); train = 70, test = 30)
+end
+
 @testset "OnionSplit Float32 input" begin
     X32 = randn(MersenneTwister(3), Float32, 2, 300)
     for s in (OnionSplit(), OnionSplit(; metric_X = nothing))

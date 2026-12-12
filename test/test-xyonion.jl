@@ -112,6 +112,15 @@ end
     end
 end
 
+@testset "XYOnion rejects non-finite data" begin
+    X = randn(MersenneTwister(2), 2, 30)
+    y = randn(MersenneTwister(3), 30)
+    y[7] = Inf
+    @test_throws SplitInputError partition(X, XYOnionSplit(); target = y, train = 70, test = 30)
+    X[2, 3] = NaN
+    @test_throws SplitInputError partition(X, XYOnionSplit(); target = randn(30), train = 70, test = 30)
+end
+
 @testset "XYOnion Float32 input" begin
     X32 = randn(MersenneTwister(3), Float32, 2, 300)
     y32 = randn(MersenneTwister(4), Float32, 300)

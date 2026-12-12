@@ -1,5 +1,19 @@
 using Distances, LinearAlgebra, Statistics
 
+"""
+    _onion_features(X, metric_X) -> Matrix{Float64}
+
+`X` as Float64, Mahalanobis-transformed when `metric_X` is `nothing`. Throws
+`SplitInputError` if `X` has NaN or Inf values.
+"""
+function _onion_features(X::AbstractMatrix, metric_X)
+    all(isfinite, X) || throw(
+        SplitInputError("Onion splits need finite data. Remove or impute NaN and Inf values first."),
+    )
+    Xf = Float64.(X)
+    return metric_X === nothing ? mahalanobis_transform(Xf) : Xf
+end
+
 function _onion_argmax_norm(X::AbstractMatrix, ::Nothing, n_active::Int, ::Nothing)
     F = size(X, 1)
     best = -Inf
