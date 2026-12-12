@@ -65,6 +65,9 @@ end
 | Cover features + target jointly | `SPXYSplit`, `MDKSSplit`                                                          |
 | Diversity selection (subsample) | `OptiSimSplit`, `MinimumDissimilaritySplit`, `MaximumDissimilaritySplit`          |
 | Kennard–Stone + random swap     | `MoraisLimaMartinSplit`                                                           |
+| Cover space with both cohorts   | `DuplexSplit`                                                                     |
+| Other coverage-based selection  | `FieldStrengthSplit`, `OnionSplit`, `XYOnionSplit`                                |
+| Separate cohorts by cluster     | `SpectralSplit`                                                                   |
 | Group-aware train/test          | `GroupShuffleSplit`, `GroupStratifiedSplit`                                       |
 | Time-ordered train/test         | `TimeSplit` (`TimeSplitOldest`, `TimeSplitNewest`)                                |
 | Train on extreme target values  | `TargetPropertySplit` (`TargetPropertyHigh`, `TargetPropertyLow`)                 |
@@ -73,7 +76,8 @@ end
 | Stratified k-fold               | `StratifiedKFold`                                                                 |
 | Group k-fold                    | `GroupKFold`, `StratifiedGroupKFold`                                              |
 | Leave-group-out                 | `LeaveOneGroupOut`, `LeavePGroupsOut`                                             |
-| Time-series CV                  | `TimeSeriesSplit`, `BlockedCV`, `PurgedKFold`                                     |
+| Time-series CV                  | `TimeSeriesSplit`, `BlockedCV`, `PurgedKFold`, `CombinatorialPurgedKFold`         |
+| Folds spanning the target range | `VenetianBlindsCV`                                                                |
 | Resampling CV                   | `ShuffleSplit`, `StratifiedShuffleSplit`, `GroupShuffleSplitCV`, `BootstrapSplit` |
 | Repeated CV                     | `RepeatedKFold`, `RepeatedStratifiedKFold`                                        |
 | Nested CV                       | `NestedCV`                                                                        |

@@ -104,8 +104,16 @@ the same distribution as the training data.
 Certain algorithms can be used both for interpolation and for extrapolation, depending on how they are applied to the
 data.
 
-[`TargetPropertySplit`](@ref) and group-aware strategies like [`GroupShuffleSplit`](@ref) let you deliberately construct
-such sets.
+[`TargetPropertySplit`](@ref) sorts the observations by a property and puts the highest (`TargetPropertyHigh()`) or
+lowest (`TargetPropertyLow()`) values in the training cohort, so the test cohort lies outside the training range of
+that property:
+
+```julia
+res = partition(X, TargetPropertyHigh(); target = y, train = 0.8, test = 0.2)
+```
+
+Group-aware strategies like [`GroupShuffleSplit`](@ref) and cluster-based splits like [`SpectralSplit`](@ref) hold out
+whole regions of the data in the same spirit.
 
 ## Choosing a strategy
 

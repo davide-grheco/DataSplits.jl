@@ -74,9 +74,14 @@ different properties of a split [crucittiTrain26](@cite).
 | [`MinimumDissimilaritySplit`](@ref) | `X`             | OptiSim with one random candidate per step                        |
 | [`MaximumDissimilaritySplit`](@ref) | `X`             | OptiSim with every remaining candidate per step                   |
 | [`MoraisLimaMartinSplit`](@ref)     | `X`             | Randomised perturbation of a Kennard–Stone selection              |
+| [`DuplexSplit`](@ref)               | `X`             | Maximin selection of training and test sets in alternation        |
+| [`FieldStrengthSplit`](@ref)        | `X`             | Selection by lowest cumulative inverse-squared distance           |
+| [`OnionSplit`](@ref)                | `X`             | Layers peeled from the outside in, core assigned at random        |
+| [`XYOnionSplit`](@ref)              | `X` + `y`       | Onion layers in the joint SPXY space                              |
+| [`SpectralSplit`](@ref)             | `X`             | Whole spectral clusters to train or test, separating the cohorts  |
 
-All of these except `MoraisLimaMartinSplit`, plus [`DuplexSplit`](@ref), take `lazy = true` to compute distances when
-needed instead of storing the full matrix (see below).
+[`KennardStoneSplit`](@ref), [`SPXYSplit`](@ref), [`MDKSSplit`](@ref), [`DuplexSplit`](@ref) and the OptiSim family take
+`lazy = true` to compute distances when needed instead of storing the full matrix (see below).
 
 The individual strategy pages describe their algorithms, assumptions, and original methodological references in more
 detail.
@@ -236,4 +241,6 @@ for them the limit is N ≈ 5,500 × √(RAM in GB).
 Run times depend on the number of observations, number of features, distance metric, hardware, and Julia version, so
 benchmark them on the dataset of interest.
 
-For algorithm-specific details, see [Kennard–Stone Family](08-kennard-stone-family.md).
+For algorithm-specific details, see the strategy pages: [Kennard–Stone Family](08-kennard-stone-family.md),
+[OptiSim](10-optisim.md), [Onion](13-onion.md), [Duplex](14-duplex.md), [Field Strength](16-field-strength.md) and
+[Spectral Split](18-spectral.md).

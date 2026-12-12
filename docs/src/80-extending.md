@@ -19,9 +19,10 @@ and result wrapping.
      caller (`train`/`test` per fold).
 2. Declare the auxiliary slots your strategy reads with [`consumes`](@ref) and (optionally)
    [`fallback_from_data`](@ref).
-3. Implement `_partition` with the signature matching your supertype.
-4. Add a test file under `test/test-<name>.jl` — `test/runtests.jl` discovers any `test-*.jl` automatically.
-5. Update `src/DataSplits.jl` to `include` the new file and export the strategy.
+3. Implement `DataSplits._partition` with the signature matching your supertype.
+
+To contribute the strategy to DataSplits itself, also add a test file `test/test-<name>.jl` (`test/runtests.jl` picks up
+any `test-*.jl`), `include` the new file and export the strategy in `src/DataSplits.jl`, and add a documentation page.
 
 ## Traits
 
@@ -134,7 +135,7 @@ See `NestedFold` in `src/strategies/NestedCV.jl` for a worked example of a custo
 
 ## Validation
 
-Cohort-size validation is handled by `partition` and does not need to be repeated; validate only the parameters of
-your _strategy struct_ (e.g. an internal swap rate in `(0, 1)`) in its constructor. Throw `SplitParameterError`
+Cohort sizes are validated by `partition`, so `_partition` does not need to check them again. Validate the strategy's
+own parameters (e.g. a swap rate that must lie in `(0, 1)`) in its constructor. Throw `SplitParameterError`
 for invalid parameters and `SplitInputError` for malformed inputs — see
 [Core API Reference](03-core-api-reference.md#Exceptions).
