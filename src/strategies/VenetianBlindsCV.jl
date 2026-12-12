@@ -42,8 +42,7 @@ cvs = partition(X, VenetianBlindsCV(5; shuffle = true); target = y,
 [`KFold`](@ref), [`StratifiedKFold`](@ref)
 
 # References
-Naes, T.; Isaksson, T.; Fearn, T.; Davies, T. *A User-Friendly Guide to Multivariate
-Calibration and Classification*. NIR Publications, 2002.
+- [Næs et al., A User-Friendly Guide to Multivariate Calibration and Classification (2002)](@cite naesUserfriendly02)
 """
 struct VenetianBlindsCV <: AbstractCVStrategy
     k::Int

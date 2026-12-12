@@ -1,9 +1,8 @@
 """
     PurgedKFold(k::Integer; purge::Integer=0, embargo::Integer=0) <: AbstractCVStrategy
 
-Purged k-fold cross-validation for time-dependent data, following the
-recipe in López de Prado, *Advances in Financial Machine Learning*
-(2018). Observations are sorted by `time=` and partitioned into `k`
+Purged k-fold cross-validation for time-dependent data, following López de
+Prado (2018), §7.4. Observations are sorted by `time=` and partitioned into `k`
 contiguous chronological blocks; each block takes a turn as the test
 cohort while the train cohort is everything else **minus** an
 asymmetric exclusion window:
@@ -52,8 +51,7 @@ cvs = partition(timestamps, PurgedKFold(4; purge = 1))
 ```
 
 # References
-López de Prado, M. *Advances in Financial Machine Learning*. Wiley,
-2018, §7.4 ("Purging and Embargoing").
+- [López de Prado, Advances in Financial Machine Learning (2018)](@cite lopezdepradoAdvances18)
 """
 struct PurgedKFold <: AbstractCVStrategy
     k::Int

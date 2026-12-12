@@ -3,7 +3,8 @@ using Combinatorics: combinations
 """
     CombinatorialPurgedKFold(k, n_test_folds; purge=0, embargo=0) <: AbstractCVStrategy
 
-Combinatorial Purged k-fold cross-validation (CPCV).
+Combinatorial Purged k-fold cross-validation (CPCV), following López de Prado
+(2018), §12.
 
 Generalises [`PurgedKFold`](@ref) by exhaustively testing all possible
 combinations of `n_test_folds` out of `k` time-ordered folds, rather than
@@ -43,8 +44,7 @@ cvs = partition(X, CombinatorialPurgedKFold(5, 1; purge=1); time = timestamps)
 ```
 
 # References
-López de Prado, M. *Advances in Financial Machine Learning*. Wiley, 2018,
-§12 ("Backtesting through Cross-Validation").
+- [López de Prado, Advances in Financial Machine Learning (2018)](@cite lopezdepradoAdvances18)
 """
 struct CombinatorialPurgedKFold <: AbstractCVStrategy
     k::Int

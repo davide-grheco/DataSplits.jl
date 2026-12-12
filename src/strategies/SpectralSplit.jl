@@ -39,11 +39,8 @@ res = partition(X, SpectralSplit(20); train = 0.8, test = 0.2)
 ```
 
 # References
-Klarner, L. et al. Drug Discovery under Covariate Shift with Domain-Informed Prior
-Distributions over Functions. arXiv 2023. <https://doi.org/10.48550/arXiv.2307.15073>.
-
-Ng, A. Y.; Jordan, M. I.; Weiss, Y. On Spectral Clustering: Analysis and an
-Algorithm. *NeurIPS* 2001.
+- [Klarner et al., arXiv:2307.15073 (2023)](@cite klarnerDrug23)
+- [Ng, Jordan and Weiss, NeurIPS 14 (2001)](@cite ngSpectral01)
 """
 struct SpectralSplit <: AbstractSplitStrategy
     n_clusters::Int

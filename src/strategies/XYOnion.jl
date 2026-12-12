@@ -26,12 +26,11 @@ res = partition(X, XYOnionSplit(; metric_X = nothing); target = y, train = 70, t
 X_train, X_test = splitdata(res, X)
 ```
 
-# References
-Ezenarro, J. et al. (2025). *Analytica Chimica Acta*, 344229.
-https://doi.org/10.1016/j.aca.2025.344229
-
 # See also
 [`OnionSplit`](@ref), the X-only variant of this algorithm.
+
+# References
+- [Ezenarro, Anal. Chim. Acta 1364, 344229 (2025)](@cite ezenarroXYOnion25)
 """
 struct XYOnionSplit <: AbstractSplitStrategy
     n_layers::Int

@@ -34,6 +34,9 @@ res = partition(X, SPXYSplit(; lazy = true); target=y, train=70, test=30)
 
 # See also
 [`KennardStoneSplit`](@ref), the classical variant that uses only `X`.
+
+# References
+- [Galvão et al., Talanta 67, 736 (2005)](@cite galvaoMethod05)
 """
 struct SPXYSplit{MX <: Distances.SemiMetric, MY <: Distances.SemiMetric} <:
     AbstractSplitStrategy
@@ -68,6 +71,9 @@ X_train, X_test = splitdata(res, X)
 
 # See also
 [`SPXYSplit`](@ref), which takes any metric
+
+# References
+- [Saptoro, Tadé and Vuthaluru, Chem. Prod. Process Model. 7 (2012)](@cite saptoroModified12)
 """
 struct MDKSSplit <: AbstractSplitStrategy
     lazy::Bool
