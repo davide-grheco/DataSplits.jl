@@ -4,7 +4,7 @@
 Cross-validation with caller-provided fold assignments. Each entry of
 `test_fold` gives the fold ID in which the corresponding observation
 serves as **test**. Negative values mean the observation is **never**
-placed in the test cohort — it is part of every fold's training set.
+placed in the test cohort; it is part of every fold's training set.
 
 Folds are produced in ascending order of fold ID. Mirrors
 scikit-learn's `PredefinedSplit`, but driven by `partition` and

@@ -33,7 +33,7 @@ res = partition(X, SPXYSplit(; lazy = true); target=y, train=70, test=30)
 ```
 
 # See also
-[`KennardStoneSplit`](@ref) — the classical variant that uses only `X`.
+[`KennardStoneSplit`](@ref), the classical variant that uses only `X`.
 """
 struct SPXYSplit{MX <: Distances.SemiMetric, MY <: Distances.SemiMetric} <:
     AbstractSplitStrategy

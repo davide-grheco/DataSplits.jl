@@ -34,14 +34,14 @@ TimeSplit() = TimeSplit(:asc)
 """
     TimeSplitOldest()
 
-Alias for `TimeSplit(:asc)` — oldest observations go to the training set.
+Alias for `TimeSplit(:asc)`: oldest observations go to the training set.
 """
 TimeSplitOldest() = TimeSplit(:asc)
 
 """
     TimeSplitNewest()
 
-Alias for `TimeSplit(:desc)` — newest observations go to the training set.
+Alias for `TimeSplit(:desc)`: newest observations go to the training set.
 """
 TimeSplitNewest() = TimeSplit(:desc)
 

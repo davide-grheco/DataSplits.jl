@@ -31,7 +31,7 @@ Ezenarro, J. et al. (2025). *Analytica Chimica Acta*, 344229.
 https://doi.org/10.1016/j.aca.2025.344229
 
 # See also
-[`OnionSplit`](@ref) — X-only variant of this algorithm.
+[`OnionSplit`](@ref), the X-only variant of this algorithm.
 """
 struct XYOnionSplit <: AbstractSplitStrategy
     n_layers::Int

@@ -4,7 +4,7 @@
 Bootstrap cross-validation. For each of `n_splits` iterations the
 train cohort is drawn from `1:N` with replacement (so it has exactly
 `N` indices, with duplicates), and the test cohort is the set of
-**out-of-bag (OOB)** observations — the unique indices that were not
+**out-of-bag (OOB)** observations: the unique indices that were not
 sampled. On average about `(1 - 1/e) ≈ 63.2%` of unique observations
 land in train; the remaining `~36.8%` form the OOB test.
 
@@ -14,7 +14,7 @@ land in train; the remaining `~36.8%` form the OOB test.
 # Important notes
 
 - **Train contains duplicates by design.** This is the defining
-  property of bootstrap sampling — it lets the model see the variance
+  property of bootstrap sampling: it lets the model see the variance
   introduced by resampling the empirical distribution. If you need
   unique-only train indices use [`ShuffleSplit`](@ref) instead.
 - **Test (OOB) size varies fold-to-fold.** It is whatever the

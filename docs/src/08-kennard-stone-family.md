@@ -62,7 +62,7 @@ res = partition(
 The selected subset depends directly on the metric and on the representation of `X`. Scaling, dimensionality reduction,
 or other scientifically justified transformations may therefore substantially change the selection.
 
-## SPXY — incorporating the response
+## SPXY: incorporating the response
 
 [`SPXYSplit`](@ref) extends the Kennard–Stone idea by defining similarity using both the predictor space `X` and the
 response `y` [galvaoMethod05](@cite).
@@ -106,7 +106,7 @@ res = partition(
 )
 ```
 
-## MDKS — covariance-aware predictor distances
+## MDKS: covariance-aware predictor distances
 
 [`MDKSSplit`](@ref) changes how separation in the predictor space is measured. Instead of ordinary Euclidean distance,
 it uses a covariance-aware Mahalanobis distance for `X`, while response distances are combined with the predictor
@@ -129,7 +129,7 @@ Like SPXY, MDKS uses the response during selection and therefore requires `y` to
 `MDKSSplit()` selects the same samples as `SPXYSplit` with a Mahalanobis `metric_X` built from the covariance of `X`; use
 [`SPXYSplit`](@ref) to choose any other metric.
 
-## Morais–Lima–Martin — stochastic perturbation
+## Morais–Lima–Martin: stochastic perturbation
 
 Classical Kennard–Stone selection is deterministic: the same data, metric, and requested cohort sizes produce the same
 selection.

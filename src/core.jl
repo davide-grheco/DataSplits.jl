@@ -28,16 +28,16 @@ To implement a custom train/test (or train/val/test) strategy, subtype this and 
   that can fall back to `data`.
 
 For cross-validation strategies (returning `CrossValidationSplit`) see
-[`AbstractCVStrategy`](@ref) — the contract there omits `n_train` / `n_test`.
+[`AbstractCVStrategy`](@ref); the contract there omits `n_train` / `n_test`.
 """
 abstract type AbstractSplitStrategy end
 
 """
     AbstractCVStrategy <: AbstractSplitStrategy
 
-Abstract supertype for cross-validation strategies — strategies that produce
+Abstract supertype for cross-validation strategies: strategies that produce
 a `CrossValidationSplit` (a vector of folds) rather than a single
-train/test or train/val/test partition.
+train/test partition.
 
 Dispatching on this subtype selects the `partition(data, alg::AbstractCVStrategy; …)`
 method, which does **not** accept `train` / `test` / `validation` keywords:
@@ -137,7 +137,7 @@ end
 
 
 # ---------------------------------------------------------------------------
-# Result accessors (stable contract — do not access fields directly)
+# Result accessors (stable contract; do not access fields directly)
 # ---------------------------------------------------------------------------
 
 """
@@ -223,8 +223,8 @@ _co_data(idxs, d1, d2, rest...) = map(d -> getobs(d, idxs), (d1, d2, rest...))
 Return lazy views of the requested cohort for one or more data sources.
 
 When called with a **single** data source, returns the view directly.
-When called with **two or more**, returns a `Tuple` of views — suitable for
-passing directly to `Flux.DataLoader` or similar.
+When called with **two or more**, returns a `Tuple` of views, which can be
+passed directly to `Flux.DataLoader` or similar.
 
 `valview` is only defined for `TrainValTestSplit`.
 
@@ -236,11 +236,11 @@ For `CrossValidationSplit`, each function returns a `Vector` (one element per fo
 X_train = trainview(split, X)
 X_test  = testview(split, X)
 
-# Multiple sources — tuple destructures naturally
+# Multiple sources: destructure the tuple
 X_train, y_train = trainview(split, X, y)
 X_test,  y_test  = testview(split, X, y)
 
-# Flux DataLoader — tuple passed directly
+# Flux DataLoader: pass the tuple directly
 loader = Flux.DataLoader(trainview(split, X, y); batchsize = 64, shuffle = true)
 
 # Train/val/test
@@ -323,7 +323,7 @@ splitdata(res::CrossValidationSplit, data) = [splitdata(fold, data) for fold in 
 """
     splitview(res, data)
 
-Like `splitdata` but returns lazy views via `MLUtils.obsview` — no data is
+Like `splitdata` but returns lazy views via `MLUtils.obsview`; no data is
 copied. Prefer `splitdata` when you need independent copies.
 """
 splitview(res::TrainTestSplit, data) = (obsview(data, res.train), obsview(data, res.test))
@@ -448,12 +448,12 @@ end
 
 Validate and resolve cohort sizes.
 
-**Integer form** — two interpretations, distinguished by the sum:
+**Integer form**: two interpretations, distinguished by the sum:
 - sum == `100`: values are percentages of `N`.
 - sum == `N`: values are absolute counts.
 Any other sum is rejected.
 
-**Float form** — values must each be in `(0, 1)` and sum to approximately 1.0.
+**Float form**: values must each be in `(0, 1)` and sum to approximately 1.0.
 
 When `validation === nothing`, `n_val == 0` and only train and test cohorts
 are produced. Rounding remainder is absorbed by `n_test`.
@@ -639,8 +639,8 @@ Split `data` into train and test cohorts according to `alg`.
 # Cohort sizes (`train`, `test`)
 
 Integers are accepted in two ways:
-- **Percentages** — values sum to `100`.
-- **Absolute counts** — values sum to `N = numobs(data)`.
+- **Percentages**: values sum to `100`.
+- **Absolute counts**: values sum to `N = numobs(data)`.
 
 Floats in `(0, 1)` summing to `1.0` are also accepted and converted to counts.
 
@@ -686,8 +686,8 @@ validation cohort from the remaining train pool.
 # Cohort sizes (`train`, `validation`, `test`)
 
 Integers are accepted in two ways:
-- **Percentages** — values sum to `100`.
-- **Absolute counts** — values sum to `N = numobs(data)`.
+- **Percentages**: values sum to `100`.
+- **Absolute counts**: values sum to `N = numobs(data)`.
 
 Floats in `(0, 1)` summing to `1.0` are also accepted.
 
@@ -751,7 +751,7 @@ Produce a cross-validation split: a `CrossValidationSplit` wrapping one
 fold result per element of the partition.
 
 Unlike the train/test and train/val/test forms, this method does **not**
-accept `train` / `test` / `validation` keywords — fold sizes are fixed by
+accept `train` / `test` / `validation` keywords: fold sizes are fixed by
 the strategy (typically via `k`). Resampling strategies that *do* take
 caller-set cohort sizes subtype [`AbstractResamplingCVStrategy`](@ref)
 and dispatch to a separate `partition` method.

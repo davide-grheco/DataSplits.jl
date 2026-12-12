@@ -48,7 +48,7 @@ cvs = partition(X, StratifiedKFold(5); target = y_continuous)
 # Regression with a custom number of bins.
 cvs = partition(X, StratifiedKFold(5; bins = 4); target = y_continuous)
 
-# Shuffled — different seeds give different fold assignments.
+# Shuffled: different seeds give different fold assignments.
 cvs = partition(X, StratifiedKFold(5; shuffle = true); target = labels,
                 rng = MersenneTwister(42))
 ```

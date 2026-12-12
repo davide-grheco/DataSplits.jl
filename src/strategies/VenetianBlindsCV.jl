@@ -10,7 +10,7 @@ round-robin pattern: sample ranked 1st → fold 1, 2nd → fold 2, …, k-th →
 Unlike [`KFold`](@ref), which assigns *contiguous blocks* to each fold,
 Venetian Blinds distributes the sorted sequence evenly, so every fold covers
 the full value range.  Unlike [`StratifiedKFold`](@ref), it sorts globally
-with no binning step — the assignment is deterministic and does not require
+with no binning step; the assignment is deterministic and does not require
 choosing a number of quantile bins.
 
 # Fields
@@ -27,7 +27,7 @@ choosing a number of quantile bins.
 
 # Examples
 ```julia
-# Sort by target value — each fold spans the full response range.
+# Sort by target value: each fold spans the full response range.
 cvs = partition(X, VenetianBlindsCV(5); target = y)
 
 # Directly on a target vector (no X needed).

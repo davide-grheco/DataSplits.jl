@@ -4,7 +4,7 @@
 Blocked k-fold cross-validation for dependent (time- or space-ordered)
 data. Observations are sorted by `time=` and partitioned into `k`
 contiguous chronological blocks; each block takes a turn as the test
-cohort while the train cohort is everything **else** — both blocks
+cohort while the train cohort is everything **else**: both blocks
 preceding it and blocks following it.
 
 This differs from [`TimeSeriesSplit`](@ref) (forward-only, train always
@@ -21,7 +21,7 @@ autocorrelation.
 # Atomicity rule
 
 Observations sharing the same timestamp are never split between train
-and test of the same fold — block boundaries fall between distinct
+and test of the same fold: block boundaries fall between distinct
 time values, mirroring [`TimeSeriesSplit`](@ref) and [`TimeSplit`](@ref).
 `gap` is measured in observations and may trim partial blocks of equal
 timestamps from the train side; no row ever leaks into test.

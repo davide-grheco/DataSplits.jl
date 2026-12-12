@@ -21,7 +21,7 @@ Pkg.add("DataSplits")
 ```julia
 using DataSplits
 
-# Diversity-based split — training set that covers the full feature space.
+# Diversity-based split: a training set spread across the feature space.
 res = partition(X, KennardStoneSplit(); train = 0.8, test = 0.2)
 X_train, X_test = splitdata(res, X)
 

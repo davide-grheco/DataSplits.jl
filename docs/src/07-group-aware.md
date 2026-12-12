@@ -17,7 +17,7 @@ new patients. In contrast, if future predictions concern patients already repres
 within each patient may be appropriate. The correct design therefore depends on the intended deployment population
 rather than on the presence of groups alone [mayData10, robertsCrossvalidation17](@cite).
 
-Groups are supplied through the `groups` keyword of partition. Group labels may be integers, strings, symbols, cluster
+Groups are supplied through the `groups` keyword of [`partition`](@ref). Group labels may be integers, strings, symbols, cluster
 assignments, subject identifiers, batch labels, or any other vector defining membership.
 
 ## Holding out whole groups
@@ -111,7 +111,7 @@ the split:
 | --------------- | ------------------------------------------------------------------------------------ | ------------ |
 | `:proportional` | All samples from each group are used.                                                | no           |
 | `:equal`        | Pick `n` samples from each group; the rest are excluded from both cohorts.           | yes          |
-| `:neyman`       | Pick a quota per group proportional to group size × within-group standard deviation. | yes          |
+| `:neyman`       | Pick `n × n_groups` samples, allotted by group size × within-group std.              | yes          |
 
 ## Notes and limitations
 
@@ -120,7 +120,7 @@ large or strongly imbalanced. If only a small number of groups are available, pe
 held-out group partition may also be unstable; group-aware cross-validation can be preferable when repeated evaluation
 is feasible.
 
-- Fraction control is coarse with `GroupShuffleSplit` — actual sizes depend on group sizes and may overshoot the
+- Fraction control is coarse with `GroupShuffleSplit`: actual sizes depend on group sizes and may overshoot the
   requested counts.
 - Very imbalanced groups can make stratified allocations degenerate (e.g. a tiny group with `:equal` allocation will be
   fully consumed).

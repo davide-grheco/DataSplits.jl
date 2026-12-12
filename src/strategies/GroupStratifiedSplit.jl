@@ -11,13 +11,14 @@ Any grouping is valid: cluster assignments, patient IDs, scaffold labels,
 batch numbers, site identifiers, graph communities, etc.
 
 # Fields
-- `allocation::Symbol`: Allocation method — `:equal`, `:proportional`, or `:neyman`.
+- `allocation::Symbol`: Allocation method: `:equal`, `:proportional`, or `:neyman`.
 - `n::Union{Nothing,Int}`: Samples per group for `:equal` and `:neyman`.
 
 # Allocation methods
-- `:proportional` — use all samples from each group (shuffled).
-- `:equal` — select `n` samples from each group (requires `n`).
-- `:neyman` — select proportional to group size × within-group std (requires `n`).
+- `:proportional`: use all samples from each group (shuffled).
+- `:equal`: select `n` samples from each group (requires `n`).
+- `:neyman`: select `n × n_groups` samples in total, allotted in proportion to
+  group size × within-group std (requires `n`).
 
 The training fraction within each group is derived from the global cohort
 sizes (`n_train / N`).

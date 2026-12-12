@@ -16,13 +16,13 @@ Train and test cohorts in the same fold are separated by `gap` observations
 # Atomicity rule
 
 Observations sharing the same timestamp are never split between train and
-test of the same fold — chunk boundaries always fall between distinct time
+test of the same fold: chunk boundaries always fall between distinct time
 values, mirroring `TimeSplit`. Chunk sizes are therefore measured in
 **distinct time values**, not in observations.
 
 `gap` and `max_train_size` are measured in **observations**, matching
 sklearn's contract. When either falls inside a block of equal timestamps,
-that block is split on the train side — some rows are kept, the rest
+that block is split on the train side: some rows are kept, the rest
 dropped. No row leaks into test (the test cohort still starts at the next
 chunk), but the train side is no longer block-aligned.
 

@@ -7,16 +7,16 @@ using MLUtils: numobs, obsview
 A single outer fold of a nested cross-validation split.
 
 # Fields
-- `train::I` — outer training indices (absolute, into `1:N`).
-- `test::I` — outer test indices (absolute, into `1:N`).
-- `inner::CrossValidationSplit{TrainTestSplit{I}}` — the inner cross-validation
+- `train::I`: outer training indices (absolute, into `1:N`).
+- `test::I`: outer test indices (absolute, into `1:N`).
+- `inner::CrossValidationSplit{TrainTestSplit{I}}`: the inner cross-validation
   produced by applying the inner strategy to the outer training cohort. Inner
   fold indices are **absolute** (already remapped from the local
   `1:length(train)` index space back into `1:N`), so they can be used
   directly against the original `data`.
 
 # Iteration
-`NestedFold` iterates as `(train, test)` — identical to `TrainTestSplit`
+`NestedFold` iterates as `(train, test)`, like `TrainTestSplit`,
 for outer-loop compatibility. To access the inner CV, use the
 [`innerfolds`](@ref) accessor or the `inner` field.
 """
@@ -83,13 +83,13 @@ the inner CV split. Inner fold indices are already remapped to the
 absolute `1:N` index space.
 
 # Fields
-- `outer::AbstractCVStrategy` — produces the outer train/test split per fold.
-- `inner::AbstractCVStrategy` — partitions each outer training cohort.
+- `outer::AbstractCVStrategy`: produces the outer train/test split per fold.
+- `inner::AbstractCVStrategy`: partitions each outer training cohort.
 
 # Restrictions
 - `outer` must produce `CrossValidationSplit{TrainTestSplit}` (i.e. not nested
   itself).
-- `inner` must be a non-resampling [`AbstractCVStrategy`](@ref) — strategies
+- `inner` must be a non-resampling [`AbstractCVStrategy`](@ref); strategies
   subtyping [`AbstractResamplingCVStrategy`](@ref) (e.g. `ShuffleSplit`,
   `StratifiedShuffleSplit`, `GroupShuffleSplitCV`) require
   caller-set cohort sizes which `NestedCV` does not currently propagate.

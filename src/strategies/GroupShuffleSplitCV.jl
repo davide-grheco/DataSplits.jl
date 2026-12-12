@@ -15,7 +15,7 @@ Groups are passed as a vector of membership IDs via the `groups=` keyword
 - `n_splits::Int`: Number of resamples (must be ≥ 1).
 
 # Notes
-- **Resamples are independent** — a group can land in train in one fold and
+- **Resamples are independent**: a group can land in train in one fold and
   test in another. This is the defining property versus [`GroupKFold`](@ref),
   where each group appears in exactly one test cohort across folds.
 - Because groups are added whole, the actual train cohort size may overshoot

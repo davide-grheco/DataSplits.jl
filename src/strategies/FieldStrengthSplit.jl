@@ -11,7 +11,7 @@ in its neighbourhood, with the field strength at any position being the sum of
 inverse-squared-distance contributions from all already-selected samples.
 
 The algorithm iteratively selects the sample with the **minimum** accumulated
-field strength — i.e. the sample least represented by the current selection —
+field strength, the sample least represented by the current selection,
 building a calibration set that spreads progressively from the most isolated
 regions inward.
 

@@ -8,8 +8,8 @@ are kept close to the global distribution (like
 `StratifiedGroupKFold`.
 
 Both `target=` and `groups=` keywords are required; neither falls
-back to `data` (no sensible default — they describe orthogonal
-properties of the same observations).
+back to `data`, because they describe different properties of the same
+observations.
 
 # Fields
 - `k::Int`: Number of folds (must be ≥ 2 and ≤ number of unique groups).
@@ -19,15 +19,14 @@ properties of the same observations).
 - `shuffle::Bool`: When `true`, the order in which groups are
   considered for fold assignment is shuffled using the `rng` passed
   to `partition`. When `false` (default), groups are processed in
-  descending order of class-count vector norm — sklearn's
-  deterministic balancing.
+  descending order of class-count vector norm.
 
 # Algorithm
 
 For each group, compute its per-class count vector. Process groups
 one by one (largest first by default). For each group, assign it to
 the fold that **minimises the variance of per-class proportions
-across folds** after the assignment — each class's fold counts are
+across folds** after the assignment; each class's fold counts are
 normalised by its global total so rare and abundant classes
 contribute on the same scale. This is the same greedy heuristic
 used by sklearn (`y_counts_per_fold / y_distr`).
@@ -36,7 +35,7 @@ used by sklearn (`y_counts_per_fold / y_distr`).
 - Each class needs at least `k` members **and** must appear in at
   least `k` distinct groups; otherwise even the best assignment
   cannot place that class in every fold's training cohort. The
-  algorithm does not raise on this — sklearn does not either — but
+  algorithm does not raise on this (neither does sklearn), but
   fold class coverage may be uneven for very rare classes.
 
 # Examples
@@ -49,7 +48,7 @@ cvs = partition(X, StratifiedGroupKFold(5);
 cvs = partition(X, StratifiedGroupKFold(5; bins = 4);
                 target = y_continuous, groups = batch_ids)
 
-# Shuffled ordering — different seeds give different fold compositions.
+# Shuffled ordering: different seeds give different fold compositions.
 cvs = partition(X, StratifiedGroupKFold(5; shuffle = true);
                 target = labels, groups = patient_ids,
                 rng = MersenneTwister(42))
@@ -106,7 +105,7 @@ function _partition(
         end
     end
 
-    # Global total per class — used to normalise the scoring so rare and
+    # Global total per class, used to normalise the scoring so rare and
     # abundant classes contribute on the same scale (sklearn's y_distr).
     class_total = zeros(Int, C)
     for b in 1:n_groups

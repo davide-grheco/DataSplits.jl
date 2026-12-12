@@ -36,7 +36,7 @@ feature selection, dimensionality reduction, and hyperparameter tuning, must be 
 observations available in that fold. Applying these steps to the full dataset before cross-validation leaks information
 from held-out observations into model development.
 
-All CV strategies return a [`CrossValidationSplit`](@ref) — a collection of folds you can iterate, index, or feed
+All CV strategies return a [`CrossValidationSplit`](@ref), a collection of folds you can iterate, index, or feed
 directly to MLJ.
 
 ## Quick reference
@@ -234,7 +234,7 @@ shuffled = partition(X, ShuffleSplit(10);
 ]
 ```
 
-**[`StratifiedShuffleSplit`](@ref)** additionally preserves the target distribution within each resample:
+[`StratifiedShuffleSplit`](@ref) additionally preserves the target distribution within each resample:
 
 ```@example cv
 stratified_shuffled = partition(X, StratifiedShuffleSplit(10);
@@ -322,14 +322,13 @@ bootstrap = partition(
 ## Leave-p-out and leave-group-out
 
 [`LeaveOneOut`](@ref) holds out one observation at a time, producing `N` folds. [`LeavePOut`](@ref) generalises this to
-every possible combination of p held-out observations:
+every possible combination of p held-out observations.
 
-The number of folds produced by leave-p-out is combinatorial, so exhaustive evaluation becomes computationally expensive
-very quickly.
+The number of folds produced by leave-p-out grows combinatorially, so exhaustive evaluation quickly becomes expensive.
 
 ```julia
 cvs = partition(X, LeaveOneOut())  # N folds
-cvs = partition(X, LeavePOut(3))   # binomial(N, 3) folds — use only for small N
+cvs = partition(X, LeavePOut(3))   # binomial(N, 3) folds; use only for small N
 ```
 
 More folds do not automatically imply a better performance estimate. Leave-one-out trains on almost the complete dataset

@@ -32,7 +32,7 @@ X = (X .- mean(X; dims = 2)) ./ std(X; dims = 2)  # distance metrics need compar
 
 size(X), length(y)
 
-# Diversity-based split — training set that uniformly covers the feature space.
+# Diversity-based split: a training set spread across the feature space.
 res = partition(X, KennardStoneSplit(); train = 0.8, test = 0.2)
 X_train, X_test = splitdata(res, X)
 
