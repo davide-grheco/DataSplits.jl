@@ -176,11 +176,15 @@ The purge and embargo sizes should reflect the structure of the data-generating 
 overlapping target windows or the dependence expected around evaluation boundaries. They should not be chosen to improve
 the performance estimate.
 
-## Choosing between the four strategies
+[`CombinatorialPurgedKFold`](@ref) applies the same purge and embargo while holding out every combination of several
+blocks; see [Combinatorial Purged K-Fold](17-cpcv.md).
 
-| Question                                                            | Answer                    |
-| ------------------------------------------------------------------- | ------------------------- |
-| One prospective train/test cutoff                                   | [`TimeSplit`](@ref)       |
-| Repeated forecasting or walk-forward evaluation                     | [`TimeSeriesSplit`](@ref) |
-| Hold out contiguous periods while allowing training on both sides   | [`BlockedCV`](@ref)       |
-| Buffer held-out periods against overlapping labels or time horizons | [`PurgedKFold`](@ref)     |
+## Choosing a time-series strategy
+
+| Question                                                            | Answer                             |
+| ------------------------------------------------------------------- | ---------------------------------- |
+| One prospective train/test cutoff                                   | [`TimeSplit`](@ref)                |
+| Repeated forecasting or walk-forward evaluation                     | [`TimeSeriesSplit`](@ref)          |
+| Hold out contiguous periods while allowing training on both sides   | [`BlockedCV`](@ref)                |
+| Buffer held-out periods against overlapping labels or time horizons | [`PurgedKFold`](@ref)              |
+| A distribution of purged estimates rather than one per block        | [`CombinatorialPurgedKFold`](@ref) |

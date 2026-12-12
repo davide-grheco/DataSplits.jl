@@ -269,7 +269,7 @@ plot(
 )
 ```
 
-## Full and lazy implementations
+## Lazy distances
 
 [`KennardStoneSplit`](@ref), [`SPXYSplit`](@ref), and [`MDKSSplit`](@ref) take a `lazy` keyword.
 
@@ -279,13 +279,5 @@ partition(X, SPXYSplit(; lazy = true); target = y, train = 0.8, test = 0.2)
 partition(X, MDKSSplit(; lazy = true); target = y, train = 0.8, test = 0.2)
 ```
 
-By default the pairwise distances are precomputed, which requires memory that grows quadratically with the number of
-observations. With `lazy = true` the complete distance matrix is never stored and distances are recomputed as needed,
-reducing peak memory requirements at the cost of additional computation. Both select the same samples.
-
-Prefer the full implementation when the pairwise distance matrices comfortably fit in memory and the lazy implementation
-when memory is the limiting resource; see
-[Estimating memory use](@ref) for a rule of thumb. Exact runtime differences depend on the dataset, metric, hardware, and Julia
-version and should be benchmarked for the application of interest.
-
-[`MoraisLimaMartinSplit`](@ref) does not currently have a lazy mode.
+Both modes select the same samples; `lazy = true` trades memory for recomputed distances. See
+[Distance-Based Splitting](04-distance-based.md) and [Estimating memory use](@ref) for when to use it. [`MoraisLimaMartinSplit`](@ref) does not have a lazy mode.
