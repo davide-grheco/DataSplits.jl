@@ -28,8 +28,8 @@ go to train, the rest to test. Rounding remainder is absorbed in the
 last class processed so totals match `n_train` / `n_test` exactly.
 
 # Notes
-- `n_train + n_test == N`, as everywhere in this package; sklearn allows
-  dropping observations.
+- `n_train + n_test == N`: every observation is placed in one cohort per
+  resample.
 - Each class needs at least 2 members so that both cohorts can
   receive a representative; otherwise a `SplitParameterError` is
   raised. Reduce `bins` for continuous targets if you hit it.

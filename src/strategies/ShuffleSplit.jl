@@ -12,10 +12,8 @@ the rest of DataSplits' API).
 - `n_splits::Int`: Number of resamples (must be ≥ 1).
 
 # Notes
-- `train` and `test` sum to `N`, like the rest of the partition API:
-  every observation is placed in exactly one cohort per resample.
-  (sklearn lets you drop observations by setting `train_size + test_size < 1`;
-  this package keeps the "all observations accounted for" invariant.)
+- `train` and `test` sum to `N`, so every observation is placed in exactly
+  one cohort per resample.
 - Resamples are independent: an observation can land in train in one
   fold and test in another. This is the defining property of
   `ShuffleSplit` versus `KFold`.
