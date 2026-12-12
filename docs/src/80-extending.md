@@ -77,8 +77,8 @@ for container-agnostic access. Return indices in `1:N`, never the materialised d
 
 A strategy that puts the first `n_train` observations (in container order) into the train cohort:
 
-```julia
-using DataSplits, MLUtils
+```@example extending
+using DataSplits
 
 struct FirstNSplit <: AbstractSplitStrategy end
 
@@ -86,36 +86,38 @@ DataSplits.consumes(::FirstNSplit) = ()
 DataSplits.fallback_from_data(::FirstNSplit) = ()
 
 function DataSplits._partition(data, ::FirstNSplit; n_train, n_test, kwargs...)
-    N = numobs(data)
-    return TrainTestSplit(1:n_train, (n_train + 1):N)
+    return TrainTestSplit(1:n_train, (n_train + 1):(n_train + n_test))
 end
 
+X = rand(3, 10)  # 3 features × 10 samples
 res = partition(X, FirstNSplit(); train = 0.8, test = 0.2)
 X_train, X_test = splitdata(res, X)
+
+size(X_train), size(X_test)
 ```
 
 ## Example: a CV strategy consuming groups
 
 A toy `OddEvenGroupCV` that puts odd group IDs in test for fold 1 and even ones in test for fold 2:
 
-```julia
-using DataSplits, MLUtils
-
+```@example extending
 struct OddEvenGroupCV <: AbstractCVStrategy end
 
 DataSplits.consumes(::OddEvenGroupCV) = (:groups,)
 DataSplits.fallback_from_data(::OddEvenGroupCV) = (:groups,)
 
 function DataSplits._partition(data, ::OddEvenGroupCV; groups, kwargs...)
-    N = numobs(data)
-    odd_idx  = findall(g -> isodd(g),  groups)
-    even_idx = findall(g -> iseven(g), groups)
+    odd_idx = findall(isodd, groups)
+    even_idx = findall(iseven, groups)
     f1 = TrainTestSplit(even_idx, odd_idx)
-    f2 = TrainTestSplit(odd_idx,  even_idx)
+    f2 = TrainTestSplit(odd_idx, even_idx)
     return CrossValidationSplit([f1, f2])
 end
 
+group_ids = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]
 cvs = partition(X, OddEvenGroupCV(); groups = group_ids)
+
+[testindices(fold) for fold in folds(cvs)]
 ```
 
 Because `(:groups,)` is also in `fallback_from_data`, the shorthand `partition(group_ids, OddEvenGroupCV())` works too.

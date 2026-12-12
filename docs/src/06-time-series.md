@@ -61,13 +61,10 @@ res = partition(
 
 The evaluation cohort begins strictly after the training cohort. The equivalent explicit ordering is:
 
-```julia
-res = partition(
-    X,
-    TimeSplit(:asc);
-    time = timestamps,
-    train = 0.8,
-    test = 0.2 )
+```@example time
+explicit = partition(X, TimeSplit(:asc); time = timestamps, train = 0.8, test = 0.2)
+
+trainindices(explicit) == trainindices(res)
 ```
 
 [`TimeSplitNewest`](@ref), or `TimeSplit(:desc)`, reverses the direction and places the newest observations in training.
@@ -136,8 +133,13 @@ test_end = maximum(test_times)
 
 A symmetric `gap` can exclude observations immediately surrounding each held-out block:
 
-```julia
+```@example time
 blocked_gap = partition(X, BlockedCV(5; gap = 2); time = timestamps)
+
+(
+    without_gap = length(trainindices(folds(blocked)[3])),
+    with_gap = length(trainindices(folds(blocked_gap)[3])),
+)
 ```
 
 Blocked cross-validation can be appropriate when the objective is to estimate performance across a temporally dependent

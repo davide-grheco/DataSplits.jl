@@ -212,9 +212,17 @@ N × N distance matrix, which gives quadratic memory growth with the number of o
 With `lazy = true`, these strategies avoid storing the full matrix and compute distances as required. This reduces peak
 memory requirements at the cost of additional computation, and selects the same samples.
 
-```julia
-partition(X, KennardStoneSplit(; lazy = true); train = 0.8, test = 0.2)
-partition(X, OptiSimSplit(; lazy = true); train = 0.8, test = 0.2, rng = Xoshiro(1))
+```@example distance
+ks_full = partition(X, KennardStoneSplit(); train = 0.2, test = 0.8)
+ks_lazy = partition(X, KennardStoneSplit(; lazy = true); train = 0.2, test = 0.8)
+
+optisim_full = partition(X, OptiSimSplit(); train = 0.2, test = 0.8, rng = Xoshiro(1))
+optisim_lazy = partition(X, OptiSimSplit(; lazy = true); train = 0.2, test = 0.8, rng = Xoshiro(1))
+
+(
+    kennard_stone = trainindices(ks_full) == trainindices(ks_lazy),
+    optisim = trainindices(optisim_full) == trainindices(optisim_lazy),
+)
 ```
 
 Up to version 0.3 these were separate types (`LazyKennardStoneSplit`, `LazyDuplexSplit`, `LazyOptiSimSplit`,
