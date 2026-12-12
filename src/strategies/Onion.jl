@@ -27,13 +27,11 @@ res = partition(X, OnionSplit(; metric_X = nothing); train = 70, test = 30)
 X_train, X_test = splitdata(res, X)
 ```
 
-# References
-Gallagher, N.B.; O'Sullivan, D. *Selection of Representative Learning and Test
-Sets Using the Onion Method.* Eigenvector Research Technical Report (2020).
-<https://doi.org/10.13140/RG.2.2.25372.67202>.
-
 # See also
 [`XYOnionSplit`](@ref), the joint X–y variant of this algorithm.
+
+# References
+- [Gallagher and O'Sullivan, Eigenvector Research technical report (2020)](@cite gallagherSelection20)
 """
 struct OnionSplit <: AbstractSplitStrategy
     n_layers::Int

@@ -3,7 +3,7 @@ using Distances, Random
 """
     OptiSimSplit(; max_subsample_size=10, distance_cutoff=0.35, metric=Euclidean(), lazy=false)
 
-OptiSim (Clark 1997) K-dissimilarity selection strategy for train/test splitting.
+OptiSim K-dissimilarity selection for train/test splitting.
 
 # Fields
 - `max_subsample_size::Int`: Size of the temporary candidate subsample; `0` uses
@@ -33,10 +33,6 @@ with_logger(silent) do
 end
 ```
 
-# References
-- Clark, R. D. (1997). OptiSim: An Extended Dissimilarity Selection Method for Finding
-  Diverse Representative Subsets. *J. Chem. Inf. Comput. Sci.*, 37(6), 1181–1188.
-
 # Examples
 ```julia
 res = partition(X, OptiSimSplit(; max_subsample_size=10); train=70, test=30)
@@ -47,6 +43,9 @@ res = partition(X, OptiSimSplit(; lazy = true); train=70, test=30)
 
 # See also
 [`MinimumDissimilaritySplit`](@ref), [`MaximumDissimilaritySplit`](@ref)
+
+# References
+- [Clark, J. Chem. Inf. Comput. Sci. 37, 1181 (1997)](@cite clarkOptiSim97)
 """
 struct OptiSimSplit{M <: Distances.SemiMetric} <: AbstractSplitStrategy
     max_subsample_size::Int

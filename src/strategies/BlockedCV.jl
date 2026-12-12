@@ -9,10 +9,8 @@ preceding it and blocks following it.
 
 This differs from [`TimeSeriesSplit`](@ref) (forward-only, train always
 precedes test) and from [`KFold`](@ref) (no temporal ordering). It
-matches the "blocked CV" used in time-series / spatial-statistics
-literature (Bergmeir & Benítez 2012, Roberts et al. 2017) when train
-samples should not be drawn from arbitrary positions but the test
-block must still be embedded in a longer train history.
+matches the blocked CV of the time-series and spatial-statistics
+literature.
 
 A `gap` window (in observations) is removed from the train cohort on
 **both sides** of the test block to mitigate leakage from
@@ -44,6 +42,10 @@ end
 # Single-input shorthand when the timestamps are also the data.
 cvs = partition(timestamps, BlockedCV(4))
 ```
+
+# References
+- [Bergmeir and Benítez, Inf. Sci. 191, 192 (2012)](@cite bergmeirUse12)
+- [Roberts et al., Ecography 40, 913 (2017)](@cite robertsCrossvalidation17)
 """
 struct BlockedCV <: AbstractCVStrategy
     k::Int

@@ -3,7 +3,7 @@ using Distances, MLUtils
 """
     KennardStoneSplit(metric = Euclidean(); lazy = false) <: AbstractSplitStrategy
 
-Kennard-Stone (CADEX) algorithm for train/test splitting.
+Kennard–Stone (CADEX) algorithm for train/test splitting.
 
 By default the full N×N distance matrix is computed first. With `lazy = true`,
 distances are computed when needed instead: O(N) memory, at the cost of computing
@@ -21,6 +21,9 @@ X_train, X_test = splitdata(res, X)
 res = partition(X, KennardStoneSplit(Cityblock()); train = 70, test = 30)
 res = partition(X, KennardStoneSplit(; lazy = true); train = 70, test = 30)
 ```
+
+# References
+- [Kennard and Stone, Technometrics 11, 137 (1969)](@cite kennardComputer69)
 """
 struct KennardStoneSplit{M <: Distances.SemiMetric} <: AbstractSplitStrategy
     metric::M

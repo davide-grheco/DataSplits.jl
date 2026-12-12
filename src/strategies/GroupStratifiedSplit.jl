@@ -4,7 +4,7 @@ using Statistics: std, mean
 """
     GroupStratifiedSplit(allocation::Symbol; n=nothing) <: AbstractSplitStrategy
 
-Group-stratified train/test splitting with flexible allocation methods.
+Group-stratified train/test splitting with a choice of allocation methods.
 
 Groups are passed as a vector of membership IDs via the `groups=` keyword.
 Any grouping is valid: cluster assignments, patient IDs, scaffold labels,
@@ -36,8 +36,7 @@ res = partition(X, GroupStratifiedSplit(:equal; n=5);
 ```
 
 # References
-May, R. J.; Maier, H. R.; Dandy, G. C. Data Splitting for Artificial Neural Networks
-Using SOM-Based Stratified Sampling. *Neural Networks* 2010, 23(2), 283–294.
+- [May, Maier and Dandy, Neural Netw. 23, 283 (2010)](@cite mayData10)
 """
 struct GroupStratifiedSplit <: AbstractSplitStrategy
     allocation::Symbol

@@ -15,6 +15,9 @@ samples between train and test sets.
 res = partition(X, MoraisLimaMartinSplit(); train=80, test=20)
 res = partition(X, MoraisLimaMartinSplit(; swap_frac=0.05); train=80, test=20)
 ```
+
+# References
+- [Morais et al., Bioinformatics 35, 5257 (2019)](@cite moraisImproving19)
 """
 struct MoraisLimaMartinSplit{T <: Real, M <: Distances.SemiMetric} <: AbstractSplitStrategy
     swap_frac::T
