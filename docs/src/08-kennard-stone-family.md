@@ -18,11 +18,9 @@ stochastic perturbation:
 | [`MDKSSplit`](@ref)             | `X` + `y`       | Uses a covariance-aware distance for the predictors  |
 | [`MoraisLimaMartinSplit`](@ref) | `X`             | Randomly perturbs a Kennard–Stone selection          |
 
-These strategies are primarily useful for training set design. They deliberately select observations to cover a chosen
-space; the observations left over are therefore determined by the selection procedure and should not automatically be
-interpreted as a representative prospective test set. See [Distance-Based Splitting](04-distance-based.md) for the
-distinction between sample selection and performance evaluation. Performance estimated on the complement of these
-selections can be biased in either direction [xuSplitting18, crucittiTrain26](@cite).
+These strategies design training sets; the observations left over are not a representative test set, and performance
+estimated on them can be biased in either direction [xuSplitting18, crucittiTrain26](@cite). See
+[Training-set design is not performance evaluation](@ref).
 
 ## Kennard–Stone
 
@@ -43,24 +41,8 @@ metric. Observations not selected for training form the complementary cohort.
 
 [`CADEXSplit`](@ref) is an alias for [`KennardStoneSplit`](@ref).
 
-### Custom distance metrics
-
-Euclidean distance is used by default, but another metric can be supplied when it better represents similarity in the
-application:
-
-```julia
-using Distances
-
-res = partition(
-    X,
-    KennardStoneSplit(Cityblock());
-    train = 0.8,
-    test = 0.2,
-)
-```
-
-The selected subset depends directly on the metric and on the representation of `X`. Scaling, dimensionality reduction,
-or other scientifically justified transformations may therefore substantially change the selection.
+Euclidean distance is used by default; pass another metric as the first argument, e.g. `KennardStoneSplit(Cityblock())`.
+The selection depends directly on the metric and on how `X` is scaled; see [The distance metric matters](@ref).
 
 ## SPXY: incorporating the response
 
@@ -147,21 +129,11 @@ interpreted as providing the same geometric design with added randomness at no c
 
 Initialising the random-number generator with the same seed makes the stochastic selection reproducible.
 
-## Distance metrics, scaling, and extreme observations
+## Extreme observations
 
-Distance-based selection is only meaningful when the chosen representation and metric reflect scientifically relevant
-similarity.
-
-Euclidean distance is sensitive to feature scale, so variables measured on large numerical ranges can dominate the
-selection. Standardisation or another appropriate transformation should therefore be considered when variables have
-incomparable units or scales.
-
-Distance-based methods can also preferentially select extreme observations because those observations are far from the
-current selected set. Whether an extreme sample represents an important boundary of the application domain or an
-anomalous observation should be assessed using domain knowledge rather than distance alone.
-
-For a broader discussion of feature-space coverage and distance metrics, see
-[Distance-Based Splitting](04-distance-based.md).
+Maximin selection favours extreme observations, because they are far from the current selection. Whether an extreme
+sample marks an important boundary of the application domain or is an anomaly should be judged with domain knowledge
+rather than distance alone.
 
 ## Comparing the selections
 
