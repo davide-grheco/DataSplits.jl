@@ -38,7 +38,7 @@ res = partition(X, DuplexSplit(; lazy = true); train = 70, test = 30)
 
 # References
 Snee, R. D. Validation of Regression Models: Methods and Examples.
-*Technometrics* 1977, 19(4), 415–428. <https://doi.org/10.2307/1267881>.
+*Technometrics* 1977, 19(4), 415–428. <https://doi.org/10.1080/00401706.1977.10489581>.
 """
 struct DuplexSplit{M <: Distances.SemiMetric} <: AbstractSplitStrategy
     metric::M

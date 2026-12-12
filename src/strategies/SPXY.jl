@@ -54,7 +54,7 @@ fallback_from_data(::SPXYSplit) = ()
 """
     MDKSSplit(; lazy=false)
 
-Minimum Dissimilarity Kennard–Stone (MDKS) split: [`SPXYSplit`](@ref) with the
+Mahalanobis distance Kennard–Stone (MDKS) split: [`SPXYSplit`](@ref) with the
 Mahalanobis distance for `X`, from the covariance of `X`, and Euclidean distance for `y`.
 
 # Fields

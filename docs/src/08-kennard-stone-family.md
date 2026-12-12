@@ -21,8 +21,8 @@ stochastic perturbation:
 These strategies are primarily useful for training set design. They deliberately select observations to cover a chosen
 space; the observations left over are therefore determined by the selection procedure and should not automatically be
 interpreted as a representative prospective test set. See [Distance-Based Splitting](04-distance-based.md) for the
-distinction between sample selection and performance evaluation. While this family of algorithms is widely known in
-specific fields, it is known to overestimate the performance of models [crucittiTrain26](@cite).
+distinction between sample selection and performance evaluation. Performance estimated on the complement of these
+selections can be biased in either direction [xuSplitting18, crucittiTrain26](@cite).
 
 ## Kennard–Stone
 
@@ -40,10 +40,6 @@ poorly covered by the current selection.
 
 The resulting training set is therefore spread broadly through the feature space according to the chosen distance
 metric. Observations not selected for training form the complementary cohort.
-
-The following examples use the Boston housing dataset. The predictors are standardised because the distance-based
-strategies are sensitive to feature scale. To make differences between the selection methods easier to observe, only 20%
-of the observations are selected for training.
 
 [`CADEXSplit`](@ref) is an alias for [`KennardStoneSplit`](@ref).
 
@@ -130,8 +126,8 @@ dimensionality reduction, regularisation, or an explicitly chosen distance metri
 empirical Mahalanobis distance directly.
 
 Like SPXY, MDKS uses the response during selection and therefore requires `y` to be available for the candidate pool.
-The MDKS algorithm is equivalent to the SPXY algorithm, but uses the Mahalanobis distance. To choose a different metric,
-use [`SPXYSplit`](@ref).
+`MDKSSplit()` selects the same samples as `SPXYSplit` with a Mahalanobis `metric_X` built from the covariance of `X`; use
+[`SPXYSplit`](@ref) to choose any other metric.
 
 ## Morais–Lima–Martin — stochastic perturbation
 
@@ -170,8 +166,8 @@ For a broader discussion of feature-space coverage and distance metrics, see
 ## Comparing the selections
 
 The strategies can be compared visually by applying them to the same two-dimensional feature space. The following
-example uses two predictors from the Boston housing dataset and selects 20% of the observations for training. A random
-split is included as a baseline.
+example uses two predictors from the Boston housing dataset, standardised because the strategies are sensitive to
+feature scale, and selects 20% of the observations for training. A random split is included as a baseline.
 
 ```@example ks_family
 using DataSplits
@@ -239,8 +235,8 @@ function selection_plot(split, title)
         x1,
         x2;
         label = "Candidate",
-        xlabel = "x",
-        ylabel = "y",
+        xlabel = "Rm",
+        ylabel = "LStat",
         title = title,
         markersize = 1,
         markerstrokewidth = 0,

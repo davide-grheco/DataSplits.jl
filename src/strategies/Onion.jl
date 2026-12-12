@@ -29,8 +29,8 @@ X_train, X_test = splitdata(res, X)
 
 # References
 Gallagher, N.B.; O'Sullivan, D. *Selection of Representative Learning and Test
-Sets Using the Onion Method.* Eigenvector Research Technical Report (2022).
-https://eigenvector.com/wp-content/uploads/2022/10/Onion_SampleSelection.pdf
+Sets Using the Onion Method.* Eigenvector Research Technical Report (2020).
+<https://doi.org/10.13140/RG.2.2.25372.67202>.
 
 # See also
 [`XYOnionSplit`](@ref) — joint X–y variant of this algorithm.

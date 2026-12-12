@@ -72,9 +72,8 @@ end
 """
     NestedCV(outer::AbstractCVStrategy, inner::AbstractCVStrategy) <: AbstractCVStrategy
 
-Nested cross-validation — combine an outer CV (for unbiased performance
-estimation) with an inner CV (for hyperparameter selection within each
-outer training cohort).
+Nested cross-validation: an outer CV for performance estimation, and an inner
+CV for hyperparameter selection within each outer training cohort.
 
 For each fold of `outer`, the outer test cohort is held out and the
 outer training cohort is itself partitioned by `inner`. The result is a

@@ -7,9 +7,9 @@ Combinatorial Purged k-fold cross-validation (CPCV).
 
 Generalises [`PurgedKFold`](@ref) by exhaustively testing all possible
 combinations of `n_test_folds` out of `k` time-ordered folds, rather than
-testing each fold exactly once.  This produces `C(k, n_test_folds)` train/test
-pairs, each independently purged and embarked, eliminating the path-dependency
-of standard walk-forward validation.
+testing each fold exactly once. This produces `C(k, n_test_folds)` train/test
+pairs, each purged and embargoed, and tests every observation in
+`C(k - 1, n_test_folds - 1)` folds.
 
 Each test set is the union of `n_test_folds` contiguous time blocks; each train
 set is the complement of the test set and its exclusion windows.  Purging and
@@ -31,7 +31,6 @@ immediately **after** each test block are removed.
 - The number of resulting folds grows combinatorially: `C(k, n_test_folds)`.
   For `k=6, n_test_folds=2` this gives 15 folds; for `k=8, n_test_folds=3`,
   56 folds.
-- Average performance across all folds to obtain a path-independent estimate.
 
 # Examples
 ```julia

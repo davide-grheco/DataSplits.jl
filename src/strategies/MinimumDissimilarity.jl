@@ -1,9 +1,9 @@
 """
     MinimumDissimilaritySplit(; distance_cutoff=0.35, metric=Euclidean(), lazy=false)
 
-Greedy dissimilarity selection (Clark 1997): [`OptiSimSplit`](@ref) with
-`max_subsample_size = 1` (considers only one candidate per iteration). Returns an
-`OptiSimSplit`.
+Minimum dissimilarity selection (Clark 1997): [`OptiSimSplit`](@ref) with
+`max_subsample_size = 1`, which adds one random candidate outside `distance_cutoff`
+of the selection per iteration. Returns an `OptiSimSplit`.
 
 # Arguments
 - `distance_cutoff`: Similarity threshold (default: 0.35).

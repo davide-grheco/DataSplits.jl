@@ -125,8 +125,8 @@ test_loader = DataLoader(
 )
 ```
 
-When multiple data sources are supplied, trainview and testview return tuples of corresponding views. These can be
-consumed directly by DataLoader, keeping predictors and targets aligned.
+When multiple data sources are supplied, `trainview` and `testview` return tuples of corresponding views. These can be
+consumed directly by `DataLoader`, keeping predictors and targets aligned.
 
 The resulting loader can be used directly in a Flux training loop:
 
@@ -232,8 +232,6 @@ y_train, y_test = splitdata(res, y)
 ```
 
 For a three-way split, it returns training, validation, and test subsets:
-
-Aligned data sources can be split using the same result:
 
 ```@example basic
 y_train, y_val, y_test = splitdata(threeway, y)
@@ -389,10 +387,8 @@ X_matrix = permutedims(X_rows)
 ```
 
 The first matrix has 150 rows × 4 features, whereas the matrix passed to matrix-oriented DataSplits strategies has 4
-features × 150 observations.
-
-If your data store samples in rows, transpose or permute them before passing them to strategies that operate on feature
-matrices:
+features × 150 observations. If a matrix stores samples in rows, transpose it with `permutedims` as above before passing
+it to DataSplits.
 
 For Tables.jl-compatible inputs, rows are interpreted as observations. DataSplits performs the required conversion
 internally when a strategy needs a feature-by-observation matrix.

@@ -13,7 +13,7 @@ distinct designs:
 These designs answer different scientific questions and should not be used interchangeably.
 
 For example, repeated measurements from the same patient should usually be kept together when evaluating performance on
-new patients. In contrast, if future predictions patients already represented during training, splitting observations
+new patients. In contrast, if future predictions concern patients already represented during training, splitting observations
 within each patient may be appropriate. The correct design therefore depends on the intended deployment population
 rather than on the presence of groups alone [mayData10, robertsCrossvalidation17](@cite).
 

@@ -14,10 +14,8 @@ Laplacian, embeds the data in the space spanned by its `n_clusters` smallest
 eigenvectors, clusters with k-means, then assigns clusters to the training and
 test cohorts (see Notes below).
 
-Spectral splitting tends to produce train and test sets that are more
-structurally separated than random or Kennard–Stone splits: samples within the
-same cluster are similar; samples in different clusters are dissimilar.  This
-creates a harder, more realistic evaluation scenario.
+Whole clusters go to one cohort, so train and test are more separated than in a
+random split.
 
 # Fields
 - `n_clusters::Int`: Number of spectral clusters / k-means centres (default `10`).
@@ -41,9 +39,8 @@ res = partition(X, SpectralSplit(20); train = 0.8, test = 0.2)
 ```
 
 # References
-Klarner et al. A tougher molecular data split: spectral split.
-Oxford Protein Informatics Group Blog (2024).
-<https://www.blopig.com/blog/2024/12/a-tougher-molecular-data-split-spectral-split/>.
+Klarner, L. et al. Drug Discovery under Covariate Shift with Domain-Informed Prior
+Distributions over Functions. arXiv 2023. <https://doi.org/10.48550/arXiv.2307.15073>.
 
 Ng, A. Y.; Jordan, M. I.; Weiss, Y. On Spectral Clustering: Analysis and an
 Algorithm. *NeurIPS* 2001.
