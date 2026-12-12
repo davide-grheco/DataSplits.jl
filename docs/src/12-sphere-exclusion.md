@@ -18,7 +18,7 @@ argument to any group-aware split or CV strategy.
 3. Assign to that cluster every unassigned sample within `radius` of the centre.
 4. Repeat until all samples are assigned.
 
-The number of clusters is determined automatically by `radius` — smaller radii produce more, smaller clusters; larger
+The number of clusters is determined automatically by `radius`: smaller radii produce more, smaller clusters; larger
 radii produce fewer, larger ones.
 
 ## Usage
@@ -59,9 +59,9 @@ Because centres are taken in data order, reordering the samples can change the c
 
 `sphere_exclusion` returns a [`SphereExclusionResult`](@ref) with:
 
-- `assignments::Vector{Int}` — cluster ID per sample (1-based).
-- `radius::Float64` — the radius that was used.
-- `metric::Distances.SemiMetric` — the metric that was used.
+- `assignments::Vector{Int}`: cluster ID per sample (1-based).
+- `radius::Float64`: the radius that was used.
+- `metric::Distances.SemiMetric`: the metric that was used.
 
 The result implements the `Clustering.ClusteringResult` interface, so the Clustering.jl accessors `assignments`,
 `nclusters` and `counts` work after `using Clustering`.

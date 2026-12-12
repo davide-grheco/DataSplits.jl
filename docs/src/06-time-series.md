@@ -25,7 +25,7 @@ Train/test boundaries therefore fall between distinct time values rather than sp
 same time point. This is useful when several observations share a timestamp, for example when multiple instruments,
 locations, or experimental units are recorded on the same day.
 
-## TimeSplit — single train/test cutoff
+## TimeSplit: single train/test cutoff
 
 [`TimeSplit`](@ref) creates one train/test partition after ordering observations by time. For prospective evaluation,
 the earlier observations are used for training and the later observations for evaluation.
@@ -77,7 +77,7 @@ observations precede the training observations.
 Because observations with equal timestamps are kept together, the requested cohort proportions may not always be
 achievable exactly.
 
-## TimeSeriesSplit — expanding or rolling window CV
+## TimeSeriesSplit: expanding or rolling window CV
 
 [`TimeSeriesSplit`](@ref) produces `k` folds in chronological order. Fold `i` trains on the observations before chunk
 `i+1` and tests on chunk `i+1`. By default the training window grows across folds (expanding window); set
@@ -117,10 +117,10 @@ length(folds(gapped))
 A gap can be useful when neighbouring observations are strongly dependent or when feature or target windows overlap
 across the train/test boundary.
 
-## BlockedCV — test block surrounded by train
+## BlockedCV: test block surrounded by train
 
 [`BlockedCV`](@ref) divides the data into `k` contiguous blocks [robertsCrossvalidation17, bergmeirUse12](@cite). Each
-block takes a turn as the test set while all other blocks — both before and after — form the training set. A symmetric
+block takes a turn as the test set while all other blocks, both before and after, form the training set. A symmetric
 `gap` is removed on both sides of the test block to buffer against autocorrelation.
 
 ```@example time
@@ -147,7 +147,7 @@ evaluation periods, it should not be used when the deployment task requires stri
 The gap can reduce dependence across the boundary of the held-out block, but the appropriate gap size depends on the
 temporal structure of the application.
 
-## PurgedKFold — purging and embargo
+## PurgedKFold: purging and embargo
 
 [`PurgedKFold`](@ref) is designed for settings where neighbouring observations can share information because their
 features, labels, or prediction horizons extend across time. This problem is particularly common in event-based

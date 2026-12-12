@@ -28,7 +28,7 @@ end
 """
     TargetPropertyHigh()
 
-Alias for `TargetPropertySplit(:high)` — selects the highest-valued
+Alias for `TargetPropertySplit(:high)`: selects the highest-valued
 observations for the training set.
 """
 TargetPropertyHigh() = TargetPropertySplit(:high)
@@ -36,7 +36,7 @@ TargetPropertyHigh() = TargetPropertySplit(:high)
 """
     TargetPropertyLow()
 
-Alias for `TargetPropertySplit(:low)` — selects the lowest-valued
+Alias for `TargetPropertySplit(:low)`: selects the lowest-valued
 observations for the training set.
 """
 TargetPropertyLow() = TargetPropertySplit(:low)

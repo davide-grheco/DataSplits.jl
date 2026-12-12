@@ -10,7 +10,7 @@ next-outermost to the test set; remaining samples are assigned randomly in
 the requested proportion.
 
 This is the X-only counterpart of [`XYOnionSplit`](@ref): target values are not
-used.  The split sizes are approximate — rounding in each layer means the final
+used. The split sizes are approximate: rounding in each layer means the final
 train/test counts may differ slightly from the requested percentages.
 
 # Fields
@@ -33,7 +33,7 @@ Sets Using the Onion Method.* Eigenvector Research Technical Report (2020).
 <https://doi.org/10.13140/RG.2.2.25372.67202>.
 
 # See also
-[`XYOnionSplit`](@ref) — joint X–y variant of this algorithm.
+[`XYOnionSplit`](@ref), the joint X–y variant of this algorithm.
 """
 struct OnionSplit <: AbstractSplitStrategy
     n_layers::Int

@@ -328,11 +328,11 @@ training portion of each fold.
 Some splitting strategies require information in addition to the data being split. These inputs are passed as keyword
 arguments to [`partition`](@ref):
 
-- `target` — response, property, or class labels, used by strategies such as [`SPXYSplit`](@ref) and
+- `target`: response, property, or class labels, used by strategies such as [`SPXYSplit`](@ref) and
   [`StratifiedKFold`](@ref).
-- `time` — timestamps or another temporal ordering variable, used by strategies such as [`TimeSplit`](@ref),
+- `time`: timestamps or another temporal ordering variable, used by strategies such as [`TimeSplit`](@ref),
   [`TimeSeriesSplit`](@ref), and [`BlockedCV`](@ref).
-- `groups` — group membership, used by strategies such as [`GroupShuffleSplit`](@ref) and [`GroupKFold`](@ref).
+- `groups`: group membership, used by strategies such as [`GroupShuffleSplit`](@ref) and [`GroupKFold`](@ref).
 
 For example:
 

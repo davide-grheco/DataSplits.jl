@@ -4,7 +4,7 @@ CurrentModule = DataSplits
 
 # Why Splitting Matters
 
-Data splitting is one of the first and most important decisions in model development. Before fitting a model, you need
+Data splitting is one of the first decisions in model development, and it shapes every result that follows. Before fitting a model, you need
 to decide which data you will use, how to select an appropriate model, and how to evaluate if the model is useful.
 
 A typical modelling workflow separates three stages [pizarroMultiple02](@cite):

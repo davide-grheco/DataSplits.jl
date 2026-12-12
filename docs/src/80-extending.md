@@ -11,11 +11,10 @@ and result wrapping.
 ## Checklist
 
 1. Choose the right abstract supertype.
-   - [`AbstractSplitStrategy`](@ref) — single-pass strategies that return a [`TrainTestSplit`](@ref) (or
-     [`TrainValTestSplit`](@ref)).
-   - [`AbstractCVStrategy`](@ref) — cross-validation strategies whose fold sizes are fixed by the strategy itself
+   - [`AbstractSplitStrategy`](@ref): single-pass strategies that return a [`TrainTestSplit`](@ref).
+   - [`AbstractCVStrategy`](@ref): cross-validation strategies whose fold sizes are fixed by the strategy itself
      (typically via `k`).
-   - [`AbstractResamplingCVStrategy`](@ref) — CV strategies whose folds are independent random splits sized by the
+   - [`AbstractResamplingCVStrategy`](@ref): CV strategies whose folds are independent random splits sized by the
      caller (`train`/`test` per fold).
 2. Declare the auxiliary slots your strategy reads with [`consumes`](@ref) and (optionally)
    [`fallback_from_data`](@ref).
@@ -31,12 +30,12 @@ consumes(alg)           -> NTuple{N,Symbol}    # subset of (:data, :target, :tim
 fallback_from_data(alg) -> NTuple{N,Symbol}    # subset of consumes(alg)
 ```
 
-`consumes` lists every slot the strategy reads — `partition` uses this to validate keyword arguments and length-check
+`consumes` lists every slot the strategy reads; `partition` uses this to validate keyword arguments and length-check
 the slot vectors. `fallback_from_data` is the subset of consumed slots for which `data` itself may stand in when the
 caller omits the keyword (e.g. `partition(timestamps, TimeSplit(); …)` works because `TimeSplit` declares
 `fallback_from_data = (:time,)`).
 
-The default is `()` for both — your strategy reads no auxiliary slots and accepts no fallbacks. The special `:data` slot
+The default is `()` for both: the strategy reads no auxiliary slots and accepts no fallbacks. The special `:data` slot
 does not add a keyword argument. Declaring it in `consumes` instructs `partition` to convert `data` to a
 features×samples matrix (`_to_feature_matrix`) before forwarding it to `_partition`. Use it when your strategy operates
 directly on the feature matrix (as all distance-based strategies do). Omit it if your strategy only needs indices or
@@ -45,20 +44,20 @@ auxiliary vectors.
 ## `_partition` contract
 
 ```julia
-# AbstractSplitStrategy — single-pass
+# AbstractSplitStrategy: single-pass
 _partition(data, alg::MyStrategy;
            n_train, n_test,
            target, time, groups,
            rng,
            kwargs...) -> AbstractSplitResult
 
-# AbstractCVStrategy — fold sizes intrinsic to the strategy
+# AbstractCVStrategy: fold sizes intrinsic to the strategy
 _partition(data, alg::MyCV;
            target, time, groups,
            rng,
            kwargs...) -> CrossValidationSplit
 
-# AbstractResamplingCVStrategy — caller-sized resamples
+# AbstractResamplingCVStrategy: caller-sized resamples
 _partition(data, alg::MyResamplingCV;
            n_train, n_test,
            target, time, groups,
@@ -72,7 +71,7 @@ the resolved vectors or `nothing` (only forwarded if your strategy declares them
 
 Use [`MLUtils.numobs`](https://juliaml.github.io/MLUtils.jl/) for the observation count and
 [`MLUtils.getobs`](https://juliaml.github.io/MLUtils.jl/) / [`MLUtils.obsview`](https://juliaml.github.io/MLUtils.jl/)
-for container-agnostic access. Return indices in `1:N` — never the materialised data.
+for container-agnostic access. Return indices in `1:N`, never the materialised data.
 
 ## Example: a single-pass strategy
 
@@ -126,8 +125,9 @@ Because `(:groups,)` is also in `fallback_from_data`, the shorthand `partition(g
 If your strategy returns a custom subtype of [`AbstractSplitResult`](@ref) rather than `TrainTestSplit` /
 `TrainValTestSplit` / `CrossValidationSplit`, also implement:
 
-- [`splitdata`](@ref) and [`splitview`](@ref) — for the two-argument materialisation calls.
-- [`trainindices`](@ref), [`testindices`](@ref), and (if applicable) [`valindices`](@ref) — the stable accessor
+- [`splitdata`](@ref) and [`splitview`](@ref), for the two-argument materialisation calls.
+- [`trainview`](@ref), [`testview`](@ref), [`traindata`](@ref) and [`testdata`](@ref), for per-cohort access.
+- [`trainindices`](@ref), [`testindices`](@ref), and (if applicable) [`valindices`](@ref), the stable accessor
   contract.
 - Iteration if you want destructuring (`train, test = res`).
 
@@ -136,6 +136,5 @@ See `NestedFold` in `src/strategies/NestedCV.jl` for a worked example of a custo
 ## Validation
 
 Cohort sizes are validated by `partition`, so `_partition` does not need to check them again. Validate the strategy's
-own parameters (e.g. a swap rate that must lie in `(0, 1)`) in its constructor. Throw `SplitParameterError`
-for invalid parameters and `SplitInputError` for malformed inputs — see
-[Core API Reference](03-core-api-reference.md#Exceptions).
+own parameters (e.g. a swap rate that must lie in `(0, 1)`) in its constructor. Throw `SplitParameterError` for invalid
+parameters and `SplitInputError` for malformed inputs; see [Core API Reference](03-core-api-reference.md#Exceptions).

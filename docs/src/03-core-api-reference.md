@@ -5,8 +5,8 @@ CurrentModule = DataSplits
 # Core API Reference
 
 DataSplits expects matrices to follow the Julia ML convention: **columns are samples, rows are features**. Transpose
-row-major data before passing it in. For Tables.jl inputs rows are samples — the conversion to F×N is handled internally
-where required.
+row-major data before passing it in. For Tables.jl inputs rows are samples; the conversion to F × N is handled
+internally where required.
 
 All split strategies return indices in `1:N`. Materialise subsets through [`splitdata`](@ref) / [`splitview`](@ref) (or
 the cohort-specific accessors below) rather than indexing directly.
@@ -48,11 +48,11 @@ abstract type AbstractResamplingCVStrategy <: AbstractCVStrategy end
 
 Dispatch on these governs the `partition` method called:
 
-- [`AbstractSplitStrategy`](@ref) — single-pass strategies, called with `train`/`test` (or `train`/`validation`/`test`
+- [`AbstractSplitStrategy`](@ref): single-pass strategies, called with `train`/`test` (or `train`/`validation`/`test`
   in the 3-cohort form).
-- [`AbstractCVStrategy`](@ref) — CV strategies whose fold sizes are fixed by the strategy itself (`k`, `n_splits`).
+- [`AbstractCVStrategy`](@ref): CV strategies whose fold sizes are fixed by the strategy itself (`k`, `n_splits`).
   Called without `train`/`test`.
-- [`AbstractResamplingCVStrategy`](@ref) — CV strategies whose folds are independent random splits sized by the caller.
+- [`AbstractResamplingCVStrategy`](@ref): CV strategies whose folds are independent random splits sized by the caller.
   Called with `train`/`test`.
 
 ## Result types
@@ -74,10 +74,10 @@ struct CrossValidationSplit{T<:AbstractSplitResult} <: AbstractSplitResult
 end
 ```
 
-All three iterate naturally — `train, test = res`, `train, val, test = res3`, `for fold in cvs`. `CrossValidationSplit`
+All three can be destructured or iterated: `train, test = res`, `train, val, test = res3`, `for fold in cvs`. `CrossValidationSplit`
 additionally supports `cvs[i]`, `cvs[range]`, `first(cvs)`, `last(cvs)`, `length(cvs)`.
 
-Strategies should never expose these fields directly — read indices via the accessors below.
+The fields are internal; read indices through the accessors below.
 
 ## Result accessors
 
@@ -115,8 +115,8 @@ testdata(res, data...)
 valdata(res, data...)
 ```
 
-When called with a single data source the result is the view (or copy) directly; with two or more it is a `Tuple` —
-convenient for `Flux.DataLoader` and similar.
+When called with a single data source the result is the view (or copy) directly; with two or more it is a `Tuple`,
+which `Flux.DataLoader` and similar loaders accept.
 
 ## Trait surface
 

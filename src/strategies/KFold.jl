@@ -22,7 +22,7 @@ folds form the training set. Equivalent in spirit to scikit-learn's `KFold`.
 # Deterministic (default).
 cvs = partition(X, KFold(5))
 
-# Shuffled — different seeds give different fold assignments.
+# Shuffled: different seeds give different fold assignments.
 cvs = partition(X, KFold(5; shuffle = true); rng = MersenneTwister(42))
 
 for (X_train, X_test) in splitview(cvs, X)

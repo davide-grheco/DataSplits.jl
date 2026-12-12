@@ -23,13 +23,13 @@ Same as `StratifiedKFold`:
 - **Float `target`**: targets are binned into `bins` quantile-based bins.
 
 Within each class/bin, members are randomly shuffled and the global
-train fraction is applied locally — `round(Int, n_train * |class| / N)`
+train fraction is applied locally: `round(Int, n_train * |class| / N)`
 go to train, the rest to test. Rounding remainder is absorbed in the
 last class processed so totals match `n_train` / `n_test` exactly.
 
 # Notes
-- `n_train + n_test == N` (project-wide invariant — sklearn allows
-  dropping observations, this package does not).
+- `n_train + n_test == N`, as everywhere in this package; sklearn allows
+  dropping observations.
 - Each class needs at least 2 members so that both cohorts can
   receive a representative; otherwise a `SplitParameterError` is
   raised. Reduce `bins` for continuous targets if you hit it.

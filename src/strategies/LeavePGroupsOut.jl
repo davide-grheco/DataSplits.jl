@@ -9,7 +9,7 @@ observations belonging to those `p` groups, and the train cohort is
 everything else.
 
 Equivalent to scikit-learn's `LeavePGroupsOut`. The number of folds is
-`binomial(n_groups, p)`, which grows quickly — pick `p` accordingly.
+`binomial(n_groups, p)`, which grows quickly with `p`.
 
 Groups are passed via the `groups=` keyword (or, by fallback, `data` itself
 plays that role).
@@ -19,8 +19,8 @@ plays that role).
   `1 ≤ p < n_groups`).
 
 # Constructors
-- `LeavePGroupsOut(p)` — generic constructor.
-- `LeaveOneGroupOut()` — convenience alias for `LeavePGroupsOut(1)`.
+- `LeavePGroupsOut(p)`: generic constructor.
+- `LeaveOneGroupOut()`: alias for `LeavePGroupsOut(1)`.
 
 # Examples
 ```julia
@@ -44,7 +44,7 @@ LeavePGroupsOut(p::Integer) = LeavePGroupsOut(Int(p))
 """
     LeaveOneGroupOut()
 
-Alias for `LeavePGroupsOut(1)` — produces one fold per unique group.
+Alias for `LeavePGroupsOut(1)`: one fold per unique group.
 """
 LeaveOneGroupOut() = LeavePGroupsOut(1)
 

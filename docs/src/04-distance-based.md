@@ -4,7 +4,7 @@ CurrentModule = DataSplits
 
 # Distance-Based Splitting
 
-Distance-based strategies in DataSplits are best understood as sample-subset selection methods. Rather than selecting
+Distance-based strategies in DataSplits are sample-subset selection methods. Rather than selecting
 training observations according to their frequency in the observed data, they deliberately choose observations that
 cover a feature space, a response range, or both.
 

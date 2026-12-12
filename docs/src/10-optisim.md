@@ -47,7 +47,7 @@ res = partition(X, OptiSimSplit(; max_subsample_size = 20); train = 0.8, test = 
 # Maximum dissimilarity: every remaining candidate per step.
 res = partition(X, MaximumDissimilaritySplit(); train = 0.8, test = 0.2)
 
-# Large datasets — lazy distances.
+# Large datasets: lazy distances.
 res = partition(X, OptiSimSplit(; max_subsample_size = 10, lazy = true); train = 0.8, test = 0.2)
 res = partition(X, MinimumDissimilaritySplit(; lazy = true); train = 0.8, test = 0.2)
 res = partition(X, MaximumDissimilaritySplit(; lazy = true); train = 0.8, test = 0.2)

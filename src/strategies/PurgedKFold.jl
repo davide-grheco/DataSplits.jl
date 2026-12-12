@@ -24,7 +24,7 @@ counterpart of sklearn's `KFold` adapted for time series.
 # Atomicity rule
 
 Observations sharing the same timestamp are never split between train
-and test of the same fold — block boundaries fall between distinct
+and test of the same fold: block boundaries fall between distinct
 time values, mirroring [`TimeSeriesSplit`](@ref) and [`BlockedCV`](@ref).
 `purge` and `embargo` are measured in observations and may trim partial
 blocks of equal timestamps from the train side; no row ever leaks into

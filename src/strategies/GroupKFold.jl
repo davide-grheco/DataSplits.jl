@@ -21,7 +21,7 @@ plays that role).
   whether or not shuffling is enabled. Mirrors sklearn's `GroupKFold`.
 - When `shuffle=false`, groups are processed in **descending order of size**
   (the classic deterministic balancing). When `shuffle=true`, they are
-  processed in a randomly permuted order — folds remain balanced but no
+  processed in a randomly permuted order; folds remain balanced but no
   longer follow size order.
 
 # Examples
@@ -29,7 +29,7 @@ plays that role).
 # Deterministic (default).
 cvs = partition(X, GroupKFold(5); groups = patient_ids)
 
-# Shuffled — different seeds give different fold compositions.
+# Shuffled: different seeds give different fold compositions.
 cvs = partition(X, GroupKFold(5; shuffle = true);
                 groups = patient_ids, rng = MersenneTwister(42))
 
