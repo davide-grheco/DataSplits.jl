@@ -105,8 +105,6 @@ function _partition(
         end
     end
 
-    # Global total per class, used to normalise the scoring so rare and
-    # abundant classes contribute on the same scale (sklearn's y_distr).
     class_total = zeros(Int, C)
     for b in 1:n_groups
         class_total .+= group_class_counts[b]
