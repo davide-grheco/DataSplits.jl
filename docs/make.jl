@@ -20,6 +20,7 @@ makedocs(;
     sitename = "DataSplits.jl",
     format = Documenter.HTML(; canonical = "https://davide-grheco.github.io/DataSplits.jl"),
     pages = ["index.md"; numbered_pages],
+    checkdocs = :exports,
     plugins = [bib, CodeBlocks()],
 )
 

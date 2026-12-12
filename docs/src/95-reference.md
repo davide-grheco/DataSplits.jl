@@ -14,4 +14,9 @@ Pages = ["95-reference.md"]
 
 ```@autodocs
 Modules = [DataSplits]
+Private = false
+```
+
+```@docs
+DataSplits.SphereExclusionResult
 ```
