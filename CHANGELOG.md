@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `SPXYSplit` and `MDKSSplit` with a constant target no longer return an invalid split; the target then contributes nothing, as it already did with lazy distances.
 - `OnionSplit` and `XYOnionSplit` accept `Float32` data (and target); they threw a `MethodError` from `BLAS.gemv!`. They now give the same split as for the same values in `Float64`.
 - `OnionSplit` and `XYOnionSplit` no longer throw an `ArgumentError` when the remaining samples are all identical.
+- `OnionSplit` and `XYOnionSplit` throw a `SplitInputError` for NaN or Inf in the data or target, instead of an `ArgumentError` about unsorted indices.
 
 ## [0.3.1] - 2026-10-13
 

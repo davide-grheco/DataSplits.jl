@@ -53,8 +53,10 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    Xf = Float64.(X)  # the engine's BLAS calls and buffers are Float64
-    Xw = s.metric_X === nothing ? mahalanobis_transform(Xf) : Xf
+    Xw = _onion_features(X, s.metric_X)
+    all(isfinite, target) || throw(
+        SplitInputError("XYOnionSplit needs a finite target. Remove or impute NaN and Inf values first."),
+    )
     yf = Float64.(target)
     train_idx, test_idx = _onion_partition!(Xw, yf, n_train, n_test, s.n_layers, rng)
     return TrainTestSplit(train_idx, test_idx)
