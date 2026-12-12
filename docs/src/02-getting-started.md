@@ -400,8 +400,8 @@ indexing with the returned indices manually.
 
 ## Reproducibility
 
-Strategies that involve randomisation, such as [`RandomSplit`](@ref), [`ShuffleSplit`](@ref), and
-[`GroupShuffleSplit`](@ref), accept an `rng` keyword.
+[`partition`](@ref) takes an `rng` keyword, used by strategies that involve randomisation such as
+[`RandomSplit`](@ref), [`ShuffleSplit`](@ref), and [`GroupShuffleSplit`](@ref).
 
 Using the same seeded random-number generator state reproduces the same split:
 

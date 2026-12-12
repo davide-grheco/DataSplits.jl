@@ -92,7 +92,7 @@ end
 - Custom containers must implement `MLUtils.numobs` and `MLUtils.getobs`.
 - Cohort sizes (`train`, `validation`, `test`) are set on `partition`, not on the strategy. They accept integer counts,
   integer percentages (summing to 100), or `(0, 1)` fractions (summing to 1.0).
-- All strategies accept an `rng` keyword for reproducibility.
+- `partition` takes an `rng` keyword; pass a seeded generator to make random strategies reproducible.
 
 ## Contributing
 

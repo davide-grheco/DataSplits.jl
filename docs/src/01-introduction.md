@@ -4,8 +4,9 @@ CurrentModule = DataSplits
 
 # Why Splitting Matters
 
-Data splitting is one of the first decisions in model development, and it shapes every result that follows. Before fitting a model, you need
-to decide which data you will use, how to select an appropriate model, and how to evaluate if the model is useful.
+Data splitting is one of the first decisions in model development, and it shapes every result that follows. Before
+fitting a model, you need to decide which data you will use, how to select an appropriate model, and how to evaluate if
+the model is useful.
 
 A typical modelling workflow separates three stages [pizarroMultiple02](@cite):
 
@@ -46,7 +47,7 @@ relationships.
 
 ## Small datasets
 
-With a small dataset, a single train/test split can be unstable: both the model that is fitted, and the performance
+With a small dataset, a single train/test split can be unstable: both the model that is fitted and the performance
 measured on the test set can depend strongly on which observations happen to fall into each cohort. Cross-validation or
 repeated resampling can reduce the dependence of the estimate on a single random partition.
 
@@ -92,8 +93,9 @@ For forecasting problems, the evaluation procedure should therefore reproduce th
 trained on past observations and evaluated on later ones. This restriction should also apply to data-dependent
 preprocessing and feature construction, which must be fitted using training data only.
 
-A **time-aware split** ([`TimeSeriesSplit`](@ref), [`BlockedCV`](@ref), [`TimeSplit`](@ref)) preserves temporal order by
-training on the past and evaluating on the future.
+A **time-aware split** ([`TimeSplit`](@ref), [`TimeSeriesSplit`](@ref)) preserves temporal order by training on the
+past and evaluating on the future. When the goal is performance across a dependent series rather than forecasting,
+[`BlockedCV`](@ref) and [`PurgedKFold`](@ref) hold out contiguous periods and train on both sides of them.
 
 ## Extrapolation
 
