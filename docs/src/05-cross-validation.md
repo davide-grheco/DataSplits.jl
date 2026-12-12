@@ -280,9 +280,15 @@ length(folds(repeated))
 
 [`RepeatedStratifiedKFold`](@ref) does the same with stratification:
 
-```julia
-cvs = partition(X, RepeatedStratifiedKFold(5; n_repeats = 10);
-                target = labels, rng = MersenneTwister(42))
+```@example cv
+repeated_stratified = partition(
+    X,
+    RepeatedStratifiedKFold(5; n_repeats = 10);
+    target = y,
+    rng = Xoshiro(42),
+)
+
+length(folds(repeated_stratified))
 ```
 
 ## Fold variability is not a standard error
@@ -326,20 +332,26 @@ every possible combination of p held-out observations.
 
 The number of folds produced by leave-p-out grows combinatorially, so exhaustive evaluation quickly becomes expensive.
 
-```julia
-cvs = partition(X, LeaveOneOut())  # N folds
-cvs = partition(X, LeavePOut(3))   # binomial(N, 3) folds; use only for small N
+```@example cv
+(
+    leave_one_out = length(folds(partition(X, LeaveOneOut()))),
+    leave_two_out = binomial(150, 2),
+    leave_three_out = binomial(150, 3),
+)
 ```
 
 More folds do not automatically imply a better performance estimate. Leave-one-out trains on almost the complete dataset
 in every fold, but it can be computationally expensive and may have undesirable statistical properties for model
 selection. The appropriate number of folds depends on the dataset and the modelling problem.
 
-[`LeaveOneGroupOut`](@ref) / [`LeavePGroupsOut`](@ref) apply the same idea to groups:
+[`LeaveOneGroupOut`](@ref) / [`LeavePGroupsOut`](@ref) apply the same idea to groups. With the 18 subjects of
+`sleepstudy`:
 
-```julia
-cvs = partition(X, LeaveOneGroupOut(); groups = batch_ids)  # one batch held out per fold
-cvs = partition(X, LeavePGroupsOut(2); groups = site_ids)   # binomial(n_groups, 2) folds
+```@example group_cv
+(
+    leave_one_subject_out = length(folds(partition(X_sleep, LeaveOneGroupOut(); groups = subjects))),
+    leave_two_subjects_out = length(folds(partition(X_sleep, LeavePGroupsOut(2); groups = subjects))),
+)
 ```
 
 These strategies are useful when performance must be examined systematically across held-out groups, such as individual
@@ -366,10 +378,10 @@ of final performance can be optimistic.
 The outer folds therefore estimate the performance of the complete model-selection procedure and are an alternative to a
 fixed test set evaluation.
 
-```julia
-cvs = partition(X, NestedCV(KFold(5), KFold(3)))
+```@example cv
+nested = partition(X, NestedCV(KFold(5; shuffle = true), KFold(3)); rng = Xoshiro(42))
 
-for outer_fold in folds(cvs)
+for outer_fold in folds(nested)
     inner = innerfolds(outer_fold)
 
     for inner_fold in folds(inner)
@@ -386,6 +398,8 @@ for outer_fold in folds(cvs)
     # Refit the selected procedure on X_tr_outer, y_tr_outer
     # Evaluate on X_te_outer, y_te_outer
 end
+
+first(folds(nested))
 ```
 
 The inner strategy must be a non-resampling [`AbstractCVStrategy`](@ref). Resampling strategies such as
@@ -395,9 +409,10 @@ cohort sizes that [`NestedCV`](@ref) does not propagate.
 Stratified and group-aware strategies can be used for both the inner and outer folds when the corresponding structure
 must be preserved during both model selection and performance estimation:
 
-```julia
-cvs = partition(X, NestedCV(StratifiedKFold(5), StratifiedKFold(3));
-                target = labels)
+```@example cv
+nested_stratified = partition(X, NestedCV(StratifiedKFold(5), StratifiedKFold(3)); target = y)
+
+class_counts(innerfolds(first(folds(nested_stratified))), y)
 ```
 
 ## Predefined fold assignments
@@ -408,14 +423,17 @@ design, benchmark definition, or previously published partition.
 The fold assignment vector specifies which observations belong to each evaluation fold. Negative assignments indicate
 observations that always remain in training and are never evaluated:
 
-```julia
-# 3 folds: obs 1-20 test in fold 0, obs 21-40 in fold 1, obs 41-60 in fold 2.
-test_fold = [fill(0, 20); fill(1, 20); fill(2, 20)]
-cvs = partition(X, PredefinedSplit(test_fold))
+```@example cv
+# Three folds of 50 observations each.
+by_block = partition(X, PredefinedSplit([fill(0, 50); fill(1, 50); fill(2, 50)]))
 
-# Hold-out: last 10 observations are always in train, never tested.
-test_fold = [fill(0, 40); fill(-1, 10)]
-cvs = partition(X, PredefinedSplit(test_fold))
+# One predefined holdout: the last 30 observations are tested, the rest are always in training.
+holdout = partition(X, PredefinedSplit([fill(-1, 120); fill(0, 30)]))
+
+(
+    by_block = [length(testindices(fold)) for fold in folds(by_block)],
+    holdout = [length(testindices(fold)) for fold in folds(holdout)],
+)
 ```
 
 ## Time-dependent data

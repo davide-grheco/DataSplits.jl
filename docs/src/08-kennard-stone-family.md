@@ -273,11 +273,18 @@ plot(
 
 [`KennardStoneSplit`](@ref), [`SPXYSplit`](@ref), and [`MDKSSplit`](@ref) take a `lazy` keyword.
 
-```julia
-partition(X, KennardStoneSplit(; lazy = true); train = 0.8, test = 0.2)
-partition(X, SPXYSplit(; lazy = true); target = y, train = 0.8, test = 0.2)
-partition(X, MDKSSplit(; lazy = true); target = y, train = 0.8, test = 0.2)
+```@example ks_family
+ks_lazy = partition(X, KennardStoneSplit(; lazy = true); train = 0.2, test = 0.8)
+spxy_lazy = partition(X, SPXYSplit(; lazy = true); target = y, train = 0.2, test = 0.8)
+mdks_lazy = partition(X, MDKSSplit(; lazy = true); target = y, train = 0.2, test = 0.8)
+
+(
+    kennard_stone = trainindices(ks_lazy) == trainindices(ks),
+    spxy = trainindices(spxy_lazy) == trainindices(spxy),
+    mdks = trainindices(mdks_lazy) == trainindices(mdks),
+)
 ```
 
 Both modes select the same samples; `lazy = true` trades memory for recomputed distances. See
-[Distance-Based Splitting](04-distance-based.md) and [Estimating memory use](@ref) for when to use it. [`MoraisLimaMartinSplit`](@ref) does not have a lazy mode.
+[Distance-Based Splitting](04-distance-based.md) and [Estimating memory use](@ref) for when to use it.
+[`MoraisLimaMartinSplit`](@ref) does not have a lazy mode.
