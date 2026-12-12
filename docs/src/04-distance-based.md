@@ -4,9 +4,9 @@ CurrentModule = DataSplits
 
 # Distance-Based Splitting
 
-Distance-based strategies in DataSplits are sample-subset selection methods. Rather than selecting
-training observations according to their frequency in the observed data, they deliberately choose observations that
-cover a feature space, a response range, or both.
+Distance-based strategies in DataSplits are sample-subset selection methods. Rather than selecting training
+observations according to their frequency in the observed data, they deliberately choose observations that cover a
+feature space, a response range, or both.
 
 This approach has a long history in chemometrics, where a large pool of candidate samples may be available, but only a
 subset can be included in a calibration experiment or subjected to expensive reference measurements. In this setting,
@@ -106,8 +106,7 @@ A useful way to compare sample-selection strategies is to measure the distance f
 training observation. The largest of these distances is sometimes called the **fill distance**: smaller values indicate
 that the selected training set leaves smaller uncovered regions of the observed feature space.
 
-The following example uses the Boston housing dataset, containing 506 census tracts described by 13 continuous
-predictors. Because Euclidean distance is sensitive to feature scale, the predictors are standardised before selection.
+The following example uses the Boston housing dataset, containing 506 census tracts described by 13 predictors. Because Euclidean distance is sensitive to feature scale, the predictors are standardised before selection.
 
 ```@example distance
 using DataSplits

@@ -25,6 +25,9 @@ Train/test boundaries therefore fall between distinct time values rather than sp
 same time point. This is useful when several observations share a timestamp, for example when multiple instruments,
 locations, or experimental units are recorded on the same day.
 
+Gaps, purges, and embargoes are counted in observations, so they can cut through a group of equal timestamps on the
+training side. They never move observations into the test cohort.
+
 ## TimeSplit: single train/test cutoff
 
 [`TimeSplit`](@ref) creates one train/test partition after ordering observations by time. For prospective evaluation,
@@ -104,11 +107,16 @@ maximum(length(trainindices(fold)) for fold in folds(rolling))
 This is useful when very old observations are considered less relevant to the current prediction problem or when a fixed
 training-history length better represents deployment.
 
-A `gap` removes observations immediately between the training and evaluation cohorts:
+A `gap` drops the last observations before each evaluation cohort from training:
 
 ```@example time
 gapped = partition(X, TimeSeriesSplit(5; gap = 5); time = timestamps)
-length(folds(gapped))
+
+(
+    train_end_without_gap = maximum(timestamps[trainindices(folds(cvs)[1])]),
+    train_end_with_gap = maximum(timestamps[trainindices(folds(gapped)[1])]),
+    test_start = minimum(timestamps[testindices(folds(gapped)[1])]),
+)
 ```
 
 A gap can be useful when neighbouring observations are strongly dependent or when feature or target windows overlap

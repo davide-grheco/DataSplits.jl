@@ -36,7 +36,7 @@ partition(data, alg::AbstractResamplingCVStrategy;
 
 The 2-cohort form returns a [`TrainTestSplit`](@ref). The 3-cohort form uses `test_alg` to separate the test cohort from
 the rest, then `val_alg` to separate the validation cohort from the remaining train pool, and returns a
-[`TrainValTestSplit`](@ref). The CV forms return a [`CrossValidationSplit`](@ref) wrapping one fold per element.
+[`TrainValTestSplit`](@ref). The CV forms return a [`CrossValidationSplit`](@ref) with one result per fold.
 
 ## Strategy types
 

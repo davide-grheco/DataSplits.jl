@@ -31,7 +31,7 @@ exchangeable. When observations are grouped, temporally ordered, spatially depen
 CV can place related observations in both training and evaluation folds and produce optimistic performance estimates
 [robertsCrossvalidation17](@cite).
 
-Keep the whole modelling procedure inside each fold: Any operation learned from data, including scaling, imputation,
+Keep the whole modelling procedure inside each fold: any operation learned from data, including scaling, imputation,
 feature selection, dimensionality reduction, and hyperparameter tuning, must be fitted using only the training
 observations available in that fold. Applying these steps to the full dataset before cross-validation leaks information
 from held-out observations into model development.
@@ -93,8 +93,6 @@ very different class compositions:
 ```@example cv
 kfold = partition(X, KFold(5))
 
-classes = unique(y)
-
 function class_counts(cvs, y)
     [
         (
@@ -144,7 +142,7 @@ cvs = partition(X, StratifiedKFold(5; bins = 4); target = y_continuous)
 
 Stratification is particularly useful when some classes are rare enough that ordinary fold assignment could leave them
 poorly represented in individual evaluation folds. It preserves the target distribution available in the dataset; it
-does not however make an imbalanced dataset balanced.
+does not make an imbalanced dataset balanced.
 
 ## Group-aware cross-validation
 
@@ -199,7 +197,7 @@ Whether this is the appropriate evaluation scheme depends on the deployment prob
 generalisation to unseen groups; it is not necessary when future predictions will concern groups already represented
 during training.
 
-When both group integrity and approximate target proportions matter, use StratifiedGroupKFold:
+When both group integrity and approximate target proportions matter, use [`StratifiedGroupKFold`](@ref):
 
 ```julia
 cvs = partition(
@@ -210,7 +208,7 @@ cvs = partition(
 )
 ```
 
-## Random Resampling
+## Random resampling
 
 K-fold CV partitions the observations so that each appears in exactly one evaluation fold. Resampling strategies instead
 generate multiple train/test partitions independently, so an observation may be evaluated several times or not at all.
@@ -219,7 +217,7 @@ generate multiple train/test partitions independently, so an observation may be 
 cohort:
 
 ```@example cv
-shuffled = partition(X, ShuffleSplit(10);
+shuffle_split = partition(X, ShuffleSplit(10);
     train = 0.8,
     test = 0.2,
     rng = Xoshiro(42),
@@ -230,7 +228,7 @@ shuffled = partition(X, ShuffleSplit(10);
         train = length(trainindices(fold)),
         test = length(testindices(fold)),
     )
-    for fold in folds(shuffled)
+    for fold in folds(shuffle_split)
 ]
 ```
 
@@ -244,7 +242,7 @@ stratified_shuffled = partition(X, StratifiedShuffleSplit(10);
     rng = Xoshiro(42),
 )
 
-length(folds(stratified_shuffled))
+class_counts(stratified_shuffled, y)[1:3]
 ```
 
 For grouped observations, [`GroupShuffleSplitCV`](@ref) repeatedly samples whole groups rather than individual
@@ -263,10 +261,10 @@ group_shuffled = partition(X_sleep, GroupShuffleSplitCV(10);
 
 Because groups are indivisible, requested cohort proportions may not be achievable exactly.
 
-## Repeated KFold
+## Repeated k-fold
 
-[`RepeatedKFold`](@ref) runs KFold `n_repeats` times with different shuffled assignments, producing `k × n_repeats`
-folds. This reduces the variance of the performance estimate compared to a single k-fold run.
+[`RepeatedKFold`](@ref) runs [`KFold`](@ref) `n_repeats` times with different shuffled assignments, producing
+`k × n_repeats` folds. Averaging over repeats reduces the dependence of the estimate on one particular fold assignment.
 
 ```@example cv
 repeated = partition(
