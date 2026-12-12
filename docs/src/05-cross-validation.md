@@ -130,8 +130,9 @@ stratified = partition(
 class_counts(stratified, y)
 ```
 
-For classification, stratification approximately preserves class proportions across folds. For continuous targets,
-DataSplits first groups the response into quantile bins; the number of bins can be controlled with the `bins` argument:
+For classification, stratification approximately preserves class proportions across folds. Floating-point targets are
+first grouped into quantile bins, whose number is set with the `bins` argument (default `10`); any other element type,
+including integers, is treated as class labels:
 
 ```julia
 cvs = partition(X, StratifiedKFold(5; bins = 4); target = y_continuous)
@@ -343,9 +344,9 @@ sites, batches, subjects, or experimental units.
 
 ## Nested cross-validation
 
-[`NestedCV`](@ref) combines an outer CV (for unbiased performance estimation) with an inner CV (for hyperparameter
-tuning). For each outer fold the inner CV is applied to the outer training cohort; inner indices are remapped to the
-global `1:N` space.
+[`NestedCV`](@ref) combines an outer CV (for performance estimation) with an inner CV (for hyperparameter tuning). For
+each outer fold the inner CV is applied to the outer training cohort; inner indices are remapped to the global `1:N`
+space.
 
 Cross-validation is often used to choose hyperparameters, features, preprocessing steps, or even the model family
 itself. Once the CV results have been used to make those choices, reporting the same results as an independent estimate
@@ -381,7 +382,7 @@ for outer_fold in folds(cvs)
 
     # Refit the selected procedure on X_tr_outer, y_tr_outer
     # Evaluate on X_te_outer, y_te_outer
-endnd
+end
 ```
 
 The inner strategy must be a non-resampling [`AbstractCVStrategy`](@ref). Resampling strategies such as

@@ -33,9 +33,6 @@ coverage to the selected set. Depending on the strategy, this similarity may be 
 
 The result is generally a training set that is more uniformly spread through the space used for selection.
 
-This is appropriate when the aim is to reproduce that distribution, but it can be undesirable when the objective is to
-construct a calibration set that covers the available domain with a limited number of samples.
-
 ## Training-set design is not performance evaluation
 
 The distinction between selecting informative training observations and selecting representative evaluation observations
@@ -74,8 +71,8 @@ different properties of a split [crucittiTrain26](@cite).
 | [`SPXYSplit`](@ref)                 | `X` + `y`       | Coverage of predictors and response jointly                       |
 | [`MDKSSplit`](@ref)                 | `X` + `y`       | Joint coverage using Mahalanobis distance in feature space        |
 | [`OptiSimSplit`](@ref)              | `X`             | Approximate space-filling selection with tunable candidate search |
-| [`MinimumDissimilaritySplit`](@ref) | `X`             | Fast greedy dissimilarity-based selection                         |
-| [`MaximumDissimilaritySplit`](@ref) | `X`             | Evaluate the full candidate set when maximizing dissimilarity     |
+| [`MinimumDissimilaritySplit`](@ref) | `X`             | OptiSim with one random candidate per step                        |
+| [`MaximumDissimilaritySplit`](@ref) | `X`             | OptiSim with every remaining candidate per step                   |
 | [`MoraisLimaMartinSplit`](@ref)     | `X`             | Randomised perturbation of a Kennard–Stone selection              |
 
 All of these except `MoraisLimaMartinSplit`, plus [`DuplexSplit`](@ref), take `lazy = true` to compute distances when
@@ -205,7 +202,7 @@ choice produces the largest apparent separation between cohorts.
 ## Full and lazy implementations
 
 Many distance-based algorithms repeatedly evaluate pairwise distances. The standard implementations can cache an
-`N \times N` distance matrix, which gives quadratic memory growth with the number of observations.
+N × N distance matrix, which gives quadratic memory growth with the number of observations.
 
 With `lazy = true`, these strategies avoid storing the full matrix and compute distances as required. This reduces peak
 memory requirements at the cost of additional computation, and selects the same samples.
@@ -236,8 +233,7 @@ for them the limit is N ≈ 5,500 × √(RAM in GB).
 | 32 GB | 45,000          | 31,000                   |
 | 64 GB | 64,000          | 44,000                   |
 
-Exact run times depend strongly on the number of
-observations, number of features, distance metric, hardware, and Julia version, so they should be benchmarked for the
-dataset of interest rather than inferred from a fixed timing table.
+Run times depend on the number of observations, number of features, distance metric, hardware, and Julia version, so
+benchmark them on the dataset of interest.
 
 For algorithm-specific details, see [Kennard–Stone Family](08-kennard-stone-family.md).

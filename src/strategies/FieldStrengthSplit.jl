@@ -34,9 +34,8 @@ X_train, X_test = splitdata(res, X)
 ```
 
 # References
-He, Z. et al. A new sample selection method based on field strength distribution
-for developing near-infrared spectroscopy calibration models.
-*Journal of Chemometrics* 2026, e70094.
+He, Z.; Sun, J.; Zhang, Y.; Zhang, X. Field Strength Distribution-Based Sample
+Selection Method. *Journal of Chemometrics* 2026, 40(1), e70094.
 <https://doi.org/10.1002/cem.70094>.
 """
 struct FieldStrengthSplit <: AbstractSplitStrategy

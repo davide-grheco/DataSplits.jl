@@ -34,7 +34,7 @@ timestamps from the train side; no row ever leaks into test.
 
 # Examples
 ```julia
-# 5-fold blocked CV with a one-observation embargo on both sides.
+# 5-fold blocked CV with a one-observation gap on both sides.
 cvs = partition(X, BlockedCV(5; gap = 1); time = timestamps)
 
 for (X_train, X_test) in splitview(cvs, X)

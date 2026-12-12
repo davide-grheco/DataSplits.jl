@@ -14,7 +14,7 @@ argument to any group-aware split or CV strategy.
 ## How it works
 
 1. Normalise the pairwise distance matrix to [0, 1].
-2. Pick an unassigned sample (in arbitrary order) as a new cluster centre.
+2. Take the first unassigned sample, in data order, as a new cluster centre.
 3. Assign to that cluster every unassigned sample within `radius` of the centre.
 4. Repeat until all samples are assigned.
 
@@ -33,7 +33,7 @@ cluster_ids = result.assignments   # Vector{Int}, one entry per sample
 res = partition(X, GroupShuffleSplit();
                 groups = cluster_ids, train = 0.8, test = 0.2)
 
-# Use with GroupKFold for cluster-stratified cross-validation.
+# Use with GroupKFold so that no cluster spans training and test folds.
 cvs = partition(X, GroupKFold(5); groups = cluster_ids)
 
 # Custom metric.
@@ -45,14 +45,15 @@ result = sphere_exclusion(X; radius = 0.2, metric = Cityblock())
 
 The `radius` parameter (in [0, 1] after normalisation) controls cluster granularity:
 
-| Radius            | Effect                                             |
-| ----------------- | -------------------------------------------------- |
-| Small (0.05–0.15) | Many small, tight clusters                         |
-| Medium (0.2–0.4)  | Moderate cluster sizes — good default              |
-| Large (0.5+)      | Few large clusters; may produce very uneven groups |
+| Radius            | Effect                                        |
+| ----------------- | --------------------------------------------- |
+| Small (0.05–0.15) | Many small, tight clusters                    |
+| Medium (0.2–0.4)  | Moderate cluster sizes                        |
+| Large (0.5+)      | Few large clusters; groups can be very uneven |
 
-There is no single best radius — it depends on the density of your data. A useful heuristic: choose a radius such that
-the number of clusters is roughly equal to your intended number of folds or groups.
+The right radius depends on the density of your data. Check the number and sizes of the clusters before splitting: a
+group-aware split needs at least as many clusters as folds, and many more for cohort sizes close to those requested.
+Because centres are taken in data order, reordering the samples can change the clusters.
 
 ## Return value
 
@@ -62,8 +63,8 @@ the number of clusters is roughly equal to your intended number of folds or grou
 - `radius::Float64` — the radius that was used.
 - `metric::Distances.SemiMetric` — the metric that was used.
 
-The result implements the `Clustering.ClusteringResult` interface, so standard accessor functions (`assignments`,
-`nclusters`, `counts`) work.
+The result implements the `Clustering.ClusteringResult` interface, so the Clustering.jl accessors `assignments`,
+`nclusters` and `counts` work after `using Clustering`.
 
 ## API reference
 

@@ -4,31 +4,26 @@ CurrentModule = DataSplits
 
 # Combinatorial Purged K-Fold
 
-**Combinatorial Purged K-Fold (CPCV)** (López de Prado 2018) generalises [`PurgedKFold`](@ref) by exhaustively testing
-_all combinations_ of `n_test_folds` out of `k` time-ordered blocks rather than testing each block exactly once. This
-produces C(k, n_test_folds) train/test pairs and eliminates the path-dependency of standard walk-forward validation.
+**Combinatorial Purged K-Fold (CPCV)** [lopezdepradoAdvances18](@cite) generalises [`PurgedKFold`](@ref) by testing
+_every combination_ of `n_test_folds` out of `k` time-ordered blocks, rather than each block once. This produces
+C(k, n_test_folds) train/test pairs.
 
 ## Motivation
 
-Standard walk-forward CV (including [`PurgedKFold`](@ref)) evaluates the model on each temporal block exactly once, in a
-fixed order. The performance estimate is therefore a single path through the data — it depends on the specific temporal
-order in which the folds appear. Two practitioners using the same model and the same data can obtain different estimates
-simply by choosing different fold boundaries.
-
-CPCV addresses this by averaging over all C(k, n_test_folds) possible test-set combinations. The result is a
-distribution of performance estimates (one per combination) rather than a single number, and the average is
-path-independent.
+[`PurgedKFold`](@ref) tests each temporal block once, so it yields a single out-of-sample prediction per observation and
+a single performance path through the data. A walk-forward backtest has the same limitation. CPCV tests each observation
+in C(k−1, n_test_folds−1) folds, each trained on a different set of blocks, so the results can be recombined into several
+backtest paths and give a distribution of performance estimates rather than a single number.
 
 ## How it works
 
 1. Sort observations by `time=` and assign them to `k` contiguous temporal blocks.
-2. Enumerate every combination of `n_test_folds` blocks out of `k` using the combinatorial formula C(k, n_test_folds).
-3. For each combination:
-   - **Test set**: union of the observations in the selected blocks.
+2. For every combination of `n_test_folds` blocks out of `k`:
+   - **Test set**: the observations in the selected blocks.
    - **Exclusion zone**: `purge` observations immediately before each test block and `embargo` observations immediately
-     after each test block are removed from train (same semantics as [`PurgedKFold`](@ref)).
+     after each test block are removed from train, as in [`PurgedKFold`](@ref).
    - **Train set**: all observations outside the test set and exclusion zone.
-4. Return a [`CrossValidationSplit`](@ref) with one fold per combination.
+3. Return a [`CrossValidationSplit`](@ref) with one fold per combination.
 
 ## CPCV vs. PurgedKFold
 
@@ -36,29 +31,24 @@ path-independent.
 | --------------------------------- | --------------------- | ---------------------------------- |
 | Number of folds                   | k                     | C(k, n_test_folds)                 |
 | Each obs in test                  | Exactly once          | C(k−1, n_test_folds−1) times       |
-| Path dependency                   | Yes                   | No                                 |
 | Provides performance distribution | No                    | Yes                                |
-| `n_test_folds = 1`                | Equivalent            | —                                  |
 
-Setting `n_test_folds = 1` recovers [`PurgedKFold`](@ref) exactly (same k folds, same purge and embargo).
+Setting `n_test_folds = 1` gives the same folds as [`PurgedKFold`](@ref) with the same `k`, `purge` and `embargo`.
 
 ## Choosing k and n_test_folds
 
-| Goal                                     | Guidance                       |
-| ---------------------------------------- | ------------------------------ |
-| Eliminate path dependency, moderate cost | k=6, n_test_folds=2 → 15 folds |
-| Richer performance distribution          | k=8, n_test_folds=3 → 56 folds |
-| Reproduce PurgedKFold                    | n_test_folds=1                 |
-| Largest test sets                        | n_test_folds close to k/2      |
+| Goal                           | Guidance                       |
+| ------------------------------ | ------------------------------ |
+| A few paths at moderate cost   | k=6, n_test_folds=2 → 15 folds |
+| More paths                     | k=8, n_test_folds=3 → 56 folds |
+| Reproduce PurgedKFold          | n_test_folds=1                 |
+| Most folds for a given k       | n_test_folds close to k/2      |
+| Largest test sets              | n_test_folds close to k        |
 
-The number of folds grows combinatorially. For k=10 and n_test_folds=4 you get C(10,4) = 210 folds — each is fast to
-evaluate but the total run time is proportional to the fold count.
+The number of folds grows combinatorially. For k=10 and n_test_folds=4 there are C(10,4) = 210 folds, and the total run
+time is proportional to the fold count.
 
 ## API reference
 
 - [`CombinatorialPurgedKFold`](@ref)
 - [`PurgedKFold`](@ref)
-
-## References
-
-López de Prado, M. _Advances in Financial Machine Learning_. Wiley, 2018, §12 ("Backtesting through Cross-Validation").

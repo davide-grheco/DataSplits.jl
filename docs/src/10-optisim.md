@@ -4,49 +4,47 @@ CurrentModule = DataSplits
 
 # OptiSim and the Dissimilarity Family
 
-OptiSim (Clark 1997) is a **tunable diversity-selection** algorithm. Where Kennard–Stone always evaluates all remaining
-candidates at each step (expensive but optimal), OptiSim samples a random subsample of candidates and picks the most
-dissimilar one — trading some optimality for speed.
+OptiSim [clarkOptiSim97](@cite) is a dissimilarity-selection algorithm with a tunable subsample size. Where Kennard–Stone
+evaluates every remaining candidate at each step, OptiSim draws a random subsample of candidates and adds the one
+farthest from the current selection. The subsample size sets where the method sits between random selection and
+maximum-dissimilarity selection.
 
 ## How it works
 
-1. Maintain a pool of unselected candidates (initially all N points).
-2. At each step, draw a random subsample of `max_subsample_size` candidates from the pool. Remove any candidate whose
-   distance to the closest already-selected point falls below `distance_cutoff` (these are "too similar" to what is
-   already selected).
-3. From the remaining subsample, add the candidate most dissimilar to the current training set.
-4. Repeat until `n_train` samples have been selected.
+1. Select a random first sample, and remove from the candidate pool every sample closer than `distance_cutoff` to it.
+2. Draw a random subsample of `max_subsample_size` candidates from the pool (`0` uses the whole pool).
+3. Add the subsample candidate whose nearest selected sample is farthest away.
+4. Remove from the pool every candidate closer than `distance_cutoff` to the new sample.
+5. Repeat from step 2 until `n_train` samples are selected or the pool is empty.
 
-The `distance_cutoff` parameter filters out candidates that are too close to existing training points, preventing
-redundant selection.
+Unselected samples form the test cohort.
 
 ## The dissimilarity family
 
-| Strategy                            | Effectively                    | When to use               |
-| ----------------------------------- | ------------------------------ | ------------------------- |
-| [`MinimumDissimilaritySplit`](@ref) | `max_subsample_size = 1`       | Fastest greedy option     |
-| [`OptiSimSplit`](@ref)              | `max_subsample_size` tunable   | Balance speed vs. quality |
-| [`MaximumDissimilaritySplit`](@ref) | `max_subsample_size = 0` (all) | Maximum spread (slower)   |
+| Strategy                            | Equivalent to                  | Selection                                          |
+| ----------------------------------- | ------------------------------ | -------------------------------------------------- |
+| [`MinimumDissimilaritySplit`](@ref) | `max_subsample_size = 1`       | Random among candidates outside the cutoff spheres |
+| [`OptiSimSplit`](@ref)              | `max_subsample_size` tunable   | Farthest of a random subsample                     |
+| [`MaximumDissimilaritySplit`](@ref) | `max_subsample_size = 0` (all) | Farthest of all remaining candidates               |
 
 All three are [`OptiSimSplit`](@ref): `MinimumDissimilaritySplit(...)` and `MaximumDissimilaritySplit(...)` return an
-`OptiSimSplit` with the subsample size fixed. All three take `lazy = true`, which avoids storing the full N×N matrix
-(O(N) peak memory) but recomputes distances on-the-fly, up to 2× slower in benchmarks with N ≤ 1,000. Both select the
-same samples for the same `rng`. Use `lazy = true` only when the full matrix does not fit in RAM; see
-[Estimating memory use](@ref).
+`OptiSimSplit` with the subsample size fixed. All three take `lazy = true`, which avoids storing the full N × N matrix
+(O(N) peak memory) at the cost of recomputing distances. Both modes select the same samples for the same `rng`. Use
+`lazy = true` when the full matrix does not fit in memory; see [Estimating memory use](@ref).
 
 ## Usage
 
 ```julia
 using DataSplits
 
-# Greedy minimum dissimilarity (fastest).
+# Minimum dissimilarity: one random candidate per step.
 res = partition(X, MinimumDissimilaritySplit(); train = 0.8, test = 0.2)
 X_train, X_test = splitdata(res, X)
 
 # OptiSim with a custom subsample size.
 res = partition(X, OptiSimSplit(; max_subsample_size = 20); train = 0.8, test = 0.2)
 
-# Maximum dissimilarity (best spread, slowest).
+# Maximum dissimilarity: every remaining candidate per step.
 res = partition(X, MaximumDissimilaritySplit(); train = 0.8, test = 0.2)
 
 # Large datasets — lazy distances.
@@ -61,9 +59,9 @@ res = partition(X, OptiSimSplit(; metric = Cityblock()); train = 0.8, test = 0.2
 
 ## Tuning `distance_cutoff`
 
-The `distance_cutoff` (default `0.35`) filters out candidates too close to existing training points. If it is too large
-relative to the data's spread, the candidate pool empties before `n_train` samples are selected; a `@warn` is emitted
-and the training set is returned smaller than requested.
+The `distance_cutoff` (default `0.35`) is in the units of the chosen metric, so it depends on the scale of `X`. If it is
+too large relative to the data's spread, the candidate pool empties before `n_train` samples are selected; a `@warn` is
+emitted and the training set is returned smaller than requested.
 
 To silence the warning for a large batch of splits:
 
@@ -83,26 +81,20 @@ Reduce `distance_cutoff` if you are consistently getting smaller-than-requested 
 
 ## OptiSim vs. Kennard–Stone
 
-Kennard–Stone is deterministic and globally optimal under the maximin criterion — it always selects the best next point.
-OptiSim is stochastic (due to random subsampling) and greedy, but it is faster for large N and gives you a tunable knob
-between speed and quality.
+Both are greedy. Kennard–Stone is deterministic: it starts from the most distant pair and always adds the candidate
+farthest from the current selection. OptiSim starts from a random sample, looks at a random subsample of candidates, and
+excludes candidates within `distance_cutoff` of the selection, so different `rng` seeds give different selections.
 
-For small datasets where you can afford it, prefer Kennard–Stone. For large datasets or when you want multiple diverse
-splits, prefer OptiSim.
+Use Kennard–Stone for a single reproducible maximin selection, and OptiSim when you want several different diverse
+selections, or a selection between random and maximin.
 
 ## Limitation: outliers
 
-`MaximumDissimilaritySplit` greedily selects the most extreme point at each step. This means outliers are almost always
-included in the training set. If your data contains measurement errors or genuine outliers, remove them before
-splitting.
+`MaximumDissimilaritySplit` selects the candidate farthest from the current selection at each step, so outliers are
+likely to enter the training set. Review outliers before splitting.
 
 ## API reference
 
 - [`OptiSimSplit`](@ref)
 - [`MinimumDissimilaritySplit`](@ref)
 - [`MaximumDissimilaritySplit`](@ref)
-
-## References
-
-Clark, R. D. OptiSim: An Extended Dissimilarity Selection Method for Finding Diverse Representative Subsets. _J. Chem.
-Inf. Comput. Sci._ 1997, 37(6), 1181–1188. <https://doi.org/10.1021/ci970282v>.

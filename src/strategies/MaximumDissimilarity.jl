@@ -1,7 +1,7 @@
 """
     MaximumDissimilaritySplit(; distance_cutoff=0.35, metric=Euclidean(), lazy=false)
 
-Full OptiSim strategy (Clark 1997): [`OptiSimSplit`](@ref) with
+Maximum dissimilarity selection (Clark 1997): [`OptiSimSplit`](@ref) with
 `max_subsample_size = 0`, which considers all remaining candidates each iteration.
 Returns an `OptiSimSplit`.
 
