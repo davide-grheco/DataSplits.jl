@@ -52,7 +52,9 @@ directly to MLJ.
 | [`GroupShuffleSplitCV`](@ref)                          | You want repeated evaluation on unseen groups                               |
 | [`RepeatedKFold`](@ref)                                | You want to reduce dependence on one particular random k-fold assignment    |
 | [`RepeatedStratifiedKFold`](@ref)                      | The same, while preserving target proportions                               |
+| [`RepeatedGroupKFold`](@ref)                           | The same, while keeping groups intact                                       |
 | [`BootstrapSplit`](@ref)                               | You want bootstrap training samples with out-of-bag evaluation              |
+| [`GroupBootstrapSplit`](@ref)                          | The same, resampling whole groups                                           |
 | [`NestedCV`](@ref)                                     | Model selection and performance estimation must remain separated            |
 | [`LeavePOut`](@ref) / [`LeaveOneOut`](@ref)            | Exhaustive holdout of observations is required and computationally feasible |
 | [`LeavePGroupsOut`](@ref) / [`LeaveOneGroupOut`](@ref) | Exhaustive evaluation over held-out groups is required                      |
@@ -289,6 +291,20 @@ repeated_stratified = partition(
 length(folds(repeated_stratified))
 ```
 
+[`RepeatedGroupKFold`](@ref) repeats [`GroupKFold`](@ref) with a different random assignment of groups to folds in each
+repeat:
+
+```@example group_cv
+repeated_grouped = partition(
+    X_sleep,
+    RepeatedGroupKFold(3; n_repeats = 4);
+    groups = subjects,
+    rng = Xoshiro(42),
+)
+
+length(folds(repeated_grouped))
+```
+
 ## Fold variability is not a standard error
 
 Scores obtained from different folds are correlated because their training sets overlap. The variation between fold
@@ -321,6 +337,22 @@ bootstrap = partition(
     for fold in folds(bootstrap)
 ]
 
+```
+
+For grouped observations, [`GroupBootstrapSplit`](@ref) resamples whole groups instead: each resample draws as many
+groups as there are, with replacement, and the groups never drawn form the out-of-bag cohort. No subject is then in
+both cohorts. A resample that happens to draw every group is drawn again, which is common with only a few groups.
+
+```@example group_cv
+group_bootstrap = partition(X_sleep, GroupBootstrapSplit(5); groups = subjects, rng = Xoshiro(42))
+
+[
+    (
+        drawn_subjects = length(unique(subjects[trainindices(fold)])),
+        out_of_bag_subjects = length(unique(subjects[testindices(fold)])),
+    )
+    for fold in folds(group_bootstrap)
+]
 ```
 
 ## Leave-p-out and leave-group-out

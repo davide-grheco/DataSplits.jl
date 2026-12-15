@@ -32,6 +32,8 @@ include("strategies/PredefinedSplit.jl")
 include("strategies/BootstrapSplit.jl")
 include("strategies/BlockedCV.jl")
 include("strategies/RepeatedKFold.jl")
+include("strategies/RepeatedGroupKFold.jl")
+include("strategies/GroupBootstrapSplit.jl")
 include("strategies/RepeatedStratifiedKFold.jl")
 include("strategies/TimeSeriesSplit.jl")
 include("strategies/StratifiedGroupKFold.jl")
@@ -87,6 +89,7 @@ export StratifiedKFold, StratifiedGroupKFold
 export ShuffleSplit, StratifiedShuffleSplit, GroupShuffleSplitCV
 export PredefinedSplit
 export BootstrapSplit
+export GroupBootstrapSplit, RepeatedGroupKFold
 export NestedCV, NestedFold, innerfolds
 export BlockedCV, PurgedKFold
 export CombinatorialPurgedKFold

@@ -80,7 +80,8 @@ end
 | Time-series CV                  | `TimeSeriesSplit`, `BlockedCV`, `PurgedKFold`, `CombinatorialPurgedKFold`         |
 | Folds spanning the target range | `VenetianBlindsCV`                                                                |
 | Resampling CV                   | `ShuffleSplit`, `StratifiedShuffleSplit`, `GroupShuffleSplitCV`, `BootstrapSplit` |
-| Repeated CV                     | `RepeatedKFold`, `RepeatedStratifiedKFold`                                        |
+| Group bootstrap                 | `GroupBootstrapSplit`                                                             |
+| Repeated CV                     | `RepeatedKFold`, `RepeatedStratifiedKFold`, `RepeatedGroupKFold`                  |
 | Nested CV                       | `NestedCV`                                                                        |
 | Predefined fold assignments     | `PredefinedSplit`                                                                 |
 | Leave-p-out                     | `LeavePOut`, `LeaveOneOut`                                                        |
