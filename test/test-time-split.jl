@@ -49,6 +49,12 @@ end
         res = partition(d, TimeSplit(order); train = 50, test = 50)
         @test sort(trainindices(res)) == 6:10
     end
-    @test_throws SplitParameterError TimeSplit(:dsc)
+    err = try
+        TimeSplit(:dsc)
+    catch e
+        e
+    end
+    @test err isa SplitParameterError
+    @test occursin(":dsc", err.msg) && occursin(":asc", err.msg) && occursin(":desc", err.msg)
     @test_throws SplitParameterError TimeSplit(:high)
 end
