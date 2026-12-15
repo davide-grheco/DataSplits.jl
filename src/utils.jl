@@ -359,11 +359,13 @@ end
 distance on `X`, by applying `S^(-1/2)` for the covariance `S`.
 
 Doing this once makes every later pairwise distance a plain O(D) Euclidean one.
-Eigenvalues are floored at `eps()` so a singular covariance still transforms.
+Eigenvalues are floored relative to the largest.
 """
 function mahalanobis_transform(X::AbstractMatrix)
     C = cov(X; dims = 2)
     F = eigen(Symmetric(C))
-    W = F.vectors * Diagonal(1 ./ sqrt.(max.(F.values, eps()))) * F.vectors'
+    largest = maximum(F.values)
+    eigenvalue_floor = largest > 0 ? largest * size(C, 1) * eps(typeof(largest)) : one(largest)
+    W = F.vectors * Diagonal(1 ./ sqrt.(max.(F.values, eigenvalue_floor))) * F.vectors'
     return W * X
 end
