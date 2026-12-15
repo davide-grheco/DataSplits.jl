@@ -37,6 +37,7 @@ include("strategies/RepeatedGroupKFold.jl")
 include("strategies/GroupBootstrapSplit.jl")
 include("strategies/RepeatedStratifiedKFold.jl")
 include("strategies/TimeSeriesSplit.jl")
+include("strategies/RepeatedTimeSplit.jl")
 include("strategies/StratifiedGroupKFold.jl")
 include("strategies/NestedCV.jl")
 include("strategies/PurgedKFold.jl")
@@ -94,6 +95,7 @@ export BootstrapSplit
 export GroupBootstrapSplit, RepeatedGroupKFold
 export NestedCV, NestedFold, innerfolds
 export BlockedCV, PurgedKFold
+export RepeatedTimeSplit
 export CombinatorialPurgedKFold
 export VenetianBlindsCV
 export RepeatedKFold, RepeatedStratifiedKFold

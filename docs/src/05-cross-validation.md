@@ -61,6 +61,7 @@ directly to MLJ.
 | [`PredefinedSplit`](@ref)                              | Fold membership is determined externally                                    |
 | [`VenetianBlindsCV`](@ref)                             | Each fold should span the full range of a continuous target                 |
 | [`TimeSeriesSplit`](@ref)                              | Evaluation must respect temporal ordering                                   |
+| [`RepeatedTimeSplit`](@ref)                            | Forward-in-time holdouts from random origins across the series              |
 | [`BlockedCV`](@ref)                                    | Contiguous time blocks are held out, with training on both sides            |
 | [`PurgedKFold`](@ref)                                  | Blocked CV with buffers against overlapping labels                          |
 | [`CombinatorialPurgedKFold`](@ref)                     | Purged CV over every combination of held-out blocks                         |
@@ -472,7 +473,7 @@ Ordinary k-fold cross-validation is generally inappropriate when the prediction 
 nearby observations are strongly dependent. In these settings, fold construction should reflect the information
 available at prediction time or otherwise account for the temporal dependence structure.
 
-[`TimeSeriesSplit`](@ref), [`BlockedCV`](@ref), and [`PurgedKFold`](@ref) are described in
+[`TimeSeriesSplit`](@ref), [`RepeatedTimeSplit`](@ref), [`BlockedCV`](@ref), and [`PurgedKFold`](@ref) are described in
 [Time-Series Splitting](06-time-series.md), and [`CombinatorialPurgedKFold`](@ref) in
 [Combinatorial Purged K-Fold](17-cpcv.md). [`VenetianBlindsCV`](@ref) has its own page,
 [Venetian Blinds CV](15-venetian-blinds.md).

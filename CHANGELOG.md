@@ -42,6 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `GroupBootstrapSplit`: bootstrap that resamples whole groups; the groups never drawn form the out-of-bag test cohort.
 - `RepeatedGroupKFold`: `GroupKFold` repeated with a different random group-to-fold assignment each time.
 - `sphere_exclusion(...; centre_order = :density)`: Butina clustering, which takes as centres first the samples with the most neighbours within the radius. The default, `:data`, keeps the data-order centres.
+- `TimeSeriesSplit` takes `test_size` and `step`: fixed-length test windows at the end of the series, `step` time values apart, for rolling-origin evaluation. With `max_train_size` the train window slides.
+- `RepeatedTimeSplit`: repeated time holdout; each fold trains on a fixed window before a random origin and tests on the window after it.
 - `GroupSizeSplit`: deterministic group split that sends the largest groups to train and the rarest to test. With scaffold labels or Butina clusters as groups it gives the scaffold and Butina splits.
 
 ### Changed

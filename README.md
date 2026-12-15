@@ -78,6 +78,7 @@ end
 | Group k-fold                    | `GroupKFold`, `StratifiedGroupKFold`                                              |
 | Leave-group-out                 | `LeaveOneGroupOut`, `LeavePGroupsOut`                                             |
 | Time-series CV                  | `TimeSeriesSplit`, `BlockedCV`, `PurgedKFold`, `CombinatorialPurgedKFold`         |
+| Repeated time holdout           | `RepeatedTimeSplit`                                                               |
 | Folds spanning the target range | `VenetianBlindsCV`                                                                |
 | Resampling CV                   | `ShuffleSplit`, `StratifiedShuffleSplit`, `GroupShuffleSplitCV`, `BootstrapSplit` |
 | Group bootstrap                 | `GroupBootstrapSplit`                                                             |

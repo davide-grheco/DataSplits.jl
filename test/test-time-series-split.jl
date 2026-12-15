@@ -99,6 +99,44 @@ end
     @test test_sizes == [5, 5, 4, 4]
 end
 
+@testset "TimeSeriesSplit with test_size tests on the last windows" begin
+    ts = collect(1:20)
+    cvs = partition(ts, TimeSeriesSplit(3; test_size = 2))
+    @test [fold.test for fold in cvs] == [[15, 16], [17, 18], [19, 20]]
+    @test [fold.train for fold in cvs] == [1:14, 1:16, 1:18]
+end
+
+@testset "TimeSeriesSplit step spaces the test windows" begin
+    ts = collect(1:20)
+    overlapping = partition(ts, TimeSeriesSplit(3; test_size = 3, step = 1))
+    @test [fold.test for fold in overlapping] == [16:18, 17:19, 18:20]
+    spaced = partition(ts, TimeSeriesSplit(3; test_size = 2, step = 5))
+    @test [fold.test for fold in spaced] == [[9, 10], [14, 15], [19, 20]]
+end
+
+@testset "TimeSeriesSplit with test_size and max_train_size slides a fixed window" begin
+    ts = collect(1:30)
+    cvs = partition(ts, TimeSeriesSplit(4; test_size = 3, max_train_size = 10))
+    @test all(length(fold.train) == 10 for fold in cvs)
+    @test all(maximum(fold.train) + 1 == minimum(fold.test) for fold in cvs)
+end
+
+@testset "TimeSeriesSplit test_size counts distinct time values" begin
+    ts = repeat(1:10, inner = 2)
+    cvs = partition(ts, TimeSeriesSplit(2; test_size = 1))
+    @test [sort(ts[fold.test]) for fold in cvs] == [[9, 9], [10, 10]]
+    @test all(maximum(ts[fold.train]) < minimum(ts[fold.test]) for fold in cvs)
+end
+
+@testset "TimeSeriesSplit test_size validation" begin
+    @test_throws SplitParameterError TimeSeriesSplit(3; test_size = 0)
+    @test_throws SplitParameterError TimeSeriesSplit(3; step = 2)
+    @test_throws SplitParameterError TimeSeriesSplit(3; test_size = 2, step = 0)
+    # 3 windows of 4 need 4 + 2 * 4 + 1 = 13 time values.
+    @test_throws SplitParameterError partition(collect(1:12), TimeSeriesSplit(3; test_size = 4))
+    @test length(partition(collect(1:13), TimeSeriesSplit(3; test_size = 4))) == 3
+end
+
 @testset "TimeSeriesSplit gap may trim a block but never leaks across train/test" begin
     ts = repeat(1:12, inner = 3)
     data = randn(2, length(ts))
