@@ -25,13 +25,15 @@ end
         MaximumDissimilaritySplit(; metric = Cityblock()),
         MoraisLimaMartinSplit(; metric = Cityblock()),
         SpectralSplit(2; metric = Cityblock()),
-        SPXYSplit(; metric_X = Cityblock()),
     )
     for s in strategies
-        @test (s isa SPXYSplit ? s.metric_X : s.metric) isa Cityblock
-        target = s isa SPXYSplit ? (; target = y) : (;)
-        res = partition(X, s; target..., train = 50, test = 50)
+        @test s.metric isa Cityblock
+        res = partition(X, s; train = 50, test = 50)
         @test sort(vcat(trainindices(res), testindices(res))) == 1:8
     end
+    spxy = SPXYSplit(; metric_X = Cityblock())
+    @test spxy.metric_X isa Cityblock
+    res = partition(X, spxy; target = y, train = 50, test = 50)
+    @test sort(vcat(trainindices(res), testindices(res))) == 1:8
     @test sphere_exclusion(X; radius = 2.0, metric = Cityblock()).metric isa Cityblock
 end
