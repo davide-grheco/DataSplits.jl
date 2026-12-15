@@ -18,6 +18,7 @@ const _vp_strats = [
     (MoraisLimaMartinSplit(), "MoraisLimaMartinSplit"),
     (MDKSSplit(), "MDKSSplit"),
     (MDKSSplit(; lazy = true), "MDKSSplit (lazy)"),
+    (PuchweinSplit(), "PuchweinSplit"),
     (SPXYSplit(), "SPXYSplit"),
     (SPXYSplit(; lazy = true), "SPXYSplit (lazy)"),
     (TargetPropertyHigh(), "TargetPropertyHigh"),

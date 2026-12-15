@@ -66,7 +66,7 @@ end
 | Diversity selection (subsample) | `OptiSimSplit`, `MinimumDissimilaritySplit`, `MaximumDissimilaritySplit`          |
 | Kennard–Stone + random swap     | `MoraisLimaMartinSplit`                                                           |
 | Cover space with both cohorts   | `DuplexSplit`                                                                     |
-| Other coverage-based selection  | `FieldStrengthSplit`, `OnionSplit`, `XYOnionSplit`                                |
+| Other coverage-based selection  | `FieldStrengthSplit`, `OnionSplit`, `XYOnionSplit`, `PuchweinSplit`               |
 | Separate cohorts by cluster     | `SpectralSplit`                                                                   |
 | Group-aware train/test          | `GroupShuffleSplit`, `GroupStratifiedSplit`                                       |
 | Time-ordered train/test         | `TimeSplit` (`TimeSplitOldest`, `TimeSplitNewest`)                                |

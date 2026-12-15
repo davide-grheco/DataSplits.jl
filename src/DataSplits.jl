@@ -42,6 +42,7 @@ include("strategies/GroupShuffleSplitCV.jl")
 include("strategies/VenetianBlindsCV.jl")
 include("strategies/FieldStrengthSplit.jl")
 include("strategies/SpectralSplit.jl")
+include("strategies/PuchweinSplit.jl")
 
 
 # Core API
@@ -68,6 +69,7 @@ export MinimumDissimilaritySplit
 export MaximumDissimilaritySplit
 export FieldStrengthSplit
 export SpectralSplit
+export PuchweinSplit
 export EmpiricalMahalanobis
 
 # Random

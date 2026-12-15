@@ -79,6 +79,7 @@ different properties of a split [crucittiTrain26](@cite).
 | [`OnionSplit`](@ref)                | `X`             | Layers peeled from the outside in, core assigned at random        |
 | [`XYOnionSplit`](@ref)              | `X` + `y`       | Onion layers in the joint SPXY space                              |
 | [`SpectralSplit`](@ref)             | `X`             | Whole spectral clusters to train or test, separating the cohorts  |
+| [`PuchweinSplit`](@ref)             | `X`             | Outside-in selection in Mahalanobis distance on principal comps.  |
 
 [`KennardStoneSplit`](@ref), [`SPXYSplit`](@ref), [`MDKSSplit`](@ref), [`DuplexSplit`](@ref) and the OptiSim family take
 `lazy = true` to compute distances when needed instead of storing the full matrix (see below).
@@ -256,5 +257,5 @@ Run times depend on the number of observations, number of features, distance met
 benchmark them on the dataset of interest.
 
 For algorithm-specific details, see the strategy pages: [Kennard–Stone Family](08-kennard-stone-family.md),
-[OptiSim](10-optisim.md), [Onion](13-onion.md), [Duplex](14-duplex.md), [Field Strength](16-field-strength.md) and
-[Spectral Split](18-spectral.md).
+[OptiSim](10-optisim.md), [Onion](13-onion.md), [Duplex](14-duplex.md), [Field Strength](16-field-strength.md),
+[Spectral Split](18-spectral.md) and [Puchwein Split](20-puchwein.md).
