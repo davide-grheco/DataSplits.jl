@@ -30,6 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `MinimumDissimilaritySplit` and `MaximumDissimilaritySplit` are no longer types: they are constructors that return an `OptiSimSplit` with `max_subsample_size = 1` and `0` (all candidates) respectively. Selected samples are unchanged for a given `rng`.
 - `MoraisLimaMartinSplit.swap_frac` is now a plain number instead of a `ValidFraction`; the unexported `ValidFraction` wrapper is removed.
 
+### Added
+
+- `KennardStoneSplit` (and `CADEXSplit`), `DuplexSplit` and `FieldStrengthSplit` accept the metric as a keyword, `KennardStoneSplit(; metric = Cityblock())`, like the other distance-based strategies. The positional form still works.
+
 ### Fixed
 
 - Kennard–Stone, Duplex, SPXY and MDKS (eager and lazy) throw a `SplitInputError` naming the sample pair when a distance is NaN (NaN in the data, an all-zero sample with `CosineDist`), instead of returning a split with duplicated and missing indices.
