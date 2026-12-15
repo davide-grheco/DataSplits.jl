@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `EmpiricalMahalanobis()`: the Mahalanobis distance with the covariance of the data being split, usable as the metric of every distance-based strategy, e.g. `KennardStoneSplit(; metric = EmpiricalMahalanobis())`.
 - `OnionSplit` and `XYOnionSplit` take a `metric` keyword: `Euclidean()`, `WeightedEuclidean(w)`, `Mahalanobis(Q)` or `EmpiricalMahalanobis()`.
 - `PuchweinSplit`: Puchwein (1988) calibration-set selection, outside in by Mahalanobis distance on the leading principal components, skipping samples within a limiting distance. The limiting distance is searched so the requested training size is met exactly.
+- `MinDistanceSplit`: every test sample is at least `min_distance` from every training sample, following Steshin (2023) with a greedy cut instead of an integer program. Samples that would break this are discarded and returned by `discardedindices` on the new `TrainTestDiscardSplit` result type.
 
 ### Deprecated
 
