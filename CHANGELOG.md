@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `KennardStoneSplit` (and `CADEXSplit`), `DuplexSplit` and `FieldStrengthSplit` accept the metric as a keyword, `KennardStoneSplit(; metric = Cityblock())`, like the other distance-based strategies. The positional form still works.
 - `EmpiricalMahalanobis()`: the Mahalanobis distance with the covariance of the data being split, usable as the metric of every distance-based strategy, e.g. `KennardStoneSplit(; metric = EmpiricalMahalanobis())`.
 - `OnionSplit` and `XYOnionSplit` take a `metric` keyword: `Euclidean()`, `WeightedEuclidean(w)`, `Mahalanobis(Q)` or `EmpiricalMahalanobis()`.
+- `PuchweinSplit`: Puchwein (1988) calibration-set selection, outside in by Mahalanobis distance on the leading principal components, skipping samples within a limiting distance. The limiting distance is searched so the requested training size is met exactly.
 
 ### Deprecated
 

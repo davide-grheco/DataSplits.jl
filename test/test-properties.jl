@@ -62,6 +62,7 @@ const XONLY_SPLITS = [
         "FieldStrengthSplit",
         (X, tr, te) -> partition(X, FieldStrengthSplit(); train = tr, test = te),
     ),
+    ("PuchweinSplit", (X, tr, te) -> partition(X, PuchweinSplit(); train = tr, test = te)),
     ("DuplexSplit", (X, tr, te) -> partition(X, DuplexSplit(); train = tr, test = te)),
     (
         "DuplexSplit (lazy)",
