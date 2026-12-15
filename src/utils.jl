@@ -233,11 +233,11 @@ _check_k(name::AbstractString, k::Integer) =
 
 function _check_order(name::AbstractString, order::Symbol, ascending, descending)
     (order in ascending || order in descending) && return order
-    list(orders) = join(repr.(orders), ", ")
+    join_symbols(symbols) = join(repr.(symbols), ", ")
     throw(
         SplitParameterError(
-            "$name: unknown order $(repr(order)). Use one of $(list(ascending)) " *
-                "for ascending or $(list(descending)) for descending.",
+            "$name: unknown order $(repr(order)). Use one of $(join_symbols(ascending)) " *
+                "for ascending or $(join_symbols(descending)) for descending.",
         ),
     )
 end
