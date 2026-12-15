@@ -41,7 +41,7 @@ metric. Observations not selected for training form the complementary cohort.
 
 [`CADEXSplit`](@ref) is an alias for [`KennardStoneSplit`](@ref).
 
-Euclidean distance is used by default; pass another metric as the first argument, e.g. `KennardStoneSplit(Cityblock())`.
+Euclidean distance is used by default; pass another with the `metric` keyword, e.g. `KennardStoneSplit(; metric = Cityblock())`.
 The selection depends directly on the metric and on how `X` is scaled; see [The distance metric matters](@ref).
 
 ## SPXY: incorporating the response

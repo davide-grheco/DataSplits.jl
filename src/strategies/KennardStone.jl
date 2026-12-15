@@ -1,7 +1,8 @@
 using Distances, MLUtils
 
 """
-    KennardStoneSplit(metric = Euclidean(); lazy = false) <: AbstractSplitStrategy
+    KennardStoneSplit(; metric = Euclidean(), lazy = false) <: AbstractSplitStrategy
+    KennardStoneSplit(metric; lazy = false)
 
 Kennard–Stone (CADEX) algorithm for train/test splitting.
 
@@ -18,7 +19,7 @@ each distance several times. Both select the same samples.
 res = partition(X, KennardStoneSplit(); train = 80, test = 20)
 X_train, X_test = splitdata(res, X)
 
-res = partition(X, KennardStoneSplit(Cityblock()); train = 70, test = 30)
+res = partition(X, KennardStoneSplit(; metric = Cityblock()); train = 70, test = 30)
 res = partition(X, KennardStoneSplit(; lazy = true); train = 70, test = 30)
 ```
 
@@ -30,7 +31,9 @@ struct KennardStoneSplit{M <: Distances.SemiMetric} <: AbstractSplitStrategy
     lazy::Bool
 end
 
-KennardStoneSplit(metric::Distances.SemiMetric = Euclidean(); lazy::Bool = false) =
+KennardStoneSplit(metric::Distances.SemiMetric; lazy::Bool = false) =
+    KennardStoneSplit(metric, lazy)
+KennardStoneSplit(; metric::Distances.SemiMetric = Euclidean(), lazy::Bool = false) =
     KennardStoneSplit(metric, lazy)
 
 """

@@ -1,7 +1,8 @@
 using Distances
 
 """
-    DuplexSplit(metric = Euclidean(); lazy = false) <: AbstractSplitStrategy
+    DuplexSplit(; metric = Euclidean(), lazy = false) <: AbstractSplitStrategy
+    DuplexSplit(metric; lazy = false)
 
 Duplex algorithm for train/test splitting.
 
@@ -29,7 +30,7 @@ distance to that cohort's existing members.
 res = partition(X, DuplexSplit(); train = 70, test = 30)
 X_train, X_test = splitdata(res, X)
 
-res = partition(X, DuplexSplit(Mahalanobis(inv(cov(X; dims=2)))); train = 0.8, test = 0.2)
+res = partition(X, DuplexSplit(; metric = Mahalanobis(inv(cov(X; dims=2)))); train = 0.8, test = 0.2)
 res = partition(X, DuplexSplit(; lazy = true); train = 70, test = 30)
 ```
 
@@ -44,7 +45,8 @@ struct DuplexSplit{M <: Distances.SemiMetric} <: AbstractSplitStrategy
     lazy::Bool
 end
 
-DuplexSplit(metric::Distances.SemiMetric = Euclidean(); lazy::Bool = false) =
+DuplexSplit(metric::Distances.SemiMetric; lazy::Bool = false) = DuplexSplit(metric, lazy)
+DuplexSplit(; metric::Distances.SemiMetric = Euclidean(), lazy::Bool = false) =
     DuplexSplit(metric, lazy)
 
 consumes(::DuplexSplit) = (:data,)

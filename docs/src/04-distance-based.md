@@ -186,15 +186,15 @@ High-dimensional, redundant, or strongly correlated feature spaces can also make
 interpret. Depending on the application, a domain-specific metric, dimensionality reduction, or a covariance-aware
 distance may better reflect meaningful similarity between observations.
 
-All distance-based DataSplits strategies that support custom metrics accept the metric through their constructor. For
-example:
+Distance-based strategies take the metric as a `metric` keyword. [`SPXYSplit`](@ref) takes `metric_X` and `metric_y`,
+and [`MDKSSplit`](@ref) always uses the Mahalanobis distance. For example:
 
 ```julia
 using Distances
 
 res = partition(
     X,
-    KennardStoneSplit(Cityblock());
+    KennardStoneSplit(; metric = Cityblock());
     train = 0.8,
     test = 0.2,
 )

@@ -1,7 +1,8 @@
 using Distances
 
 """
-    FieldStrengthSplit <: AbstractSplitStrategy
+    FieldStrengthSplit(; metric = Euclidean()) <: AbstractSplitStrategy
+    FieldStrengthSplit(metric)
 
 Field-strength-based sample selection for train/test splitting.
 
@@ -31,6 +32,8 @@ distribution that is less dominated by a single nearest neighbour.
 ```julia
 res = partition(X, FieldStrengthSplit(); train = 0.7, test = 0.3)
 X_train, X_test = splitdata(res, X)
+
+res = partition(X, FieldStrengthSplit(; metric = Cityblock()); train = 0.7, test = 0.3)
 ```
 
 # References
@@ -40,7 +43,7 @@ struct FieldStrengthSplit <: AbstractSplitStrategy
     metric::Distances.SemiMetric
 end
 
-FieldStrengthSplit() = FieldStrengthSplit(Euclidean())
+FieldStrengthSplit(; metric::Distances.SemiMetric = Euclidean()) = FieldStrengthSplit(metric)
 
 consumes(::FieldStrengthSplit) = (:data,)
 fallback_from_data(::FieldStrengthSplit) = ()
