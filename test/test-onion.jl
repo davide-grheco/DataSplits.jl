@@ -21,7 +21,7 @@ end
 @testset "OnionSplit Mahalanobis" begin
     res = partition(
         X50,
-        OnionSplit(; metric_X = nothing);
+        OnionSplit(; metric = EmpiricalMahalanobis());
         train = 70,
         test = 30,
         rng = MersenneTwister(1),
@@ -84,8 +84,8 @@ end
 @testset "OnionSplit with identical samples" begin
     X_same = ones(2, 100)
     X_mixed = hcat(randn(MersenneTwister(5), 2, 10), ones(2, 90))
-    for X in (X_same, X_mixed), metric_X in (Euclidean(), nothing)
-        res = partition(X, OnionSplit(; metric_X); train = 70, test = 30)
+    for X in (X_same, X_mixed), metric in (Euclidean(), EmpiricalMahalanobis())
+        res = partition(X, OnionSplit(; metric); train = 70, test = 30)
         @test sort(vcat(res.train, res.test)) == 1:100
     end
 end
@@ -98,7 +98,7 @@ end
 
 @testset "OnionSplit Float32 input" begin
     X32 = randn(MersenneTwister(3), Float32, 2, 300)
-    for s in (OnionSplit(), OnionSplit(; metric_X = nothing))
+    for s in (OnionSplit(), OnionSplit(; metric = EmpiricalMahalanobis()))
         r32 = partition(X32, s; train = 70, test = 30, rng = MersenneTwister(1))
         r64 = partition(Float64.(X32), s; train = 70, test = 30, rng = MersenneTwister(1))
         @test r32.train == r64.train

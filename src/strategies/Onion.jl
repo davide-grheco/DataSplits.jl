@@ -1,5 +1,5 @@
 """
-    OnionSplit <: AbstractSplitStrategy
+    OnionSplit(; n_layers = 3, metric = Euclidean()) <: AbstractSplitStrategy
 
 Onion algorithm for train/test splitting.
 
@@ -15,15 +15,16 @@ train/test counts may differ slightly from the requested percentages.
 
 # Fields
 - `n_layers::Int`: Number of onion layers (default: `3`)
-- `metric_X::Union{Nothing,Distances.SemiMetric}`: Distance metric for `X`.
-  `nothing` computes Mahalanobis distance via eigendecomposition of the data
-  covariance at split time.  `Euclidean()` (default) uses standard Euclidean
-  distance.
+- `metric::Distances.SemiMetric`: Distance metric for `X` (default: `Euclidean()`):
+  `Euclidean()`, `WeightedEuclidean(w)`, `Mahalanobis(Q)` or
+  [`EmpiricalMahalanobis()`](@ref). Other metrics throw a `SplitParameterError`,
+  because the algorithm orthogonalises samples with an inner product. The keyword
+  `metric_X` is deprecated: `metric_X = nothing` is `metric = EmpiricalMahalanobis()`.
 
 # Examples
 ```julia
 res = partition(X, OnionSplit(); train = 70, test = 30)
-res = partition(X, OnionSplit(; metric_X = nothing); train = 70, test = 30)
+res = partition(X, OnionSplit(; metric = EmpiricalMahalanobis()); train = 70, test = 30)
 X_train, X_test = splitdata(res, X)
 ```
 
@@ -35,10 +36,14 @@ X_train, X_test = splitdata(res, X)
 """
 struct OnionSplit <: AbstractSplitStrategy
     n_layers::Int
-    metric_X::Union{Nothing, Distances.SemiMetric}
+    metric::Distances.SemiMetric
+    OnionSplit(n_layers::Integer, metric::Distances.SemiMetric) =
+        new(n_layers, _onion_metric("OnionSplit", metric, _MetricUnset()))
 end
 
-OnionSplit(; n_layers::Int = 3, metric_X = Euclidean()) = OnionSplit(n_layers, metric_X)
+OnionSplit(; n_layers::Int = 3, metric = _MetricUnset(), metric_X = _MetricUnset()) =
+    OnionSplit(n_layers, _onion_metric("OnionSplit", metric, metric_X))
+OnionSplit(n_layers::Integer, metric_X::Nothing) = OnionSplit(; n_layers, metric_X)
 
 consumes(::OnionSplit) = (:data,)
 fallback_from_data(::OnionSplit) = ()
@@ -52,7 +57,7 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    Xw = _onion_features(X, s.metric_X)
+    Xw = _onion_features(X, s.metric)
     train_idx, test_idx = _onion_partition!(Xw, nothing, n_train, n_test, s.n_layers, rng)
     return TrainTestSplit(train_idx, test_idx)
 end

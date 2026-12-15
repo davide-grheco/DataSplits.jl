@@ -55,7 +55,8 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    order = kennard_stone_order(_distances(data, _squared_metric(s.metric); s.lazy))
+    X, metric = _resolve_metric(data, s.metric)
+    order = kennard_stone_order(_distances(X, _squared_metric(metric); s.lazy))
     return TrainTestSplit(order[1:n_train], order[(n_train + 1):end])
 end
 

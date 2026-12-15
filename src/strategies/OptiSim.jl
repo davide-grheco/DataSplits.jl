@@ -82,7 +82,8 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    metric, cutoff = _optisim_metric(s.metric, s.distance_cutoff)
+    X, resolved = _resolve_metric(X, s.metric)
+    metric, cutoff = _optisim_metric(resolved, s.distance_cutoff)
     d = _distances(X, metric; s.lazy)
     return _optisim_partition(d, s, cutoff, n_train, rng)
 end

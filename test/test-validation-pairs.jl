@@ -49,6 +49,7 @@ end
     @check max_examples = 3000 rng = Xoshiro(80) function vp_all_pairs_valid(case = _vp_gen)
         pair_idx, N, n_train, n_val, n_test = case
         alg1, alg2, _, _ = _vp_pairs[pair_idx]
+        alg2 isa MDKSSplit && assume!(n_train + n_val > 2)
         X = reshape(collect(1.0:N), 1, N)
         all_slots = union(consumes(alg1), consumes(alg2))
         extra = Dict{Symbol, Any}()

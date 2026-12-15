@@ -29,10 +29,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `KennardStoneSplit`, `DuplexSplit`, `OptiSimSplit`, `SPXYSplit` and `MDKSSplit` have a new `lazy::Bool` field, and all but `MDKSSplit` have their metric types as type parameters (e.g. `KennardStoneSplit{Euclidean}`). Code that dispatched on the `Lazy*` types must check the `lazy` field instead.
 - `MinimumDissimilaritySplit` and `MaximumDissimilaritySplit` are no longer types: they are constructors that return an `OptiSimSplit` with `max_subsample_size = 1` and `0` (all candidates) respectively. Selected samples are unchanged for a given `rng`.
 - `MoraisLimaMartinSplit.swap_frac` is now a plain number instead of a `ValidFraction`; the unexported `ValidFraction` wrapper is removed.
+- `OnionSplit` and `XYOnionSplit` store their metric in a `metric` field instead of `metric_X`.
+- `MDKSSplit` throws a `SplitInputError` when the data has no more samples than features + 1. With so few samples every Mahalanobis distance is the same, so the split depended on rounding noise and the response alone.
 
 ### Added
 
 - `KennardStoneSplit` (and `CADEXSplit`), `DuplexSplit` and `FieldStrengthSplit` accept the metric as a keyword, `KennardStoneSplit(; metric = Cityblock())`, like the other distance-based strategies. The positional form still works.
+- `EmpiricalMahalanobis()`: the Mahalanobis distance with the covariance of the data being split, usable as the metric of every distance-based strategy, e.g. `KennardStoneSplit(; metric = EmpiricalMahalanobis())`.
+- `OnionSplit` and `XYOnionSplit` take a `metric` keyword: `Euclidean()`, `WeightedEuclidean(w)`, `Mahalanobis(Q)` or `EmpiricalMahalanobis()`.
+
+### Deprecated
+
+- `OnionSplit(; metric_X)` and `XYOnionSplit(; metric_X)`, and `nothing` as the positional metric: use `metric`. `metric_X = nothing` is `metric = EmpiricalMahalanobis()`.
 
 ### Fixed
 
@@ -42,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `OnionSplit` and `XYOnionSplit` no longer throw an `ArgumentError` when the remaining samples are all identical.
 - `OnionSplit` and `XYOnionSplit` throw a `SplitInputError` for NaN or Inf in the data or target, instead of an `ArgumentError` about unsorted indices.
 - `MDKSSplit`, and `OnionSplit` / `XYOnionSplit` with `metric_X = nothing`, no longer depend on the scale of `X`. The Mahalanobis transform floored covariance eigenvalues at a fixed `eps()`, so data with small variances (e.g. values around 1e-9) got different distances and a different split. The floor is now relative to the largest eigenvalue.
+- `OnionSplit` and `XYOnionSplit` throw a `SplitParameterError` for a metric they cannot use, such as `Cityblock()`, instead of silently using the Euclidean distance.
 - `TimeSplit` and `TargetPropertySplit` throw a `SplitParameterError` for an unknown order symbol (e.g. `TimeSplit(:dsc)`), instead of silently splitting in ascending order. The accepted symbols and their aliases are listed in the docstrings.
 
 ## [0.3.1] - 2026-10-13

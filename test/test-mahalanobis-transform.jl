@@ -31,11 +31,12 @@ end
         b = partition(scale .* X, MDKSSplit(); target = y, train = 70, test = 30)
         @test trainindices(a) == trainindices(b)
 
-        a = partition(X, OnionSplit(; metric_X = nothing); train = 70, test = 30, rng = StableRNG(5))
-        b = partition(scale .* X, OnionSplit(; metric_X = nothing); train = 70, test = 30, rng = StableRNG(5))
+        onion = OnionSplit(; metric = EmpiricalMahalanobis())
+        a = partition(X, onion; train = 70, test = 30, rng = StableRNG(5))
+        b = partition(scale .* X, onion; train = 70, test = 30, rng = StableRNG(5))
         @test trainindices(a) == trainindices(b)
 
-        xy = XYOnionSplit(; metric_X = nothing)
+        xy = XYOnionSplit(; metric = EmpiricalMahalanobis())
         a = partition(X, xy; target = y, train = 70, test = 30, rng = StableRNG(6))
         b = partition(scale .* X, xy; target = y, train = 70, test = 30, rng = StableRNG(6))
         @test trainindices(a) == trainindices(b)

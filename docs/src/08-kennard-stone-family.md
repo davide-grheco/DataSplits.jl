@@ -105,11 +105,12 @@ appropriate for the data.
 
 In high-dimensional, strongly collinear, or small-sample settings, covariance estimation can be unstable. In such cases,
 dimensionality reduction, regularisation, or an explicitly chosen distance metric may be more appropriate than using an
-empirical Mahalanobis distance directly.
+empirical Mahalanobis distance directly. MDKS needs more samples than features + 1 and throws a `SplitInputError`
+otherwise: with fewer samples every Mahalanobis distance is the same.
 
 Like SPXY, MDKS uses the response during selection and therefore requires `y` to be available for the candidate pool.
-`MDKSSplit()` selects the same samples as `SPXYSplit` with a Mahalanobis `metric_X` built from the covariance of `X`; use
-[`SPXYSplit`](@ref) to choose any other metric.
+`MDKSSplit()` is `SPXYSplit(; metric_X = EmpiricalMahalanobis())`. [`EmpiricalMahalanobis`](@ref) works as the metric
+of the other distance-based strategies too, e.g. `KennardStoneSplit(; metric = EmpiricalMahalanobis())`.
 
 ## Morais–Lima–Martin: stochastic perturbation
 

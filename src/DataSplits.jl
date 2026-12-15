@@ -1,6 +1,7 @@
 module DataSplits
 
 include("utils.jl")
+include("EmpiricalMahalanobis.jl")
 include("AbstractDistances.jl")
 include("validation.jl")
 include("core.jl")
@@ -67,6 +68,7 @@ export MinimumDissimilaritySplit
 export MaximumDissimilaritySplit
 export FieldStrengthSplit
 export SpectralSplit
+export EmpiricalMahalanobis
 
 # Random
 export RandomSplit

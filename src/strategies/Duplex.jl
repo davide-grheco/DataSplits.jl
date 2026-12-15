@@ -105,6 +105,7 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    d = _distances(X, _squared_metric(s.metric); s.lazy)
+    X, metric = _resolve_metric(X, s.metric)
+    d = _distances(X, _squared_metric(metric); s.lazy)
     return TrainTestSplit(duplex_select(d, n_train, n_test)...)
 end

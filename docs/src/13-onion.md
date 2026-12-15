@@ -90,15 +90,20 @@ X_train, X_test = splitdata(res, X)
 y_train, y_test = splitdata(res, y)
 ```
 
-### Mahalanobis distance
+### Metric
 
-Pass `metric_X = nothing` to use the Mahalanobis distance, from the sample covariance at split time. This accounts for
-feature scales and correlations.
+Pass [`EmpiricalMahalanobis()`](@ref) as `metric` to use the Mahalanobis distance with the sample covariance at split
+time. This accounts for feature scales and correlations.
 
 ```julia
-res = partition(X, OnionSplit(; metric_X = nothing); train = 70, test = 30)
-res = partition(X, XYOnionSplit(; metric_X = nothing); target = y, train = 70, test = 30)
+res = partition(X, OnionSplit(; metric = EmpiricalMahalanobis()); train = 70, test = 30)
+res = partition(X, XYOnionSplit(; metric = EmpiricalMahalanobis()); target = y, train = 70, test = 30)
 ```
+
+Onion orthogonalises samples with an inner product, so it only takes metrics that are a linear transform of `X`:
+`Euclidean()` (the default), `WeightedEuclidean(w)`, `Mahalanobis(Q)` and `EmpiricalMahalanobis()`. Any other metric
+throws a `SplitParameterError`. The older keyword `metric_X` still works for now, with a deprecation warning;
+`metric_X = nothing` means `metric = EmpiricalMahalanobis()`.
 
 ### Controlling the number of layers
 
