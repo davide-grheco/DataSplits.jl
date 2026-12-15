@@ -41,14 +41,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `MinDistanceSplit`: every test sample is at least `min_distance` from every training sample, following Steshin (2023) with a greedy cut instead of an integer program. Samples that would break this are discarded and returned by `discardedindices` on the new `TrainTestDiscardSplit` result type.
 - `GroupBootstrapSplit`: bootstrap that resamples whole groups; the groups never drawn form the out-of-bag test cohort.
 - `RepeatedGroupKFold`: `GroupKFold` repeated with a different random group-to-fold assignment each time.
-
-### Deprecated
-
-- `OnionSplit(; metric_X)` and `XYOnionSplit(; metric_X)`, and `nothing` as the positional metric: use `metric`. `metric_X = nothing` is `metric = EmpiricalMahalanobis()`.
+- `sphere_exclusion(...; centre_order = :density)`: Butina clustering, which takes as centres first the samples with the most neighbours within the radius. The default, `:data`, keeps the data-order centres.
+- `GroupSizeSplit`: deterministic group split that sends the largest groups to train and the rarest to test. With scaffold labels or Butina clusters as groups it gives the scaffold and Butina splits.
 
 ### Changed
 
 - Strategies check their own parameters when constructed, so `KFold(1)` or `ShuffleSplit(0)` throws a `SplitParameterError` at once instead of at `partition`. Checks that depend on the data, such as `k` against the number of samples or groups, still run in `partition`.
+
+### Deprecated
+
+- `OnionSplit(; metric_X)` and `XYOnionSplit(; metric_X)`, and `nothing` as the positional metric: use `metric`. `metric_X = nothing` is `metric = EmpiricalMahalanobis()`.
 
 ### Fixed
 

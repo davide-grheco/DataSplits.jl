@@ -18,6 +18,7 @@ include("strategies/MinimumDissimilarity.jl")
 include("strategies/MaximumDissimilarity.jl")
 include("strategies/GroupShuffleSplit.jl")
 include("strategies/GroupStratifiedSplit.jl")
+include("strategies/GroupSizeSplit.jl")
 include("clustering/SphereExclusion.jl")
 include("strategies/TargetProperty.jl")
 include("strategies/TimeSplit.jl")
@@ -81,6 +82,7 @@ export RandomSplit
 
 # Group-aware
 export GroupShuffleSplit, GroupStratifiedSplit
+export GroupSizeSplit
 
 # Cross-validation
 export GroupKFold,

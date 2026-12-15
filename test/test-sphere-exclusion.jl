@@ -68,3 +68,29 @@ end
     firsts = [findfirst(==(c), a) for c in 1:maximum(a)]
     @test issorted(firsts)
 end
+
+@testset "SphereExclusion with centre_order = :density follows Butina" begin
+    # Radius 1/6 of the largest distance links points 1 apart. Samples 2 and 3
+    # have three neighbours each; 2 comes first in the data.
+    X = reshape([0.0, 1.0, 2.0, 3.0, 6.0], 1, 5)
+    @test sphere_exclusion(X; radius = 1 / 6).assignments == [1, 1, 2, 2, 3]
+    @test sphere_exclusion(X; radius = 1 / 6, centre_order = :density).assignments ==
+        [1, 1, 1, 2, 3]
+
+    @test sphere_exclusion(X; radius = 0.0, centre_order = :density).assignments == 1:5
+    @test sphere_exclusion(zeros(2, 0); radius = 0.1, centre_order = :density).assignments ==
+        Int[]
+    @test_throws SplitParameterError sphere_exclusion(X; radius = 0.1, centre_order = :butina)
+end
+
+@testset "SphereExclusion with centre_order = :density picks the densest centres first" begin
+    X = randn(StableRNG(12), 3, 200)
+    radius = 0.2
+    a = sphere_exclusion(X; radius, centre_order = :density).assignments
+    D = pairwise(Euclidean(), X; dims = 2)
+    D ./= maximum(D)
+    densest_first = sortperm(vec(count(<=(radius), D; dims = 1)); rev = true)
+    @test unique(a[densest_first]) == 1:maximum(a)
+    centre = [densest_first[findfirst(==(c), a[densest_first])] for c in 1:maximum(a)]
+    @test all(D[i, centre[a[i]]] <= radius for i in eachindex(a))
+end
