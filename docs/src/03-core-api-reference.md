@@ -77,6 +77,11 @@ end
 All three can be destructured or iterated: `train, test = res`, `train, val, test = res3`, `for fold in cvs`. `CrossValidationSplit`
 additionally supports `cvs[i]`, `cvs[range]`, `first(cvs)`, `last(cvs)`, `length(cvs)`.
 
+[`MinDistanceSplit`](@ref) returns a [`TrainTestDiscardSplit`](@ref): a train/test split that also leaves some samples
+out of both cohorts. It has the same accessors as a `TrainTestSplit` and destructures as `train, test = res`;
+[`discardedindices`](@ref) returns the left-out samples. It cannot be the first strategy of a three-way `partition`, which
+needs a plain `TrainTestSplit`.
+
 The fields are internal; read indices through the accessors below.
 
 ## Result accessors

@@ -43,6 +43,7 @@ include("strategies/VenetianBlindsCV.jl")
 include("strategies/FieldStrengthSplit.jl")
 include("strategies/SpectralSplit.jl")
 include("strategies/PuchweinSplit.jl")
+include("strategies/MinDistanceSplit.jl")
 
 
 # Core API
@@ -70,6 +71,7 @@ export MaximumDissimilaritySplit
 export FieldStrengthSplit
 export SpectralSplit
 export PuchweinSplit
+export MinDistanceSplit
 export EmpiricalMahalanobis
 
 # Random
@@ -102,6 +104,7 @@ export sphere_exclusion
 export SplitInputError, SplitParameterError, SplitNotImplementedError
 
 # Result types (for dispatch on custom splitdata methods)
-export TrainTestSplit, TrainValTestSplit, CrossValidationSplit
+export TrainTestSplit, TrainValTestSplit, CrossValidationSplit, TrainTestDiscardSplit
+export discardedindices
 
 end

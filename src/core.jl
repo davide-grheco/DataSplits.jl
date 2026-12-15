@@ -135,6 +135,53 @@ struct CrossValidationSplit{T <: AbstractSplitResult} <: AbstractSplitResult
     folds::Vector{T}
 end
 
+"""
+    TrainTestDiscardSplit
+
+A result type representing a train/test split that leaves some samples out of both
+cohorts. It iterates as `(train, test)`.
+
+# Fields
+- `train`: Indices of training samples.
+- `test`: Indices of test samples.
+- `discarded`: Indices of samples in neither cohort.
+"""
+struct TrainTestDiscardSplit{I} <: AbstractSplitResult
+    train::I
+    test::I
+    discarded::I
+end
+
+"""
+    discardedindices(res::TrainTestDiscardSplit) -> indices
+
+Indices of the samples in neither the train nor the test cohort.
+"""
+discardedindices(res::TrainTestDiscardSplit) = res.discarded
+
+trainindices(res::TrainTestDiscardSplit) = res.train
+testindices(res::TrainTestDiscardSplit) = res.test
+rowpairs(res::TrainTestDiscardSplit) = [(res.train, res.test)]
+
+splitdata(res::TrainTestDiscardSplit, data) = (getobs(data, res.train), getobs(data, res.test))
+splitview(res::TrainTestDiscardSplit, data) = (obsview(data, res.train), obsview(data, res.test))
+trainview(r::TrainTestDiscardSplit, data...) = _co_views(r.train, data...)
+testview(r::TrainTestDiscardSplit, data...) = _co_views(r.test, data...)
+traindata(r::TrainTestDiscardSplit, data...) = _co_data(r.train, data...)
+testdata(r::TrainTestDiscardSplit, data...) = _co_data(r.test, data...)
+
+Base.iterate(res::TrainTestDiscardSplit, state = 1) =
+    state == 1 ? (res.train, 2) : state == 2 ? (res.test, 3) : nothing
+Base.length(::TrainTestDiscardSplit) = 2
+
+function Base.show(io::IO, res::TrainTestDiscardSplit)
+    return print(
+        io,
+        "TrainTestDiscardSplit  train: $(length(res.train)) obs  test: $(length(res.test)) obs  " *
+            "discarded: $(length(res.discarded)) obs",
+    )
+end
+
 
 # ---------------------------------------------------------------------------
 # Result accessors (stable contract; do not access fields directly)
