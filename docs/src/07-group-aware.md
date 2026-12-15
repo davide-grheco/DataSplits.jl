@@ -77,6 +77,37 @@ For repeated group-aware evaluation rather than a single train/test split, see [
 [`RepeatedGroupKFold`](@ref), [`GroupShuffleSplitCV`](@ref), [`GroupBootstrapSplit`](@ref) and
 [`LeaveOneGroupOut`](@ref) on the Cross-Validation page.
 
+## Largest groups to train
+
+[`GroupSizeSplit`](@ref) is a deterministic alternative: it sends whole groups to train from the largest down until
+the requested train size is reached, and the remaining, smaller groups to test. Groups of equal size are taken in order
+of first appearance. No random number generator is involved.
+
+```@example group
+size_res = partition(X, GroupSizeSplit(); groups = subjects, train = 0.8, test = 0.2)
+
+(train = length(trainindices(size_res)), test = length(testindices(size_res)))
+```
+
+The test cohort then holds the rarest groups, which makes the split harder than a random group split. In
+molecular property prediction this is the *scaffold split*: each molecule's group is its scaffold, the ring system left
+after removing side chains. DataSplits does not compute scaffolds; compute them beforehand, for example with RDKit's
+`MurckoScaffold`, and pass the scaffold strings as `groups`:
+
+```julia
+res = partition(X, GroupSizeSplit(); groups = scaffolds, train = 0.8, test = 0.2)
+```
+
+Using [Butina clusters](12-sphere-exclusion.md) as groups gives the *Butina split*:
+
+```julia
+clusters = sphere_exclusion(X; radius = 0.3, centre_order = :density).assignments
+res = partition(X, GroupSizeSplit(); groups = clusters, train = 0.8, test = 0.2)
+```
+
+A group that takes the train cohort past the requested size still goes to train, so the train cohort can be larger than
+requested and no test group is larger than a train group.
+
 ## Sampling within groups
 
 [`GroupStratifiedSplit`](@ref) answers a different question. Instead of keeping groups separate, it samples observations

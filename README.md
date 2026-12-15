@@ -69,7 +69,7 @@ end
 | Other coverage-based selection  | `FieldStrengthSplit`, `OnionSplit`, `XYOnionSplit`, `PuchweinSplit`               |
 | Separate cohorts by cluster     | `SpectralSplit`                                                                   |
 | Test far from train (distance)  | `MinDistanceSplit`                                                                |
-| Group-aware train/test          | `GroupShuffleSplit`, `GroupStratifiedSplit`                                       |
+| Group-aware train/test          | `GroupShuffleSplit`, `GroupStratifiedSplit`, `GroupSizeSplit`                     |
 | Time-ordered train/test         | `TimeSplit` (`TimeSplitOldest`, `TimeSplitNewest`)                                |
 | Train on extreme target values  | `TargetPropertySplit` (`TargetPropertyHigh`, `TargetPropertyLow`)                 |
 | Random baseline                 | `RandomSplit`                                                                     |

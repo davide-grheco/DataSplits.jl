@@ -21,6 +21,23 @@ argument to any group-aware split or CV strategy.
 The number of clusters is determined automatically by `radius`: smaller radii produce more, smaller clusters; larger
 radii produce fewer, larger ones.
 
+## Butina clustering
+
+With `centre_order = :density`, step 2 takes centres in a different order: first the samples with the most neighbours
+within `radius`, counted once on the whole data set, with ties in data order. This is the clustering of
+[butinaUnsupervised99](@citet). A dense region then gets its centre in its middle rather than wherever its first sample
+in the data happens to lie. Samples with equal neighbour counts are still taken in data order, and such ties are
+common, so reordering the samples can still change the clusters.
+
+```julia
+result = sphere_exclusion(X; radius = 0.3, centre_order = :density)
+```
+
+A sample whose neighbours were all claimed by denser centres forms a cluster of its own, even if it has neighbours.
+
+Butina clusters combined with [`GroupSizeSplit`](@ref), which sends the largest clusters to train and the rarest to
+test, give the Butina split used in molecular property benchmarks; see [Group-Aware Splits](07-group-aware.md).
+
 ## Usage
 
 ```julia
@@ -53,7 +70,8 @@ The `radius` parameter (in [0, 1] after normalisation) controls cluster granular
 
 The right radius depends on the density of your data. Check the number and sizes of the clusters before splitting: a
 group-aware split needs at least as many clusters as folds, and many more for cohort sizes close to those requested.
-Because centres are taken in data order, reordering the samples can change the clusters.
+With the default `centre_order = :data`, centres are taken in data order, so reordering the samples can change the
+clusters.
 
 ## Return value
 

@@ -26,6 +26,7 @@ const _vp_strats = [
     (TimeSplitOldest(), "TimeSplitOldest"),
     (TimeSplitNewest(), "TimeSplitNewest"),
     (GroupShuffleSplit(), "GroupShuffleSplit"),
+    (GroupSizeSplit(), "GroupSizeSplit"),
     (GroupStratifiedSplit(:proportional), "GroupStratifiedSplit"),
 ]
 
