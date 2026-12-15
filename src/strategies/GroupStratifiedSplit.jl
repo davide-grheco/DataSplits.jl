@@ -1,6 +1,8 @@
 using Random
 using Statistics: std, mean
 
+const _VALID_ALLOCATIONS = (:equal, :proportional, :neyman)
+
 """
     GroupStratifiedSplit(allocation::Symbol; n=nothing) <: AbstractSplitStrategy
 
@@ -41,30 +43,29 @@ res = partition(X, GroupStratifiedSplit(:equal; n=5);
 struct GroupStratifiedSplit <: AbstractSplitStrategy
     allocation::Symbol
     n::Union{Nothing, Int}
-end
-
-const _VALID_ALLOCATIONS = (:equal, :proportional, :neyman)
-
-function GroupStratifiedSplit(allocation::Symbol; n = nothing)
-    allocation in _VALID_ALLOCATIONS || throw(
-        SplitParameterError(
-            "Unknown allocation `$allocation`. Choose one of $_VALID_ALLOCATIONS.",
-        ),
-    )
-    if allocation === :proportional && n !== nothing
-        @warn "`:proportional` allocation ignores `n`; the entire group is used." _group =
-            :datasplits
-    end
-    if allocation in (:equal, :neyman)
-        n === nothing && throw(
+    function GroupStratifiedSplit(allocation::Symbol, n::Union{Nothing, Integer})
+        allocation in _VALID_ALLOCATIONS || throw(
             SplitParameterError(
-                "Allocation `$allocation` requires `n` (samples per group) to be specified.",
+                "Unknown allocation `$allocation`. Choose one of $_VALID_ALLOCATIONS.",
             ),
         )
-        _assert_positive_integer(:n, n)
+        if allocation === :proportional && n !== nothing
+            @warn "`:proportional` allocation ignores `n`; the entire group is used." _group =
+                :datasplits
+        end
+        if allocation in (:equal, :neyman)
+            n === nothing && throw(
+                SplitParameterError(
+                    "Allocation `$allocation` requires `n` (samples per group) to be specified.",
+                ),
+            )
+            _assert_positive_integer(:n, n)
+        end
+        return new(allocation, n)
     end
-    return GroupStratifiedSplit(allocation, n)
 end
+
+GroupStratifiedSplit(allocation::Symbol; n = nothing) = GroupStratifiedSplit(allocation, n)
 
 consumes(::GroupStratifiedSplit) = (:groups,)
 fallback_from_data(::GroupStratifiedSplit) = (:groups,)
@@ -91,8 +92,6 @@ function _within_group_std(data, idxs)
 end
 
 function _equal_allocation(cl_ids, idxs_by_cluster, n, rng)
-    isnothing(n) &&
-        throw(SplitParameterError("Parameter n must be provided for equal allocation."))
     selected = Dict{Any, Vector{Int}}()
     for cid in cl_ids
         idxs = shuffle(rng, idxs_by_cluster[cid])
@@ -110,8 +109,6 @@ function _proportional_allocation(cl_ids, idxs_by_cluster, rng)
 end
 
 function _neyman_allocation(cl_ids, idxs_by_cluster, n, data, rng)
-    isnothing(n) &&
-        throw(SplitParameterError("Parameter n must be provided for Neyman allocation."))
     stds = Dict{Any, Float64}()
     for cid in cl_ids
         stds[cid] = _within_group_std(data, idxs_by_cluster[cid])

@@ -47,9 +47,13 @@ cvs = partition(X, VenetianBlindsCV(5; shuffle = true); target = y,
 struct VenetianBlindsCV <: AbstractCVStrategy
     k::Int
     shuffle::Bool
+    function VenetianBlindsCV(k::Integer, shuffle::Bool)
+        _check_k("VenetianBlindsCV", k)
+        return new(k, shuffle)
+    end
 end
 
-VenetianBlindsCV(k::Integer; shuffle::Bool = false) = VenetianBlindsCV(Int(k), shuffle)
+VenetianBlindsCV(k::Integer; shuffle::Bool = false) = VenetianBlindsCV(k, shuffle)
 
 consumes(::VenetianBlindsCV) = (:target,)
 fallback_from_data(::VenetianBlindsCV) = (:target,)
@@ -76,7 +80,6 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    _check_k("VenetianBlindsCV", alg.k)
     N = numobs(data)
     alg.k <= N ||
         throw(SplitParameterError("VenetianBlindsCV requires k ≤ N=$N, got k=$(alg.k)."))

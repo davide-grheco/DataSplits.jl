@@ -57,10 +57,15 @@ struct StratifiedKFold <: AbstractCVStrategy
     k::Int
     bins::Int
     shuffle::Bool
+    function StratifiedKFold(k::Integer, bins::Integer, shuffle::Bool)
+        _check_k("StratifiedKFold", k)
+        _check_at_least("StratifiedKFold", "bins", bins, 2)
+        return new(k, bins, shuffle)
+    end
 end
 
 StratifiedKFold(k::Integer; bins::Integer = 10, shuffle::Bool = false) =
-    StratifiedKFold(Int(k), Int(bins), shuffle)
+    StratifiedKFold(k, bins, shuffle)
 
 consumes(::StratifiedKFold) = (:target,)
 fallback_from_data(::StratifiedKFold) = (:target,)
@@ -72,10 +77,6 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    _check_k("StratifiedKFold", alg.k)
-    alg.bins >= 2 ||
-        throw(SplitParameterError("StratifiedKFold requires bins ≥ 2, got bins=$(alg.bins)."))
-
     N = numobs(data)
     classes = _stratification_classes(target, alg.bins)
 

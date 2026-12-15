@@ -29,10 +29,8 @@ cvs = partition(patient_ids, GroupBootstrapSplit(50); rng = Xoshiro(42))
 struct GroupBootstrapSplit <: AbstractCVStrategy
     n_splits::Int
     function GroupBootstrapSplit(n_splits::Integer)
-        n_splits >= 1 || throw(
-            SplitParameterError("GroupBootstrapSplit requires n_splits ≥ 1, got n_splits=$n_splits."),
-        )
-        return new(Int(n_splits))
+        _check_at_least("GroupBootstrapSplit", "n_splits", n_splits, 1)
+        return new(n_splits)
     end
 end
 

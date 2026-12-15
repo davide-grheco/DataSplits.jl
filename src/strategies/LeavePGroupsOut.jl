@@ -37,9 +37,11 @@ end
 """
 struct LeavePGroupsOut <: AbstractCVStrategy
     p::Int
+    function LeavePGroupsOut(p::Integer)
+        _check_at_least("LeavePGroupsOut", "p", p, 1)
+        return new(p)
+    end
 end
-
-LeavePGroupsOut(p::Integer) = LeavePGroupsOut(Int(p))
 
 """
     LeaveOneGroupOut()
@@ -52,9 +54,6 @@ consumes(::LeavePGroupsOut) = (:groups,)
 fallback_from_data(::LeavePGroupsOut) = (:groups,)
 
 function _partition(data, alg::LeavePGroupsOut; groups, kwargs...)
-    alg.p >= 1 ||
-        throw(SplitParameterError("LeavePGroupsOut requires p ≥ 1, got p=$(alg.p)."))
-
     N = numobs(data)
     sorted_keys, perm = groupsortperm(groups)
     off = group_offsets(sorted_keys, perm, groups)

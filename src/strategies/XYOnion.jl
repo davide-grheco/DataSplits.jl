@@ -37,8 +37,10 @@ X_train, X_test = splitdata(res, X)
 struct XYOnionSplit <: AbstractSplitStrategy
     n_layers::Int
     metric::Distances.SemiMetric
-    XYOnionSplit(n_layers::Integer, metric::Distances.SemiMetric) =
-        new(n_layers, _onion_metric("XYOnionSplit", metric, _MetricUnset()))
+    function XYOnionSplit(n_layers::Integer, metric::Distances.SemiMetric)
+        _check_at_least("XYOnionSplit", "n_layers", n_layers, 0)
+        return new(n_layers, _onion_metric("XYOnionSplit", metric, _MetricUnset()))
+    end
 end
 
 XYOnionSplit(; n_layers::Int = 3, metric = _MetricUnset(), metric_X = _MetricUnset()) =

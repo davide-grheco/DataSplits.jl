@@ -22,10 +22,8 @@ struct RepeatedGroupKFold <: AbstractCVStrategy
     n_repeats::Int
     function RepeatedGroupKFold(k::Integer, n_repeats::Integer)
         _check_k("RepeatedGroupKFold", k)
-        n_repeats >= 1 || throw(
-            SplitParameterError("RepeatedGroupKFold requires n_repeats ≥ 1, got n_repeats=$n_repeats."),
-        )
-        return new(Int(k), Int(n_repeats))
+        _check_at_least("RepeatedGroupKFold", "n_repeats", n_repeats, 1)
+        return new(k, n_repeats)
     end
 end
 

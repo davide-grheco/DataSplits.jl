@@ -33,9 +33,11 @@ cvs = partition(X, ShuffleSplit(10); train = 0.8, test = 0.2,
 """
 struct ShuffleSplit <: AbstractResamplingCVStrategy
     n_splits::Int
+    function ShuffleSplit(n_splits::Integer)
+        _check_at_least("ShuffleSplit", "n_splits", n_splits, 1)
+        return new(n_splits)
+    end
 end
-
-ShuffleSplit(n_splits::Integer) = ShuffleSplit(Int(n_splits))
 
 consumes(::ShuffleSplit) = ()
 fallback_from_data(::ShuffleSplit) = ()
@@ -48,12 +50,6 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    alg.n_splits >= 1 || throw(
-        SplitParameterError(
-            "ShuffleSplit requires n_splits ≥ 1, got n_splits=$(alg.n_splits).",
-        ),
-    )
-
     N = numobs(data)
 
     result = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.n_splits)

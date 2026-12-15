@@ -228,8 +228,12 @@ function _blocked_cv_partition(
     return CrossValidationSplit(result)
 end
 
-_check_k(name::AbstractString, k::Integer) =
-    k >= 2 || throw(SplitParameterError("$name requires k ≥ 2, got k=$k."))
+_check_at_least(strategy::AbstractString, parameter::AbstractString, value::Real, lower_bound::Real) =
+    value >= lower_bound || throw(
+    SplitParameterError("$strategy requires $parameter ≥ $lower_bound, got $parameter=$value."),
+)
+
+_check_k(strategy::AbstractString, k::Integer) = _check_at_least(strategy, "k", k, 2)
 
 function _check_order(name::AbstractString, order::Symbol, ascending, descending)
     (order in ascending || order in descending) && return order

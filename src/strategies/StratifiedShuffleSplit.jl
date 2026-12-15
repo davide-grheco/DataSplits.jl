@@ -48,10 +48,15 @@ cvs = partition(X, StratifiedShuffleSplit(10);
 struct StratifiedShuffleSplit <: AbstractResamplingCVStrategy
     n_splits::Int
     bins::Int
+    function StratifiedShuffleSplit(n_splits::Integer, bins::Integer)
+        _check_at_least("StratifiedShuffleSplit", "n_splits", n_splits, 1)
+        _check_at_least("StratifiedShuffleSplit", "bins", bins, 2)
+        return new(n_splits, bins)
+    end
 end
 
 StratifiedShuffleSplit(n_splits::Integer; bins::Integer = 10) =
-    StratifiedShuffleSplit(Int(n_splits), Int(bins))
+    StratifiedShuffleSplit(n_splits, bins)
 
 consumes(::StratifiedShuffleSplit) = (:target,)
 fallback_from_data(::StratifiedShuffleSplit) = (:target,)
@@ -65,15 +70,6 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    alg.n_splits >= 1 || throw(
-        SplitParameterError(
-            "StratifiedShuffleSplit requires n_splits ≥ 1, got n_splits=$(alg.n_splits).",
-        ),
-    )
-    alg.bins >= 2 || throw(
-        SplitParameterError("StratifiedShuffleSplit requires bins ≥ 2, got bins=$(alg.bins)."),
-    )
-
     N = numobs(data)
     classes = _stratification_classes(target, alg.bins)
 

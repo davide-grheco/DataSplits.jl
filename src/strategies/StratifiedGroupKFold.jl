@@ -58,10 +58,15 @@ struct StratifiedGroupKFold <: AbstractCVStrategy
     k::Int
     bins::Int
     shuffle::Bool
+    function StratifiedGroupKFold(k::Integer, bins::Integer, shuffle::Bool)
+        _check_k("StratifiedGroupKFold", k)
+        _check_at_least("StratifiedGroupKFold", "bins", bins, 2)
+        return new(k, bins, shuffle)
+    end
 end
 
 StratifiedGroupKFold(k::Integer; bins::Integer = 10, shuffle::Bool = false) =
-    StratifiedGroupKFold(Int(k), Int(bins), shuffle)
+    StratifiedGroupKFold(k, bins, shuffle)
 
 consumes(::StratifiedGroupKFold) = (:target, :groups)
 fallback_from_data(::StratifiedGroupKFold) = ()
@@ -74,11 +79,6 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    _check_k("StratifiedGroupKFold", alg.k)
-    alg.bins >= 2 || throw(
-        SplitParameterError("StratifiedGroupKFold requires bins ≥ 2, got bins=$(alg.bins)."),
-    )
-
     N = numobs(data)
     classes = _stratification_classes(target, alg.bins)
 

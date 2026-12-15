@@ -57,16 +57,16 @@ struct PurgedKFold <: AbstractCVStrategy
     k::Int
     purge::Int
     embargo::Int
+    function PurgedKFold(k::Integer, purge::Integer, embargo::Integer)
+        _check_k("PurgedKFold", k)
+        _check_at_least("PurgedKFold", "purge", purge, 0)
+        _check_at_least("PurgedKFold", "embargo", embargo, 0)
+        return new(k, purge, embargo)
+    end
 end
 
-function PurgedKFold(k::Integer; purge::Integer = 0, embargo::Integer = 0)
-    _check_k("PurgedKFold", k)
-    purge >= 0 ||
-        throw(SplitParameterError("PurgedKFold requires purge ≥ 0, got purge=$purge."))
-    embargo >= 0 ||
-        throw(SplitParameterError("PurgedKFold requires embargo ≥ 0, got embargo=$embargo."))
-    return PurgedKFold(Int(k), Int(purge), Int(embargo))
-end
+PurgedKFold(k::Integer; purge::Integer = 0, embargo::Integer = 0) =
+    PurgedKFold(k, purge, embargo)
 
 consumes(::PurgedKFold) = (:time,)
 fallback_from_data(::PurgedKFold) = (:time,)
