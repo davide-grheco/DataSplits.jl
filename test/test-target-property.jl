@@ -35,3 +35,17 @@ using Test
     # same indices as the fallback case
     @test Set(trainindices(result2)) == Set(trainindices(result_high))
 end
+
+@testset "TargetPropertySplit order symbols" begin
+    y = [10, 20, 30, 40, 50]
+    for order in (:low, :asc, :smallest, :min, :minimum)
+        res = partition(y, TargetPropertySplit(order); train = 40, test = 60)
+        @test sort(trainindices(res)) == [1, 2]
+    end
+    for order in (:high, :desc, :largest, :max, :maximum)
+        res = partition(y, TargetPropertySplit(order); train = 40, test = 60)
+        @test sort(trainindices(res)) == [4, 5]
+    end
+    @test_throws SplitParameterError TargetPropertySplit(:hgih)
+    @test_throws SplitParameterError TargetPropertySplit(:newest)
+end
