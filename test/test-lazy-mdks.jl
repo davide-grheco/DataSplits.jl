@@ -15,7 +15,9 @@ import DataSplits: SplitInputError
 
     @test_throws SplitInputError partition(X, MDKSSplit(; lazy = true); train = 70, test = 30)
 
-    result = partition(X, MDKSSplit(; lazy = true); target = y, train = 70, test = 30)
+    @test_throws SplitInputError partition(X, MDKSSplit(; lazy = true); target = y, train = 70, test = 30)
+
+    result = partition(X[1:3, :], MDKSSplit(; lazy = true); target = y, train = 70, test = 30)
     @test total_size(result) == length(y)
     @test is_disjoint(result)
 end

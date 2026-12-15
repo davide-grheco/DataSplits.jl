@@ -1,5 +1,5 @@
 """
-    XYOnionSplit <: AbstractSplitStrategy
+    XYOnionSplit(; n_layers = 3, metric = Euclidean()) <: AbstractSplitStrategy
 
 XY-Onion algorithm for train/test splitting.
 
@@ -14,15 +14,17 @@ counts may differ by a few samples from the requested percentages.
 
 # Fields
 - `n_layers::Int`: Number of onion layers (default: `3`)
-- `metric_X::Union{Nothing,Distances.SemiMetric}`: Distance metric for `X`.
-  `nothing` computes Mahalanobis distance via eigendecomposition of the data
-  covariance at split time (equivalent to the `mahalanobis=1` flag in the original
-  MATLAB implementation).  `Euclidean()` (default) uses standard Euclidean distance.
+- `metric::Distances.SemiMetric`: Distance metric for `X` (default: `Euclidean()`):
+  `Euclidean()`, `WeightedEuclidean(w)`, `Mahalanobis(Q)` or
+  [`EmpiricalMahalanobis()`](@ref), the latter matching the `mahalanobis=1` flag of
+  the original MATLAB implementation. Other metrics throw a `SplitParameterError`,
+  because the algorithm orthogonalises samples with an inner product. The keyword
+  `metric_X` is deprecated: `metric_X = nothing` is `metric = EmpiricalMahalanobis()`.
 
 # Examples
 ```julia
 res = partition(X, XYOnionSplit(); target = y, train = 70, test = 30)
-res = partition(X, XYOnionSplit(; metric_X = nothing); target = y, train = 70, test = 30)
+res = partition(X, XYOnionSplit(; metric = EmpiricalMahalanobis()); target = y, train = 70, test = 30)
 X_train, X_test = splitdata(res, X)
 ```
 
@@ -34,10 +36,14 @@ X_train, X_test = splitdata(res, X)
 """
 struct XYOnionSplit <: AbstractSplitStrategy
     n_layers::Int
-    metric_X::Union{Nothing, Distances.SemiMetric}
+    metric::Distances.SemiMetric
+    XYOnionSplit(n_layers::Integer, metric::Distances.SemiMetric) =
+        new(n_layers, _onion_metric("XYOnionSplit", metric, _MetricUnset()))
 end
 
-XYOnionSplit(; n_layers::Int = 3, metric_X = Euclidean()) = XYOnionSplit(n_layers, metric_X)
+XYOnionSplit(; n_layers::Int = 3, metric = _MetricUnset(), metric_X = _MetricUnset()) =
+    XYOnionSplit(n_layers, _onion_metric("XYOnionSplit", metric, metric_X))
+XYOnionSplit(n_layers::Integer, metric_X::Nothing) = XYOnionSplit(; n_layers, metric_X)
 
 consumes(::XYOnionSplit) = (:data, :target)
 fallback_from_data(::XYOnionSplit) = ()
@@ -52,7 +58,7 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    Xw = _onion_features(X, s.metric_X)
+    Xw = _onion_features(X, s.metric)
     all(isfinite, target) || throw(
         SplitInputError("XYOnionSplit needs a finite target. Remove or impute NaN and Inf values first."),
     )

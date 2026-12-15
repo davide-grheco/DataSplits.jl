@@ -31,7 +31,7 @@ end
 @testset "XYOnion Mahalanobis" begin
     res = partition(
         X50,
-        XYOnionSplit(; metric_X = nothing);
+        XYOnionSplit(; metric = EmpiricalMahalanobis());
         target = y50,
         train = 70,
         test = 30,
@@ -124,7 +124,7 @@ end
 @testset "XYOnion Float32 input" begin
     X32 = randn(MersenneTwister(3), Float32, 2, 300)
     y32 = randn(MersenneTwister(4), Float32, 300)
-    for s in (XYOnionSplit(), XYOnionSplit(; metric_X = nothing))
+    for s in (XYOnionSplit(), XYOnionSplit(; metric = EmpiricalMahalanobis()))
         r32 = partition(X32, s; target = y32, train = 70, test = 30, rng = MersenneTwister(1))
         r64 = partition(
             Float64.(X32), s; target = Float64.(y32), train = 70, test = 30,

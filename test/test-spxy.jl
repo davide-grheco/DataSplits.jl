@@ -130,14 +130,18 @@ end
     )
     @test trainindices(wrong) != trainindices(reference)
 
-    # A singular covariance, here from more features than samples, must still
-    # produce a split rather than failing to factor.
-    Xdeg = randn(MersenneTwister(8), 6, 6)
-    ydeg = randn(MersenneTwister(9), 6)
+    # A singular covariance, here from a feature that is the sum of two others,
+    # must still produce a split rather than failing to factor.
+    Xdeg = randn(MersenneTwister(8), 3, 20)
+    Xdeg = vcat(Xdeg, Xdeg[1:1, :] .+ Xdeg[2:2, :])
+    ydeg = randn(MersenneTwister(9), 20)
     degenerate = partition(Xdeg, MDKSSplit(); target = ydeg, train = 70, test = 30)
-    @test length(trainindices(degenerate)) == 4
-    @test length(testindices(degenerate)) == 2
-    @test sort(vcat(trainindices(degenerate), testindices(degenerate))) == 1:6
+    @test length(trainindices(degenerate)) == 14
+    @test sort(vcat(trainindices(degenerate), testindices(degenerate))) == 1:20
+
+    @test_throws SplitInputError partition(
+        randn(MersenneTwister(10), 6, 6), MDKSSplit(); target = ydeg[1:6], train = 70, test = 30,
+    )
 end
 
 @testset "SPXYSplit (lazy) stays allocation-free in its inner loop" begin

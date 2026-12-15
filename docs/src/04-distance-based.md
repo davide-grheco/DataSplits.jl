@@ -200,6 +200,13 @@ res = partition(
 )
 ```
 
+For a covariance-aware distance, pass [`EmpiricalMahalanobis()`](@ref): the Mahalanobis distance with the covariance of
+the data being split, so there is no covariance to compute beforehand. Each strategy uses the covariance of the samples
+it receives: in a three-way `partition(X, alg, val_alg; ...)` the validation strategy sees only the first strategy's
+training pool. Pass `Distances.Mahalanobis(Q)` to fix the inverse covariance `Q` yourself. `EmpiricalMahalanobis` needs more samples than
+features + 1; reduce the number of features first otherwise, e.g. with PCA. Distance thresholds such as OptiSim's
+`distance_cutoff` are then in Mahalanobis units.
+
 The preprocessing and metric should be chosen from scientific knowledge of the problem rather than solely from which
 choice produces the largest apparent separation between cohorts.
 

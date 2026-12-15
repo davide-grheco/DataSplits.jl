@@ -100,26 +100,27 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    order = kennard_stone_order(_spxy_distances(X, target, s))
+    X, metric_X = _resolve_metric(X, s.metric_X)
+    order = kennard_stone_order(_spxy_distances(X, target, metric_X, s.metric_y; s.lazy))
     return TrainTestSplit(order[1:n_train], order[(n_train + 1):end])
 end
 
 """
-    _spxy_distances(X, y, s::SPXYSplit) -> AbstractDistances
+    _spxy_distances(X, y, metric_X, metric_y; lazy) -> AbstractDistances
 
 The SPXY distance `d_X / max d_X + d_y / max d_y`, maxima over all pairs. A zero
 maximum (constant `X` or `y`) leaves that term at zero.
 """
-function _spxy_distances(X, y, s::SPXYSplit)
-    if s.lazy
-        max_X, max_y = _find_max_distance_XY(X, y, s.metric_X, s.metric_y)
+function _spxy_distances(X, y, metric_X, metric_y; lazy::Bool)
+    if lazy
+        max_X, max_y = _find_max_distance_XY(X, y, metric_X, metric_y)
         metric = LazySPXYMetric(
-            s.metric_X, s.metric_y, iszero(max_X) ? 1.0 : max_X, iszero(max_y) ? 1.0 : max_y,
+            metric_X, metric_y, iszero(max_X) ? 1.0 : max_X, iszero(max_y) ? 1.0 : max_y,
         )
         return LazyDistances(XYObsTable(X, y), metric)
     end
-    D = _norm_pairwise(X, s.metric_X)
-    D .+= _norm_pairwise(y, s.metric_y)
+    D = _norm_pairwise(X, metric_X)
+    D .+= _norm_pairwise(y, metric_y)
     return PrecomputedDistances(D)
 end
 
@@ -132,9 +133,8 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    return _partition(
-        mahalanobis_transform(X), SPXYSplit(; s.lazy); target, n_train, n_test, rng,
-    )
+    spxy = SPXYSplit(; metric_X = EmpiricalMahalanobis(), s.lazy)
+    return _partition(X, spxy; target, n_train, n_test, rng)
 end
 
 function _find_max_distance_XY(X, y, metric_X, metric_y)

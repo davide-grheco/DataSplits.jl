@@ -1,18 +1,57 @@
 using Distances, LinearAlgebra, Statistics
 
-"""
-    _onion_features(X, metric_X) -> Matrix{Float64}
+const _OnionMetric = Union{Euclidean, WeightedEuclidean, Mahalanobis, EmpiricalMahalanobis}
 
-`X` as Float64, Mahalanobis-transformed when `metric_X` is `nothing`. Throws
-`SplitInputError` if `X` has NaN or Inf values.
+struct _MetricUnset end
+
 """
-function _onion_features(X::AbstractMatrix, metric_X)
+    _onion_metric(strategy_name, metric, deprecated_metric_X) -> Distances.SemiMetric
+
+The metric an Onion strategy uses. Throws `SplitParameterError` for a metric that is
+not a positive-definite linear transform of `X`, or for both arguments set.
+"""
+function _onion_metric(strategy_name::AbstractString, metric, deprecated_metric_X)
+    if !(deprecated_metric_X isa _MetricUnset)
+        metric isa _MetricUnset || throw(
+            SplitParameterError("$strategy_name: pass `metric` or the deprecated `metric_X`, not both."),
+        )
+        Base.depwarn(
+            "$strategy_name(; metric_X) is deprecated, use `metric`. `metric_X = nothing` is now " *
+                "`metric = EmpiricalMahalanobis()`.",
+            Symbol(strategy_name),
+        )
+        metric = deprecated_metric_X === nothing ? EmpiricalMahalanobis() : deprecated_metric_X
+    end
+    metric isa _MetricUnset && return Euclidean()
+    metric isa Mahalanobis && !isposdef(Symmetric(metric.qmat)) && throw(
+        SplitParameterError("$strategy_name: the matrix of Mahalanobis(Q) must be positive definite."),
+    )
+    metric isa _OnionMetric && return metric
+    throw(
+        SplitParameterError(
+            "$strategy_name needs a metric that is a linear transform of X (Euclidean, WeightedEuclidean, " *
+                "Mahalanobis or EmpiricalMahalanobis), because it orthogonalises samples with an " *
+                "inner product. Got $metric.",
+        ),
+    )
+end
+
+"""
+    _onion_features(X, metric) -> Matrix{Float64}
+
+`X` as Float64, linearly transformed so that Euclidean distance on the result is
+`metric` on `X`. Throws `SplitInputError` if `X` has NaN or Inf values.
+"""
+function _onion_features(X::AbstractMatrix, metric::_OnionMetric)
     all(isfinite, X) || throw(
         SplitInputError("Onion splits need finite data. Remove or impute NaN and Inf values first."),
     )
-    Xf = Float64.(X)
-    return metric_X === nothing ? mahalanobis_transform(Xf) : Xf
+    return _onion_linear_map(_resolve_metric(Float64.(X), metric)...)
 end
+
+_onion_linear_map(X, ::Euclidean) = X
+_onion_linear_map(X, m::WeightedEuclidean) = sqrt.(m.weights) .* X
+_onion_linear_map(X, m::Mahalanobis) = cholesky(Symmetric(m.qmat)).U * X
 
 function _onion_argmax_norm(X::AbstractMatrix, ::Nothing, n_active::Int, ::Nothing)
     F = size(X, 1)
