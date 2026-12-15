@@ -74,7 +74,8 @@ length(intersect(Set(subjects[trainindices(group_res)]), Set(subjects[testindice
 ```
 
 For repeated group-aware evaluation rather than a single train/test split, see [`GroupKFold`](@ref),
-[`GroupShuffleSplitCV`](@ref), and [`LeaveOneGroupOut`](@ref) on the Cross-Validation page.
+[`RepeatedGroupKFold`](@ref), [`GroupShuffleSplitCV`](@ref), [`GroupBootstrapSplit`](@ref) and
+[`LeaveOneGroupOut`](@ref) on the Cross-Validation page.
 
 ## Sampling within groups
 
