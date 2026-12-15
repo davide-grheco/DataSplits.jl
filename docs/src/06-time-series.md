@@ -25,7 +25,8 @@ Train/test boundaries therefore fall between distinct time values rather than sp
 same time point. This is useful when several observations share a timestamp, for example when multiple instruments,
 locations, or experimental units are recorded on the same day.
 
-Gaps, purges, and embargoes are counted in observations, so they can cut through a group of equal timestamps on the
+Window sizes such as `test_size` are counted in distinct time values. Gaps, purges, and embargoes are counted in
+observations, so they can cut through a group of equal timestamps on the
 training side. They never move observations into the test cohort.
 
 ## TimeSplit: single train/test cutoff
@@ -122,6 +123,45 @@ gapped = partition(X, TimeSeriesSplit(5; gap = 5); time = timestamps)
 A gap can be useful when neighbouring observations are strongly dependent or when feature or target windows overlap
 across the train/test boundary.
 
+### Fixed test windows: rolling-origin evaluation
+
+By default the `k + 1` chunks share the series equally, so the test windows are long and the first fold trains on little
+data. With `test_size`, every fold instead tests on `test_size` distinct time values, placed at the end of the series;
+`step` sets how far apart the test windows start (by default `test_size`, so they are adjacent). This is rolling-origin
+evaluation [tashmanOutofsample00](@cite): the forecast origin moves forward through the most recent part of the series,
+and each fold forecasts the same horizon.
+
+```@example time
+origin = partition(X, TimeSeriesSplit(6; test_size = 5); time = timestamps)
+
+[(train_end = maximum(timestamps[trainindices(fold)]), test = extrema(timestamps[testindices(fold)]))
+    for fold in folds(origin)]
+```
+
+With `step` smaller than `test_size` the test windows overlap: `TimeSeriesSplit(10; test_size = 7, step = 1)` gives
+ten seven-step forecasts, each from the next origin. With `max_train_size` as well, the train window keeps a fixed
+length and moves forward instead of growing. With `step` larger than `test_size`, the time values between test windows
+are never tested.
+
+## RepeatedTimeSplit: repeated holdout with random origins
+
+[`RepeatedTimeSplit`](@ref) draws `n_splits` random forecast origins. Each fold trains on the `train_size` distinct time
+values up to its origin and tests on the `test_size` time values right after it; sizes are counts of time values, or
+fractions of them when in (0, 1). The defaults, 60% and 10%, follow the repeated holdout of
+[cerqueiraEvaluating20](@citet), who found it, together with a single holdout, the most accurate of the estimators they
+compared on non-stationary series, where cross-validation that ignores time order did worst.
+
+```@example time
+using Random
+
+repeated = partition(X, RepeatedTimeSplit(10); time = timestamps, rng = Xoshiro(1))
+
+[extrema(timestamps[testindices(fold)]) for fold in folds(repeated)]
+```
+
+The origins are spread over the whole series, not only its end as in [`TimeSeriesSplit`](@ref). The cohort sizes passed
+to `partition` are ignored. Origins are drawn with replacement, so when few origins fit, two folds can be the same.
+
 ## BlockedCV: test block surrounded by train
 
 [`BlockedCV`](@ref) divides the data into `k` contiguous blocks [robertsCrossvalidation17, bergmeirUse12](@cite). Each
@@ -195,6 +235,15 @@ blocks; see [Combinatorial Purged K-Fold](17-cpcv.md).
 | ------------------------------------------------------------------- | ---------------------------------- |
 | One prospective train/test cutoff                                   | [`TimeSplit`](@ref)                |
 | Repeated forecasting or walk-forward evaluation                     | [`TimeSeriesSplit`](@ref)          |
+| Forecasts of a fixed horizon from the latest origins                | `TimeSeriesSplit(k; test_size)`    |
+| Forecasts from random origins across the whole history              | [`RepeatedTimeSplit`](@ref)        |
 | Hold out contiguous periods while allowing training on both sides   | [`BlockedCV`](@ref)                |
 | Buffer held-out periods against overlapping labels or time horizons | [`PurgedKFold`](@ref)              |
 | A distribution of purged estimates rather than one per block        | [`CombinatorialPurgedKFold`](@ref) |
+
+[`TimeSplit`](@ref), [`TimeSeriesSplit`](@ref) and [`RepeatedTimeSplit`](@ref) train only on the past, as a deployed
+forecaster would. [`BlockedCV`](@ref), [`PurgedKFold`](@ref) and [`CombinatorialPurgedKFold`](@ref) also train on
+observations after the test period: they make better use of short series, but assume the relation being learned does
+not drift over time. [cerqueiraEvaluating20](@citet) found blocked cross-validation competitive on stationary series and
+the forward-only designs more accurate on non-stationary ones. The `gap` of [`TimeSeriesSplit`](@ref) plays the role of
+the purge of [`PurgedKFold`](@ref): with training data only before the test period, no embargo is needed.

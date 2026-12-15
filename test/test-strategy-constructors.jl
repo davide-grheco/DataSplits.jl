@@ -39,7 +39,7 @@ using Test, DataSplits, Distances
         () -> CombinatorialPurgedKFold(4, 2; embargo = -1),
         () -> TimeSeriesSplit(1),
         () -> TimeSeriesSplit(3; gap = -1),
-        () -> TimeSeriesSplit(3, -1, nothing),
+        () -> TimeSeriesSplit(3, -1, nothing, nothing, nothing),
         () -> TimeSeriesSplit(3; max_train_size = 0),
         () -> GroupStratifiedSplit(:unknown),
         () -> GroupStratifiedSplit(:equal, nothing),
