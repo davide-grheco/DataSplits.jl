@@ -1,3 +1,6 @@
+const TARGET_ASCENDING = (:low, :asc, :smallest, :min, :minimum)
+const TARGET_DESCENDING = (:high, :desc, :largest, :max, :maximum)
+
 """
     TargetPropertySplit(order::Symbol) <: AbstractSplitStrategy
 
@@ -6,6 +9,8 @@ bottom slice as the training set.
 
 # Fields
 - `order::Symbol`: `:high` selects the largest values for training; `:low` selects the smallest.
+  `:desc`, `:largest`, `:max` and `:maximum` also mean `:high`; `:asc`, `:smallest`, `:min`
+  and `:minimum` also mean `:low`. Any other symbol throws a `SplitParameterError`.
 
 # Examples
 ```julia
@@ -23,6 +28,9 @@ res = partition(y, TargetPropertyHigh(); train = 80, test = 20)
 """
 struct TargetPropertySplit <: AbstractSplitStrategy
     order::Symbol
+    TargetPropertySplit(order::Symbol) = new(
+        _check_order("TargetPropertySplit", order, TARGET_ASCENDING, TARGET_DESCENDING),
+    )
 end
 
 """
@@ -53,7 +61,7 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    descending = s.order in (:desc, :high, :largest, :max, :maximum)
+    descending = s.order in TARGET_DESCENDING
     idx = sortperm(target; rev = descending)
     return TrainTestSplit(idx[1:n_train], idx[(n_train + 1):end])
 end

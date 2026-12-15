@@ -231,6 +231,17 @@ end
 _check_k(name::AbstractString, k::Integer) =
     k >= 2 || throw(SplitParameterError("$name requires k ≥ 2, got k=$k."))
 
+function _check_order(name::AbstractString, order::Symbol, ascending, descending)
+    (order in ascending || order in descending) && return order
+    list(orders) = join(repr.(orders), ", ")
+    throw(
+        SplitParameterError(
+            "$name: unknown order $(repr(order)). Use one of $(list(ascending)) " *
+                "for ascending or $(list(descending)) for descending.",
+        ),
+    )
+end
+
 """
     _cv_from_test_sets(N, test_sets) -> CrossValidationSplit
 

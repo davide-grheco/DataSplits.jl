@@ -1,3 +1,6 @@
+const TIME_ASCENDING = (:asc, :oldest, :earliest, :min, :minimum)
+const TIME_DESCENDING = (:desc, :newest, :latest, :max, :maximum)
+
 """
     TimeSplit(order::Symbol=:asc) <: AbstractSplitStrategy
 
@@ -9,7 +12,9 @@ fall below it.
 
 # Fields
 - `order::Symbol`: `:asc` puts the oldest observations in train (default);
-  `:desc` puts the newest in train.
+  `:desc` puts the newest in train. `:oldest`, `:earliest`, `:min` and `:minimum`
+  also mean `:asc`; `:newest`, `:latest`, `:max` and `:maximum` also mean `:desc`.
+  Any other symbol throws a `SplitParameterError`.
 
 # Examples
 ```julia
@@ -27,6 +32,8 @@ res = partition(dates, TimeSplitOldest(); train = 70, test = 30)
 """
 struct TimeSplit <: AbstractSplitStrategy
     order::Symbol
+    TimeSplit(order::Symbol) =
+        new(_check_order("TimeSplit", order, TIME_ASCENDING, TIME_DESCENDING))
 end
 
 TimeSplit() = TimeSplit(:asc)
@@ -59,7 +66,7 @@ function _partition(
     )
     sorted_keys, order = groupsortperm(time)
     block_offset = group_offsets(sorted_keys, order, time)
-    descending = s.order in (:desc, :newest, :latest, :max, :maximum)
+    descending = s.order in TIME_DESCENDING
     block_range = descending ? (length(sorted_keys):-1:1) : (1:length(sorted_keys))
     total = 0
     train_idx = Int[]

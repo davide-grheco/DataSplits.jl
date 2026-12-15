@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `OnionSplit` and `XYOnionSplit` accept `Float32` data (and target); they threw a `MethodError` from `BLAS.gemv!`. They now give the same split as for the same values in `Float64`.
 - `OnionSplit` and `XYOnionSplit` no longer throw an `ArgumentError` when the remaining samples are all identical.
 - `OnionSplit` and `XYOnionSplit` throw a `SplitInputError` for NaN or Inf in the data or target, instead of an `ArgumentError` about unsorted indices.
+- `TimeSplit` and `TargetPropertySplit` throw a `SplitParameterError` for an unknown order symbol (e.g. `TimeSplit(:dsc)`), instead of silently splitting in ascending order. The accepted symbols and their aliases are listed in the docstrings.
 
 ## [0.3.1] - 2026-10-13
 

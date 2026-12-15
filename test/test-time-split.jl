@@ -38,3 +38,17 @@ end
         @test all(i -> i in 6:10, train)   # obs 6-10 carry the newer date
     end
 end
+
+@testset "TimeSplit order symbols" begin
+    d = vcat(fill(Date(2020, 1, 1), 5), fill(Date(2020, 1, 2), 5))
+    for order in (:asc, :oldest, :earliest, :min, :minimum)
+        res = partition(d, TimeSplit(order); train = 50, test = 50)
+        @test sort(trainindices(res)) == 1:5
+    end
+    for order in (:desc, :newest, :latest, :max, :maximum)
+        res = partition(d, TimeSplit(order); train = 50, test = 50)
+        @test sort(trainindices(res)) == 6:10
+    end
+    @test_throws SplitParameterError TimeSplit(:dsc)
+    @test_throws SplitParameterError TimeSplit(:high)
+end
