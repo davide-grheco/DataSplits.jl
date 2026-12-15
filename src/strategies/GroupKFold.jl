@@ -44,16 +44,18 @@ cvs = partition(patient_ids, GroupKFold(5))
 struct GroupKFold <: AbstractCVStrategy
     k::Int
     shuffle::Bool
+    function GroupKFold(k::Integer, shuffle::Bool)
+        _check_k("GroupKFold", k)
+        return new(k, shuffle)
+    end
 end
 
-GroupKFold(k::Integer; shuffle::Bool = false) = GroupKFold(Int(k), shuffle)
+GroupKFold(k::Integer; shuffle::Bool = false) = GroupKFold(k, shuffle)
 
 consumes(::GroupKFold) = (:groups,)
 fallback_from_data(::GroupKFold) = (:groups,)
 
 function _partition(data, alg::GroupKFold; groups, rng = Random.default_rng(), kwargs...)
-    _check_k("GroupKFold", alg.k)
-
     N = numobs(data)
     sorted_keys, perm = groupsortperm(groups)
     off = group_offsets(sorted_keys, perm, groups)

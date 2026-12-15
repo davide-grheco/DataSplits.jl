@@ -52,24 +52,24 @@ struct OptiSimSplit{M <: Distances.SemiMetric} <: AbstractSplitStrategy
     distance_cutoff::Float64
     metric::M
     lazy::Bool
+    function OptiSimSplit(
+            max_subsample_size::Real,
+            distance_cutoff::Real,
+            metric::M,
+            lazy::Bool,
+        ) where {M <: Distances.SemiMetric}
+        _check_at_least("OptiSimSplit", "max_subsample_size", max_subsample_size, 0)
+        _check_at_least("OptiSimSplit", "distance_cutoff", distance_cutoff, 0)
+        return new{M}(max_subsample_size, distance_cutoff, metric, lazy)
+    end
 end
 
-function OptiSimSplit(;
-        max_subsample_size = 10,
-        distance_cutoff = 0.35,
-        metric::Distances.SemiMetric = Euclidean(),
-        lazy::Bool = false,
-    )
-    max_subsample_size >= 0 || throw(
-        SplitParameterError(
-            "`max_subsample_size` must be non-negative, got $max_subsample_size.",
-        ),
-    )
-    distance_cutoff >= 0 || throw(
-        SplitParameterError("`distance_cutoff` must be non-negative, got $distance_cutoff."),
-    )
-    return OptiSimSplit(Int(max_subsample_size), Float64(distance_cutoff), metric, lazy)
-end
+OptiSimSplit(;
+    max_subsample_size = 10,
+    distance_cutoff = 0.35,
+    metric::Distances.SemiMetric = Euclidean(),
+    lazy::Bool = false,
+) = OptiSimSplit(max_subsample_size, distance_cutoff, metric, lazy)
 
 consumes(::OptiSimSplit) = (:data,)
 fallback_from_data(::OptiSimSplit) = ()

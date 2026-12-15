@@ -23,20 +23,19 @@ cvs = partition(X, RepeatedKFold(5; n_repeats = 10);
 struct RepeatedKFold <: AbstractCVStrategy
     k::Int
     n_repeats::Int
+    function RepeatedKFold(k::Integer, n_repeats::Integer)
+        _check_k("RepeatedKFold", k)
+        _check_at_least("RepeatedKFold", "n_repeats", n_repeats, 1)
+        return new(k, n_repeats)
+    end
 end
 
-RepeatedKFold(k::Integer; n_repeats::Integer = 10) = RepeatedKFold(Int(k), Int(n_repeats))
+RepeatedKFold(k::Integer; n_repeats::Integer = 10) = RepeatedKFold(k, n_repeats)
 
 consumes(::RepeatedKFold) = ()
 fallback_from_data(::RepeatedKFold) = ()
 
 function _partition(data, alg::RepeatedKFold; rng = Random.default_rng(), kwargs...)
-    alg.n_repeats >= 1 || throw(
-        SplitParameterError(
-            "RepeatedKFold requires n_repeats ≥ 1, got n_repeats=$(alg.n_repeats).",
-        ),
-    )
-
     inner = KFold(alg.k, true)
     all_folds = TrainTestSplit{Vector{Int}}[]
     for _ in 1:alg.n_repeats

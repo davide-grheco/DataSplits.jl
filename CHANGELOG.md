@@ -46,8 +46,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `OnionSplit(; metric_X)` and `XYOnionSplit(; metric_X)`, and `nothing` as the positional metric: use `metric`. `metric_X = nothing` is `metric = EmpiricalMahalanobis()`.
 
+### Changed
+
+- Strategies check their own parameters when constructed, so `KFold(1)` or `ShuffleSplit(0)` throws a `SplitParameterError` at once instead of at `partition`. Checks that depend on the data, such as `k` against the number of samples or groups, still run in `partition`.
+
 ### Fixed
 
+- The positional constructors of `BlockedCV`, `PurgedKFold`, `CombinatorialPurgedKFold`, `TimeSeriesSplit`, `GroupStratifiedSplit` and `OptiSimSplit` no longer skip parameter validation; `BlockedCV(3, -1)` built a strategy with a negative gap.
+- `SpectralSplit(0)` and a negative `n_layers` in `OnionSplit` or `XYOnionSplit` throw a `SplitParameterError`.
 - Kennard–Stone, Duplex, SPXY and MDKS (eager and lazy) throw a `SplitInputError` naming the sample pair when a distance is NaN (NaN in the data, an all-zero sample with `CosineDist`), instead of returning a split with duplicated and missing indices.
 - `SPXYSplit` and `MDKSSplit` with a constant target no longer return an invalid split; the target then contributes nothing, as it already did with lazy distances.
 - `OnionSplit` and `XYOnionSplit` accept `Float32` data (and target); they threw a `MethodError` from `BLAS.gemv!`. They now give the same split as for the same values in `Float64`.

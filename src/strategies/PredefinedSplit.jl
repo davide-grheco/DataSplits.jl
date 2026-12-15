@@ -33,10 +33,15 @@ cvs = partition(X, PredefinedSplit(test_fold))
 """
 struct PredefinedSplit <: AbstractCVStrategy
     test_fold::Vector{Int}
+    function PredefinedSplit(test_fold::AbstractVector{<:Integer})
+        any(>=(0), test_fold) || throw(
+            SplitParameterError(
+                "PredefinedSplit requires at least one non-negative fold ID in `test_fold`; all entries were negative.",
+            ),
+        )
+        return new(collect(Int, test_fold))
+    end
 end
-
-PredefinedSplit(test_fold::AbstractVector{<:Integer}) =
-    PredefinedSplit(collect(Int, test_fold))
 
 consumes(::PredefinedSplit) = ()
 fallback_from_data(::PredefinedSplit) = ()
@@ -50,11 +55,6 @@ function _partition(data, alg::PredefinedSplit; kwargs...)
     )
 
     fold_ids = sort!(unique(f for f in alg.test_fold if f >= 0))
-    isempty(fold_ids) && throw(
-        SplitParameterError(
-            "PredefinedSplit requires at least one non-negative fold ID in `test_fold`; all entries were negative.",
-        ),
-    )
 
     folds = Vector{TrainTestSplit{Vector{Int}}}(undef, length(fold_ids))
     for (k, f) in enumerate(fold_ids)

@@ -33,16 +33,18 @@ end
 struct KFold <: AbstractCVStrategy
     k::Int
     shuffle::Bool
+    function KFold(k::Integer, shuffle::Bool)
+        _check_k("KFold", k)
+        return new(k, shuffle)
+    end
 end
 
-KFold(k::Integer; shuffle::Bool = false) = KFold(Int(k), shuffle)
+KFold(k::Integer; shuffle::Bool = false) = KFold(k, shuffle)
 
 consumes(::KFold) = ()
 fallback_from_data(::KFold) = ()
 
 function _partition(data, alg::KFold; rng = Random.default_rng(), kwargs...)
-    _check_k("KFold", alg.k)
-
     N = numobs(data)
     alg.k <= N || throw(
         SplitParameterError("KFold(k=$(alg.k)) requires at least k observations; got $N."),

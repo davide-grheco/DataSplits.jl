@@ -18,7 +18,7 @@ Whole clusters go to one cohort, so train and test are more separated than in a
 random split.
 
 # Fields
-- `n_clusters::Int`: Number of spectral clusters / k-means centres (default `10`).
+- `n_clusters::Int`: Number of spectral clusters / k-means centres (default `10`, must be ≥ 1).
 - `metric::Distances.SemiMetric`: Distance metric for building the affinity
   matrix (default: `Euclidean()`).
 
@@ -45,10 +45,13 @@ res = partition(X, SpectralSplit(20); train = 0.8, test = 0.2)
 struct SpectralSplit <: AbstractSplitStrategy
     n_clusters::Int
     metric::Distances.SemiMetric
+    function SpectralSplit(n_clusters::Integer, metric::Distances.SemiMetric)
+        _check_at_least("SpectralSplit", "n_clusters", n_clusters, 1)
+        return new(n_clusters, metric)
+    end
 end
 
-SpectralSplit(n_clusters::Integer = 10; metric = Euclidean()) =
-    SpectralSplit(Int(n_clusters), metric)
+SpectralSplit(n_clusters::Integer = 10; metric = Euclidean()) = SpectralSplit(n_clusters, metric)
 
 consumes(::SpectralSplit) = (:data,)
 fallback_from_data(::SpectralSplit) = ()

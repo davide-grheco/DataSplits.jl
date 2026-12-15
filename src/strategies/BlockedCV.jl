@@ -50,13 +50,14 @@ cvs = partition(timestamps, BlockedCV(4))
 struct BlockedCV <: AbstractCVStrategy
     k::Int
     gap::Int
+    function BlockedCV(k::Integer, gap::Integer)
+        _check_k("BlockedCV", k)
+        _check_at_least("BlockedCV", "gap", gap, 0)
+        return new(k, gap)
+    end
 end
 
-function BlockedCV(k::Integer; gap::Integer = 0)
-    _check_k("BlockedCV", k)
-    gap >= 0 || throw(SplitParameterError("BlockedCV requires gap ≥ 0, got gap=$gap."))
-    return BlockedCV(Int(k), Int(gap))
-end
+BlockedCV(k::Integer; gap::Integer = 0) = BlockedCV(k, gap)
 
 consumes(::BlockedCV) = (:time,)
 fallback_from_data(::BlockedCV) = (:time,)

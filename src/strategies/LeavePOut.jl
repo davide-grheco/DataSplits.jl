@@ -26,16 +26,16 @@ end
 """
 struct LeavePOut <: AbstractCVStrategy
     p::Int
+    function LeavePOut(p::Integer)
+        _check_at_least("LeavePOut", "p", p, 1)
+        return new(p)
+    end
 end
-
-LeavePOut(p::Integer) = LeavePOut(Int(p))
 
 consumes(::LeavePOut) = ()
 fallback_from_data(::LeavePOut) = ()
 
 function _partition(data, alg::LeavePOut; kwargs...)
-    alg.p >= 1 || throw(SplitParameterError("LeavePOut requires p ≥ 1, got p=$(alg.p)."))
-
     N = numobs(data)
     alg.p < N || throw(
         SplitParameterError("LeavePOut(p=$(alg.p)) requires p < n observations; got n=$N."),

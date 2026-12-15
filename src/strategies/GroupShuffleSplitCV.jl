@@ -46,9 +46,11 @@ cvs = partition(patient_ids, GroupShuffleSplitCV(10);
 """
 struct GroupShuffleSplitCV <: AbstractResamplingCVStrategy
     n_splits::Int
+    function GroupShuffleSplitCV(n_splits::Integer)
+        _check_at_least("GroupShuffleSplitCV", "n_splits", n_splits, 1)
+        return new(n_splits)
+    end
 end
-
-GroupShuffleSplitCV(n_splits::Integer) = GroupShuffleSplitCV(Int(n_splits))
 
 consumes(::GroupShuffleSplitCV) = (:groups,)
 fallback_from_data(::GroupShuffleSplitCV) = (:groups,)
@@ -62,12 +64,6 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    alg.n_splits >= 1 || throw(
-        SplitParameterError(
-            "GroupShuffleSplitCV requires n_splits ≥ 1, got n_splits=$(alg.n_splits).",
-        ),
-    )
-
     sorted_keys, perm = groupsortperm(groups)
     off = group_offsets(sorted_keys, perm, groups)
     n_groups = length(sorted_keys)

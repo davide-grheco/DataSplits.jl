@@ -32,10 +32,16 @@ struct RepeatedStratifiedKFold <: AbstractCVStrategy
     k::Int
     n_repeats::Int
     bins::Int
+    function RepeatedStratifiedKFold(k::Integer, n_repeats::Integer, bins::Integer)
+        _check_k("RepeatedStratifiedKFold", k)
+        _check_at_least("RepeatedStratifiedKFold", "n_repeats", n_repeats, 1)
+        _check_at_least("RepeatedStratifiedKFold", "bins", bins, 2)
+        return new(k, n_repeats, bins)
+    end
 end
 
 RepeatedStratifiedKFold(k::Integer; n_repeats::Integer = 10, bins::Integer = 10) =
-    RepeatedStratifiedKFold(Int(k), Int(n_repeats), Int(bins))
+    RepeatedStratifiedKFold(k, n_repeats, bins)
 
 consumes(::RepeatedStratifiedKFold) = (:target,)
 fallback_from_data(::RepeatedStratifiedKFold) = (:target,)
@@ -47,12 +53,6 @@ function _partition(
         rng = Random.default_rng(),
         kwargs...,
     )
-    alg.n_repeats >= 1 || throw(
-        SplitParameterError(
-            "RepeatedStratifiedKFold requires n_repeats ≥ 1, got n_repeats=$(alg.n_repeats).",
-        ),
-    )
-
     inner = StratifiedKFold(alg.k; bins = alg.bins, shuffle = true)
     all_folds = TrainTestSplit{Vector{Int}}[]
     for _ in 1:alg.n_repeats

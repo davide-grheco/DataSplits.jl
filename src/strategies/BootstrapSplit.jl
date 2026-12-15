@@ -37,20 +37,16 @@ end
 """
 struct BootstrapSplit <: AbstractCVStrategy
     n_splits::Int
+    function BootstrapSplit(n_splits::Integer)
+        _check_at_least("BootstrapSplit", "n_splits", n_splits, 1)
+        return new(n_splits)
+    end
 end
-
-BootstrapSplit(n_splits::Integer) = BootstrapSplit(Int(n_splits))
 
 consumes(::BootstrapSplit) = ()
 fallback_from_data(::BootstrapSplit) = ()
 
 function _partition(data, alg::BootstrapSplit; rng = Random.default_rng(), kwargs...)
-    alg.n_splits >= 1 || throw(
-        SplitParameterError(
-            "BootstrapSplit requires n_splits ≥ 1, got n_splits=$(alg.n_splits).",
-        ),
-    )
-
     N = numobs(data)
 
     result = Vector{TrainTestSplit{Vector{Int}}}(undef, alg.n_splits)

@@ -51,30 +51,30 @@ struct CombinatorialPurgedKFold <: AbstractCVStrategy
     n_test_folds::Int
     purge::Int
     embargo::Int
+    function CombinatorialPurgedKFold(
+            k::Integer,
+            n_test_folds::Integer,
+            purge::Integer,
+            embargo::Integer,
+        )
+        _check_k("CombinatorialPurgedKFold", k)
+        1 <= n_test_folds < k || throw(
+            SplitParameterError(
+                "CombinatorialPurgedKFold requires 1 ≤ n_test_folds < k, got n_test_folds=$n_test_folds.",
+            ),
+        )
+        _check_at_least("CombinatorialPurgedKFold", "purge", purge, 0)
+        _check_at_least("CombinatorialPurgedKFold", "embargo", embargo, 0)
+        return new(k, n_test_folds, purge, embargo)
+    end
 end
 
-function CombinatorialPurgedKFold(
-        k::Integer,
-        n_test_folds::Integer;
-        purge::Integer = 0,
-        embargo::Integer = 0,
-    )
-    _check_k("CombinatorialPurgedKFold", k)
-    1 <= n_test_folds < k || throw(
-        SplitParameterError(
-            "CombinatorialPurgedKFold requires 1 ≤ n_test_folds < k, got n_test_folds=$n_test_folds.",
-        ),
-    )
-    purge >= 0 || throw(
-        SplitParameterError("CombinatorialPurgedKFold requires purge ≥ 0, got purge=$purge."),
-    )
-    embargo >= 0 || throw(
-        SplitParameterError(
-            "CombinatorialPurgedKFold requires embargo ≥ 0, got embargo=$embargo.",
-        ),
-    )
-    return CombinatorialPurgedKFold(Int(k), Int(n_test_folds), Int(purge), Int(embargo))
-end
+CombinatorialPurgedKFold(
+    k::Integer,
+    n_test_folds::Integer;
+    purge::Integer = 0,
+    embargo::Integer = 0,
+) = CombinatorialPurgedKFold(k, n_test_folds, purge, embargo)
 
 consumes(::CombinatorialPurgedKFold) = (:time,)
 fallback_from_data(::CombinatorialPurgedKFold) = (:time,)
