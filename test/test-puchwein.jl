@@ -17,6 +17,8 @@ end
     perm = randperm(StableRNG(3), 50)
     b = partition(X[:, perm], PuchweinSplit(); train = 60, test = 40)
     @test sort(perm[trainindices(b)]) == sort(trainindices(a))
+
+    @test trainindices(partition(collect(eachcol(X)), PuchweinSplit(); train = 60, test = 40)) == trainindices(a)
 end
 
 @testset "PuchweinSplit starts from the sample farthest from the centre" begin
