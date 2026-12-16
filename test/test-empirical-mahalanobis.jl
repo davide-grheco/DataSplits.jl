@@ -41,6 +41,8 @@ end
         @test trainindices(partition(vecs, s; train = 50, test = 50)) ==
             trainindices(partition(X, s; train = 50, test = 50))
     end
+    @test sphere_exclusion(vecs; radius = 0.3, metric = EmpiricalMahalanobis()).assignments ==
+        sphere_exclusion(X; radius = 0.3, metric = EmpiricalMahalanobis()).assignments
 end
 
 @testset "EmpiricalMahalanobis needs more samples than features + 1" begin
@@ -105,5 +107,6 @@ end
     @test_throws SplitParameterError OnionSplit(; metric_X = Cityblock())
     @test_throws SplitParameterError OnionSplit(; metric = Euclidean(), metric_X = nothing)
     @test OnionSplit(3, nothing) == OnionSplit(; metric = EmpiricalMahalanobis())
+    @test XYOnionSplit(3, nothing) == XYOnionSplit(; metric = EmpiricalMahalanobis())
     @test_throws SplitParameterError OnionSplit(; metric = Mahalanobis([1.0 2.0; 2.0 1.0]; skipchecks = true))
 end
