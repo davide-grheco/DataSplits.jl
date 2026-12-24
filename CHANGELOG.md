@@ -49,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Strategies check their own parameters when constructed, so `KFold(1)` or `ShuffleSplit(0)` throws a `SplitParameterError` at once instead of at `partition`. Checks that depend on the data, such as `k` against the number of samples or groups, still run in `partition`.
+- Pull requests from forks report benchmark changes.
 
 ### Deprecated
 
